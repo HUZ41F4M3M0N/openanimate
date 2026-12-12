@@ -1,0 +1,18 @@
+{
+  "name": "openanimate",
+  "version": "0.1.0",
+  "description": "OpenAnimate — free, open-source animation-video skill for AI coding tools. Topic in, vertical animated MP4 out.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "doctor": "node scripts/doctor.mjs",
+    "make": "node scripts/make.mjs",
+    "qa": "node scripts/qa.mjs"
+  },
+  "dependencies": {
+    "hyperframes": "^0.10.36",
+    "kokoro-js": "^1.2.1",
+    "puppeteer": "^24.0.0"
+  }
+}

@@ -1,0 +1,47 @@
+1
+00:00:00,000 --> 00:00:02,650
+This whole video was made by code.
+
+2
+00:00:02,650 --> 00:00:05,625
+No camera, no editor, and no budget.
+
+3
+00:00:05,975 --> 00:00:08,225
+Step one, give it a topic.
+
+4
+00:00:08,225 --> 00:00:13,050
+It writes a script with a hook first, numbered scenes, and one clear ending.
+
+5
+00:00:13,400 --> 00:00:17,300
+Step two, it records the voiceover with a free voice model,
+
+6
+00:00:17,300 --> 00:00:19,800
+running right on your own computer.
+
+7
+00:00:20,150 --> 00:00:23,200
+Step three, every frame is drawn by code,
+
+8
+00:00:23,200 --> 00:00:27,175
+thirty frames every second, then checked before rendering.
+
+9
+00:00:27,525 --> 00:00:29,175
+And the best part?
+
+10
+00:00:29,175 --> 00:00:35,125
+It is open source and free forever, in Claude Code, Antigravity, Codex, and Cursor.
+
+11
+00:00:35,475 --> 00:00:37,150
+Want to make your own?
+
+12
+00:00:37,150 --> 00:00:40,600
+Comment the word animate, and start creating today.

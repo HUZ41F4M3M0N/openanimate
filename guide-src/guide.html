@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenAnimate — Setup Guide</title>
+<style>
+  @page { size: A4; margin: 10mm 0 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background:#fdfcf9; font-family: "Noto Sans", "DejaVu Sans", Arial, sans-serif; color: #1d1a3a; font-size: 10.5pt; line-height: 1.55; }
+  .page { width: 210mm; padding: 8mm 18mm 2mm; position: relative; background: #fdfcf9; }
+  .cover, .tocpage { min-height: 272mm; page-break-after: always; }
+  .chapter { margin-top: 8mm; }
+  pre, table, .note, .flow, .shots2 { page-break-inside: avoid; }
+  h2, h3 { page-break-after: avoid; }
+  .page:last-child { page-break-after: auto; }
+
+  /* Cover */
+  .cover { background: linear-gradient(160deg, #1b1750 0%, #14113d 55%, #0f0d2e 100%); color: #fff; padding: 22mm 18mm 18mm; overflow: hidden; }
+  .cover .glow { position: absolute; border-radius: 50%; filter: blur(2px); }
+  .pill { display: inline-block; background: #FFB020; color: #1b1750; font-weight: 800; font-size: 8.5pt; letter-spacing: .14em; text-transform: uppercase; padding: 5px 14px; border-radius: 999px; }
+  .pill.mint { background: #2EE6A8; }
+  .cover h1 { font-size: 52pt; font-weight: 900; line-height: 1.02; margin: 10mm 0 4mm; letter-spacing: -0.01em; }
+  .cover h1 .amber { color: #FFB020; }
+  .cover .tagline { font-size: 15pt; line-height: 1.45; color: #d9d6ff; max-width: 130mm; }
+  .cover .shots { display: flex; gap: 6mm; margin-top: 10mm; }
+  .cover .shots figure { flex: 1; }
+  .cover .shots img { width: 100%; border-radius: 4mm; border: 1.5px solid rgba(255,255,255,.25); display: block; }
+  .cover figcaption { font-size: 8.5pt; color: #b9b4ea; margin-top: 2mm; text-align: center; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+  .cover .foot { margin-top: 9mm; font-size: 10pt; color: #b9b4ea; display: flex; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.18); padding-top: 4mm; }
+
+  h2 { font-size: 21pt; font-weight: 900; color: #1b1750; line-height: 1.15; margin: 2mm 0 4mm; }
+  h2 .amber { color: #e08a00; }
+  h3 { font-size: 12.5pt; font-weight: 800; color: #1b1750; margin: 6mm 0 2mm; }
+  p { margin-bottom: 3mm; }
+  ul, ol { margin: 0 0 3.5mm 6mm; }
+  li { margin-bottom: 1.4mm; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #efecff; color: #2a2470; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #14113d; color: #e8e6ff; border-radius: 3.5mm; padding: 4mm 5mm; margin: 3mm 0 4.5mm; font-family: "DejaVu Sans Mono", monospace; font-size: 9.3pt; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+  pre .c { color: #8f89c9; }
+  pre .a { color: #FFB020; }
+  pre .m { color: #2EE6A8; }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.8pt; }
+  th { background: #1b1750; color: #fff; text-align: left; padding: 2.6mm 3.5mm; font-size: 9pt; letter-spacing: .05em; text-transform: uppercase; }
+  th:first-child { border-radius: 2.5mm 0 0 0; } th:last-child { border-radius: 0 2.5mm 0 0; }
+  td { padding: 2.4mm 3.5mm; border-bottom: 1px solid #e4e0f5; vertical-align: top; }
+  tr:nth-child(even) td { background: #f6f4ff; }
+  td code { font-size: 8.6pt; }
+  .note { background: #fff6e0; border-left: 4px solid #FFB020; border-radius: 0 3mm 3mm 0; padding: 3.5mm 5mm; margin: 4mm 0; }
+  .note.mint { background: #e6fbf2; border-left-color: #2EE6A8; }
+  .note b:first-child { color: #1b1750; }
+  .steps { counter-reset: step; list-style: none; margin-left: 0; }
+  .steps > li { counter-increment: step; padding-left: 11mm; position: relative; margin-bottom: 4mm; }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: -0.5mm; width: 7.5mm; height: 7.5mm; border-radius: 50%; background: #FFB020; color: #1b1750; font-weight: 900; text-align: center; line-height: 7.5mm; font-size: 11pt; }
+  .flow { display: flex; align-items: stretch; gap: 2mm; margin: 4mm 0 5mm; }
+  .flow .box { flex: 1; background: #1b1750; color: #fff; border-radius: 3mm; padding: 3.5mm 2mm; text-align: center; font-size: 8.8pt; font-weight: 700; line-height: 1.35; }
+  .flow .box span { display: block; color: #FFB020; font-size: 13pt; margin-bottom: 1mm; }
+  .flow .arr { align-self: center; color: #e08a00; font-weight: 900; font-size: 13pt; }
+  .shots2 { display: flex; gap: 6mm; margin: 4mm 0; }
+  .shots2 figure { flex: 1; }
+  .shots2 img { width: 100%; border-radius: 3.5mm; display: block; border: 1px solid #ddd8f5; }
+  .shots2 figcaption { font-size: 8.5pt; color: #6b66a3; margin-top: 2mm; text-align: center; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .toc { list-style: none; margin: 6mm 0 0; }
+  .toc li { display: flex; align-items: baseline; gap: 3mm; padding: 2.6mm 0; border-bottom: 1px dotted #c9c3ee; font-size: 11.5pt; }
+  .toc .n { background: #1b1750; color: #FFB020; font-weight: 900; border-radius: 50%; width: 8mm; height: 8mm; text-align: center; line-height: 8mm; font-size: 10pt; flex: none; }
+  .toc .t { font-weight: 700; color: #1b1750; }
+  .toc .dots { flex: 1; }
+  .toc .p { color: #6b66a3; font-weight: 700; }
+  .faq h3 { margin-top: 5mm; }
+  .kbd-note { font-size: 9pt; color: #6b66a3; }
+  .avoid-break { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="page cover">
+  <div class="glow" style="width:90mm;height:90mm;background:radial-gradient(circle,rgba(46,230,168,.28),transparent 70%);top:-30mm;right:-25mm;"></div>
+  <div class="glow" style="width:80mm;height:80mm;background:radial-gradient(circle,rgba(255,176,32,.25),transparent 70%);bottom:30mm;left:-35mm;"></div>
+  <span class="pill">Free forever · Open source · MIT</span>
+  <h1>Open<span class="amber">Animate</span></h1>
+  <p class="tagline">Setup guide — turn a topic into a finished vertical animated video, on your own computer. No paid APIs. No API keys. No watermarks.</p>
+  <div class="shots">
+    <figure><img src="img/explainer-hook.jpg"><figcaption>Explainer style</figcaption></figure>
+    <figure><img src="img/story-night.jpg"><figcaption>Story style</figcaption></figure>
+    <figure><img src="img/explainer-cta.jpg"><figcaption>Call to action</figcaption></figure>
+  </div>
+  <div class="foot"><span>Works in Claude Code · Antigravity · Codex · Cursor</span><span>Version 0.1.0</span></div>
+</section>
+
+<!-- TOC -->
+<section class="page tocpage">
+  <span class="pill mint">Start here</span>
+  <h2>What's in this <span class="amber">guide</span></h2>
+  <p>OpenAnimate is a free, open-source <b>skill</b> for AI coding tools. You give it a topic or a story; it writes the script, records a local voiceover, animates the scenes, adds captions, and renders a finished <b>1080×1920 MP4</b> — all on your own PC. This guide takes you from zero to your first video, then shows you how to make your own.</p>
+  <ol class="toc">
+    <li><span class="n">1</span><span class="t">What OpenAnimate is</span><span class="dots"></span><span class="p">3</span></li>
+    <li><span class="n">2</span><span class="t">Before you start — requirements</span><span class="dots"></span><span class="p">3</span></li>
+    <li><span class="n">3</span><span class="t">Install in your AI tool</span><span class="dots"></span><span class="p">4</span></li>
+    <li><span class="n">4</span><span class="t">Your first video (2 ready-made examples)</span><span class="dots"></span><span class="p">5</span></li>
+    <li><span class="n">5</span><span class="t">Making your own video</span><span class="dots"></span><span class="p">7</span></li>
+    <li><span class="n">6</span><span class="t">Styles, Pip, skies &amp; props</span><span class="dots"></span><span class="p">11</span></li>
+    <li><span class="n">7</span><span class="t">Voices</span><span class="dots"></span><span class="p">12</span></li>
+    <li><span class="n">8</span><span class="t">Troubleshooting</span><span class="dots"></span><span class="p">14</span></li>
+    <li><span class="n">9</span><span class="t">FAQ, license &amp; roadmap</span><span class="dots"></span><span class="p">15</span></li>
+  </ol>
+  <div class="note"><b>New to terminals?</b> Don't worry. Every command in this guide is copy-paste. Wherever you see a dark box, copy the line exactly as written and press Enter.</div>
+</section>
+
+<!-- 1 + 2 -->
+<section class="page chapter">
+  <span class="pill">Chapter 1</span>
+  <h2>What OpenAnimate <span class="amber">is</span></h2>
+  <p>Tell your AI coding tool <i>"make a 40-second animated video about why sleep matters"</i> — and get a finished vertical MP4 back: script, voiceover, animation and captions, rendered locally. The same skill folder works in <b>Claude Code, Antigravity, Codex and Cursor</b> (and other tools that support the open Agent Skills format).</p>
+  <div class="flow">
+    <div class="box"><span>✎</span>Topic or story</div><div class="arr">→</div>
+    <div class="box"><span>☰</span>Script (plan JSON)</div><div class="arr">→</div>
+    <div class="box"><span>♪</span>Local voiceover</div><div class="arr">→</div>
+    <div class="box"><span>▣</span>HTML animation</div><div class="arr">→</div>
+    <div class="box"><span>▶</span>1080×1920 MP4</div>
+  </div>
+  <ul>
+    <li><b>100% free, forever.</b> Open source under the MIT license. No paid APIs, no sign-ups, no API keys, no watermarks.</li>
+    <li><b>Runs on your own computer.</b> The voice model and rendering are local. Internet is needed only for the first install/downloads.</li>
+    <li><b>Two styles:</b> Explainer/List (big headlines, numbered sections, presenter character) and Story (illustrated scenes, bold word-by-word captions).</li>
+    <li><b>Pip</b>, OpenAnimate's original mascot — drawn by code, identical in every frame, with poses and expressions per scene.</li>
+    <li>Output is a <b>1080×1920 MP4 at 30fps</b>, loudness-normalized, plus an <code>.srt</code> caption file next to it.</li>
+  </ul>
+  <p>One honest line up front: OpenAnimate makes videos. It does not promise views or income — nobody honestly can.</p>
+
+  <span class="pill" style="margin-top:6mm;">Chapter 2</span>
+  <h2>Before you start — <span class="amber">requirements</span></h2>
+  <table>
+    <tr><th style="width:32%">You need</th><th>Details</th></tr>
+    <tr><td><b>Node.js 20+</b></td><td>Free from nodejs.org. Check: <code>node --version</code></td></tr>
+    <tr><td><b>FFmpeg</b></td><td>Free video tool. Check: <code>ffmpeg -version</code></td></tr>
+    <tr><td><b>~1.5 GB free disk</b></td><td>For packages, headless Chrome and the voice model.</td></tr>
+    <tr><td><b>Internet (first time)</b></td><td>First install + first render download the free voice model (~90 MB) and headless Chrome if missing. After that, everything runs offline.</td></tr>
+    <tr><td><b>Any modern CPU</b></td><td>No GPU needed. Rendering takes minutes on a normal laptop (see Chapter 8).</td></tr>
+  </table>
+  <p>Missing FFmpeg? Install it free, then reopen your terminal:</p>
+  <pre><span class="c"># Windows</span>
+winget install Gyan.FFmpeg
+<span class="c"># macOS</span>
+brew install ffmpeg
+<span class="c"># Ubuntu / Debian</span>
+sudo apt install ffmpeg</pre>
+</section>
+
+<!-- 3 INSTALL -->
+<section class="page chapter">
+  <span class="pill">Chapter 3</span>
+  <h2>Install in your <span class="amber">AI tool</span></h2>
+  <h3>The easy way (all tools)</h3>
+  <p>One command installs the skill and auto-detects which AI tools you have:</p>
+  <pre>npx skills add Usman009990/openanimate</pre>
+  <div class="note"><b>Note:</b> This installs from the public GitHub repository <code>Usman009990/openanimate</code>. Prefer not to use the installer? The manual copy below works just as well.</div>
+  <p>Want it for one specific tool only? Add a flag, e.g. <code>npx skills add Usman009990/openanimate -a claude-code</code> (also <code>codex</code>, <code>cursor</code>, <code>antigravity</code>). Add <code>-g</code> to install for all your projects instead of just the current one.</p>
+
+  <h3>Manual copy (always works)</h3>
+  <p>Copy the OpenAnimate folder — the one containing <code>SKILL.md</code> — into the right place for your tool. <b>Project install</b> = inside your project folder (shared with that project). <b>Personal install</b> = in your home folder (available in every project).</p>
+  <table>
+    <tr><th style="width:22%">Tool</th><th style="width:39%">Project install</th><th>Personal install</th></tr>
+    <tr><td><b>Claude Code</b></td><td><code>.claude/skills/openanimate/</code></td><td><code>~/.claude/skills/openanimate/</code></td></tr>
+    <tr><td><b>Codex</b></td><td><code>.agents/skills/openanimate/</code></td><td><code>~/.agents/skills/openanimate/</code></td></tr>
+    <tr><td><b>Cursor</b></td><td><code>.agents/skills/openanimate/</code> or <code>.cursor/skills/openanimate/</code></td><td><code>~/.agents/skills/openanimate/</code> or <code>~/.cursor/skills/openanimate/</code></td></tr>
+    <tr><td><b>Antigravity</b></td><td><code>.agents/skills/openanimate/</code></td><td>See note below</td></tr>
+  </table>
+  <div class="note"><b>Antigravity note:</b> its global (personal) skill folder differs between its surfaces and documents, so the reliable route is the <b>workspace/project install</b> above: <code>.agents/skills/openanimate/</code> inside your project. That one is consistent everywhere.</div>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0;">One-time setup inside the skill folder</h3>
+  <p>Whichever way you installed, do this once. Open a terminal, go into the skill folder you just created, and run:</p>
+  <pre>cd path/to/openanimate
+npm install
+node scripts/doctor.mjs</pre>
+  <p><code>npm install</code> downloads the free pieces (voice model library, headless Chrome, HyperFrames). <code>doctor</code> then checks everything — Node, FFmpeg, packages, disk space — and prints the exact fix for anything missing.</p>
+  <h3>What "all green" looks like</h3>
+  <pre><span class="m">✓</span> Node.js 22.x.x
+<span class="m">✓</span> ffmpeg: ffmpeg version ...
+<span class="m">✓</span> ffprobe: ffprobe version ...
+<span class="m">✓</span> npm package kokoro-js
+<span class="m">✓</span> npm package puppeteer
+<span class="m">✓</span> npm package hyperframes
+<span class="m">✓</span> free disk ... GB
+
+All good. First render downloads the free Kokoro voice
+model (~90 MB) and headless Chrome if missing.</pre>
+  <ul>
+    <li>A <b>✓</b> means that check passed. A <b>✗</b> comes with a <code>fix:</code> line telling you exactly what to run — do that, then run <code>node scripts/doctor.mjs</code> again.</li>
+    <li>HyperFrames may show <b>○ optional</b> instead of ✓. That is fine — rendering automatically falls back to Chrome frame capture (Chapter 8 explains).</li>
+    <li>On Windows, use PowerShell or Windows Terminal. Paths with spaces are fine.</li>
+  </ul>
+  <div class="note mint"><b>That's the whole setup.</b> From here you mostly just talk to your AI tool in plain words. The next chapter proves it works with two ready-made videos.</div>
+</section>
+
+<!-- 4 FIRST VIDEO -->
+<section class="page chapter">
+  <span class="pill">Chapter 4</span>
+  <h2>Your first <span class="amber">video</span></h2>
+  <p>Two complete examples ship in the <code>examples/</code> folder. Run them from inside the skill folder. Always look at the <b>stills</b> (one preview frame per scene) before the full render — that is the quality gate that catches cut-off text early.</p>
+  <h3>Example 1 — Explainer style</h3>
+  <pre><span class="c"># 1. Preview frames first (fast)</span>
+node scripts/make.mjs examples/explainer-openanimate.json --stills
+
+<span class="c"># 2. Full render</span>
+node scripts/make.mjs examples/explainer-openanimate.json
+
+<span class="c"># 3. Verify the finished MP4</span>
+node scripts/qa.mjs openanimate-out/openanimate-animation-by-code.mp4</pre>
+  <h3>Example 2 — Story style</h3>
+  <pre>node scripts/make.mjs examples/story-pip.json --stills
+node scripts/make.mjs examples/story-pip.json
+node scripts/qa.mjs openanimate-out/pip-and-the-lost-star.mp4</pre>
+  <h3>Where things land</h3>
+  <table>
+    <tr><th style="width:45%">What</th><th>Where</th></tr>
+    <tr><td>Preview stills</td><td><code>openanimate-out/stills/&lt;title&gt;/</code> — one PNG per scene. Open and inspect every one.</td></tr>
+    <tr><td>Finished video</td><td><code>openanimate-out/&lt;title&gt;.mp4</code> (1080×1920, 30fps, voiceover included)</td></tr>
+    <tr><td>Captions file</td><td><code>openanimate-out/&lt;title&gt;.srt</code> next to the MP4</td></tr>
+    <tr><td>Working files</td><td><code>openanimate-out/work/</code> — plan, timing and the HTML composition (opens in any browser).</td></tr>
+  </table>
+  <p><code>qa.mjs</code> checks the MP4 for you: resolution, duration, audio stream, and that sample frames aren't blank. Want the output somewhere else? Add <code>--out my-folder</code> to the make command.</p>
+  <div class="note"><b>First render is slower</b> — it downloads the free Kokoro voice model (~90 MB) and headless Chrome if missing. After that, everything runs offline. A full render takes minutes on a laptop CPU; that is normal (Chapter 8).</div>
+  <div class="shots2">
+    <figure><img src="img/explainer-steps.jpg"><figcaption>Explainer — numbered steps</figcaption></figure>
+    <figure><img src="img/story-home.jpg"><figcaption>Story — word captions</figcaption></figure>
+  </div>
+</section>
+
+<!-- 5 OWN VIDEO -->
+<section class="page chapter">
+  <span class="pill">Chapter 5</span>
+  <h2>Making your <span class="amber">own video</span></h2>
+  <h3>The easy way: just ask your AI tool</h3>
+  <p>Open your project in Claude Code, Antigravity, Codex or Cursor and ask in plain words. The agent writes the script and runs the pipeline; you approve the stills.</p>
+  <pre><span class="a">Use the openanimate skill to make a 40-second vertical
+animated explainer video about why sleep matters.</span></pre>
+  <pre><span class="a">Make a 30-second story short with the openanimate skill:
+a little robot who is afraid of the dark learns to
+carry his own light. End with a follow-for-part-2.</span></pre>
+  <p>Good prompts name four things: <b>topic/story, style</b> (explainer or story), <b>length</b> (30/45/60s) and <b>language</b>. Defaults if you don't say: explainer, ~40 seconds, English.</p>
+
+  <h3>How every video is structured</h3>
+  <ol>
+    <li><b>Hook (scene 1, first 3 seconds):</b> a big claim with a number, spoken and on screen, motion already happening. No logo intro, no "in today's video".</li>
+    <li><b>Beats:</b> numbered scenes (explainer) or story beats — one idea each, visual change every 3–7 seconds.</li>
+    <li><b>One ending:</b> a single call to action — comment a keyword, follow for part 2, or an A/B choice. No "thanks for watching".</li>
+  </ol>
+  <table>
+    <tr><th>Length</th><th>Narration words</th><th>Scenes</th></tr>
+    <tr><td><b>30s</b></td><td>~72 words</td><td>4–5</td></tr>
+    <tr><td><b>45s</b></td><td>~108 words</td><td>5–7</td></tr>
+    <tr><td><b>60s</b></td><td>~144 words</td><td>7–9</td></tr>
+  </table>
+  <p class="kbd-note">Speaking rate ≈ 2.4 words per second. Short sentences; one scene = 1–2 sentences of narration.</p>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0;">Under the hood: the plan JSON</h3>
+  <p>Your agent writes a small JSON "plan"; the scripts do voice, timing, animation and render. You can also write or edit a plan yourself — save it as <code>plan.json</code> and run <code>node scripts/make.mjs plan.json --stills</code>, check the frames, then run without <code>--stills</code>.</p>
+  <pre>{
+  "title": "Why code animation wins",
+  "style": "explainer",
+  "brand": "OpenAnimate",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "label": "The hook",
+      "headline": "Animation without *cameras*",
+      "sub": "One topic in. One finished video out.",
+      "narration": "This whole video was made by code. No camera, no editor, no budget.",
+      "pose": "wave",
+      "expression": "grin"
+    },
+    {
+      "label": "Step 1",
+      "headline": "Write the *script*",
+      "items": ["Hook first", "Numbered scenes", "One clear ending"],
+      "narration": "Step one, write a short script. Hook first, numbered scenes, one clear ending.",
+      "pose": "point",
+      "expression": "smile"
+    }
+  ]
+}</pre>
+  <h3>Top-level fields</h3>
+  <table>
+    <tr><th style="width:24%">Field</th><th>Meaning</th></tr>
+    <tr><td><code>title</code></td><td>Video title. Also becomes the output file name.</td></tr>
+    <tr><td><code>style</code></td><td><code>"explainer"</code> or <code>"story"</code>.</td></tr>
+    <tr><td><code>brand</code></td><td>Small brand name shown on the stage.</td></tr>
+    <tr><td><code>voice</code></td><td>Voice name (Chapter 7). Default <code>af_heart</code>.</td></tr>
+    <tr><td><code>scenes</code></td><td>List of scenes, played in order.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0;">Scene fields</h3>
+  <table>
+    <tr><th style="width:24%">Field</th><th>Used in</th><th>Meaning</th></tr>
+    <tr><td><code>narration</code></td><td>both, required</td><td>The exact words the voice speaks in this scene.</td></tr>
+    <tr><td><code>label</code></td><td>explainer</td><td>Small amber pill text, e.g. "Step 1".</td></tr>
+    <tr><td><code>headline</code></td><td>explainer</td><td>Big headline. Wrap 1–2 accent words in <code>*stars*</code> to colour them amber.</td></tr>
+    <tr><td><code>sub</code></td><td>explainer</td><td>Smaller supporting line under the headline.</td></tr>
+    <tr><td><code>items</code></td><td>explainer</td><td>Checklist, e.g. <code>["Hook first", "One ending"]</code>.</td></tr>
+    <tr><td><code>card</code></td><td>explainer</td><td>Text card: <code>{"lines": ["line one", "line two"]}</code>.</td></tr>
+    <tr><td><code>stat</code></td><td>explainer</td><td>Big number: <code>{"value": "30", "label": "frames every second"}</code>.</td></tr>
+    <tr><td><code>cta</code></td><td>explainer</td><td>Button text on the final scene, e.g. "Comment ANIMATE".</td></tr>
+    <tr><td><code>sky</code></td><td>story</td><td><code>dawn</code> · <code>day</code> · <code>dusk</code> · <code>night</code> (night adds stars + moon).</td></tr>
+    <tr><td><code>props</code></td><td>story</td><td>Scenery items: <code>[{"kind":"tree","x":760,"bottom":470,"w":260}]</code> — kind, x position, distance from bottom, width (px).</td></tr>
+    <tr><td><code>pipX</code></td><td>story</td><td>Pip's horizontal position in px. Low (150–250) for the walk pose.</td></tr>
+    <tr><td><code>pose</code></td><td>both</td><td>Pip's pose (Chapter 6).</td></tr>
+    <tr><td><code>expression</code></td><td>both</td><td>Pip's face (Chapter 6).</td></tr>
+  </table>
+  <h3>Text limits that prevent overflow</h3>
+  <ul>
+    <li>Headline ≤ <b>7 words</b> · sub ≤ <b>12 words</b></li>
+    <li>Checklist item ≤ <b>5 words</b>, max <b>4 items</b></li>
+    <li>Card line ≤ <b>6 words</b>, max <b>4 lines</b> · stat value ≤ <b>5 characters</b></li>
+    <li>Story captions are automatic (2–4 words per card, active word highlighted) — never write caption text in the plan; captions come from the narration.</li>
+  </ul>
+  <div class="note"><b>Golden rule:</b> always render <code>--stills</code> first and look at every frame. Fix cut-off text or overlap in the plan, re-run stills, and only then do the full render. Never hand-edit the MP4 — edit the plan and re-render.</div>
+</section>
+
+<!-- 6 STYLES -->
+<section class="page chapter">
+  <span class="pill">Chapter 6</span>
+  <h2>Styles, Pip, skies <span class="amber">&amp; props</span></h2>
+  <div class="shots2">
+    <figure><img src="img/explainer-topic.jpg"><figcaption>Explainer / List</figcaption></figure>
+    <figure><img src="img/story-dusk.jpg"><figcaption>Story + captions</figcaption></figure>
+  </div>
+  <table>
+    <tr><th style="width:26%">Style</th><th>Look &amp; best for</th></tr>
+    <tr><td><b>Explainer / List</b><br><code>"style": "explainer"</code></td><td>Deep indigo stage, big bold headlines, amber pill labels, numbered sections, Pip presenting. Best for listicles, tips, product/tool explainers.</td></tr>
+    <tr><td><b>Story</b><br><code>"style": "story"</code></td><td>Pip in flat illustrated scenes (sky, hills, props) with bold word-by-word captions, active word highlighted. Best for short stories and fables.</td></tr>
+  </table>
+  <h3>Pip — poses &amp; expressions</h3>
+  <p>Pip is OpenAnimate's original mascot: a round teal bean-bot with an amber antenna bulb, drawn by code so he is identical in every frame. Mix one pose + one expression per scene:</p>
+  <table>
+    <tr><th style="width:26%">Field</th><th>Options</th></tr>
+    <tr><td><code>pose</code></td><td><code>idle</code> · <code>wave</code> · <code>point</code> · <code>celebrate</code> · <code>think</code> · <code>surprised</code> · <code>walk</code> (walk moves Pip rightward across the scene)</td></tr>
+    <tr><td><code>expression</code></td><td><code>smile</code> · <code>grin</code> · <code>wow</code> · <code>think</code> · <code>happy-eyes</code></td></tr>
+  </table>
+  <h3>Story scenery</h3>
+  <table>
+    <tr><th style="width:26%">Field</th><th>Options</th></tr>
+    <tr><td><code>sky</code></td><td><code>dawn</code> · <code>day</code> · <code>dusk</code> · <code>night</code> — match the story's time of day.</td></tr>
+    <tr><td><code>props</code> kinds</td><td><code>tree</code> · <code>house</code> · <code>star</code> · <code>cloud</code> · <code>signpost</code> · <code>rocket</code>. Keep ≤ 2 per scene, placed right side (<code>x</code> ≈ 700–800) so Pip owns the left/centre.</td></tr>
+  </table>
+  <div class="note"><b>About designs &amp; themes — honestly:</b> v1 ships <b>one colour theme</b> (deep indigo stage, amber + mint accents), so videos share a recognisable look — while topic, script, scenes, voice and length are fully yours, so no two videos have the same content. Because scenes are plain HTML/CSS code, your AI agent can edit the templates for a custom look whenever you ask. Built-in selectable themes are on the roadmap (Chapter 9) — they are <b>not</b> in v1.</div>
+  <p>Please keep it original: don't replace Pip with an existing character or mascot, and don't use logos, celebrity likeness or copyrighted music in your videos.</p>
+</section>
+
+<!-- 7 VOICES -->
+<section class="page chapter">
+  <span class="pill">Chapter 7</span>
+  <h2>Voices</h2>
+  <p>Voiceover is generated locally by <b>Kokoro-82M</b> (free, Apache-2.0) — no account, no API key, works offline after the first download. Caption timing comes from the measured length of each spoken sentence, so captions stay in sync without any transcription model. Final audio is loudness-normalized to −14 LUFS, the level platforms expect.</p>
+  <p>Pick a voice with the <code>voice</code> field in your plan, or override per render with <code>--voice</code>:</p>
+  <pre>node scripts/make.mjs plan.json --voice am_michael</pre>
+  <table>
+    <tr><th style="width:30%">Voice</th><th>Notes</th></tr>
+    <tr><td><code>af_heart</code></td><td><b>Default.</b> English, warm female voice.</td></tr>
+    <tr><td><code>af_bella</code></td><td>English female.</td></tr>
+    <tr><td><code>am_michael</code></td><td>English male.</td></tr>
+    <tr><td><code>bf_emma</code></td><td>British English female.</td></tr>
+    <tr><td><code>bm_george</code></td><td>British English male.</td></tr>
+    <tr><td><code>hf_alpha</code> · <code>hm_omega</code></td><td>Hindi female / male — weaker quality than English.</td></tr>
+  </table>
+  <h3>Urdu voice — honest status</h3>
+  <p>Kokoro has no Urdu voice, so <b>Urdu is pending</b> in v1. The planned route is Piper TTS with a license-checked Urdu voice (many Piper voices are non-commercial only, so OpenAnimate will ship an allow-list of verified voices, never a bundled voice file). Until that lands, your options are:</p>
+  <ul>
+    <li>Hindi Kokoro voices (<code>hf_alpha</code> / <code>hm_omega</code>) — usable, weaker quality;</li>
+    <li>English voiceover with Urdu text in the script/captions;</li>
+    <li><b>Your own recorded narration</b> — works today, any language:</li>
+  </ul>
+  <pre>node scripts/make.mjs plan.json --audio my-voice.wav</pre>
+  <p>With your own audio, captions use proportional timing — check the sync in the stills before the full render.</p>
+  <div class="note mint"><b>Music:</b> v1 bundles no music, by design (copyright-safe). Add a platform-licensed sound when you post — that's also what the platforms' own libraries are for.</div>
+</section>
+
+<!-- 8 TROUBLESHOOTING -->
+<section class="page chapter">
+  <span class="pill">Chapter 8</span>
+  <h2>Troubleshooting</h2>
+  <p>First move, always: run the doctor. It checks Node, FFmpeg, Chrome and the voice model, and prints the exact fix for anything missing.</p>
+  <pre>node scripts/doctor.mjs</pre>
+
+  <h3>"ffmpeg: command not found"</h3>
+  <p>Install FFmpeg free — Windows <code>winget install Gyan.FFmpeg</code> · macOS <code>brew install ffmpeg</code> · Ubuntu/Debian <code>sudo apt install ffmpeg</code> — then reopen the terminal and run doctor again.</p>
+
+  <h3>First run is slow / big download</h3>
+  <p>Normal, one time only: headless Chrome (~170 MB) and the Kokoro voice model (~90 MB). Total disk ≈ 1.5 GB including packages. After that everything runs offline.</p>
+
+  <h3>Voice model download fails</h3>
+  <p>Check your internet and re-run. The model comes from Hugging Face (<code>onnx-community/Kokoro-82M-v1.0-ONNX</code>); some corporate/school networks block it — try another network. The skill never asks for an API key or a card; if anything does, stop, that isn't OpenAnimate.</p>
+
+  <h3>HyperFrames refuses to run — is my video broken?</h3>
+  <p>No. Rendering tries the HyperFrames CLI first; on some machines (for example shared VMs) HyperFrames refuses because its browser cache folder has group/world-writable permissions. When that happens, OpenAnimate <b>automatically falls back</b> to Chrome frame capture + FFmpeg with the identical HTML — same video, same quality. You'll see a console line saying it fell back; no action needed. You can also force an engine: <code>--engine chrome</code> or <code>--engine hyperframes</code>.</p>
+
+  <h3>Chrome download corrupt / Puppeteer errors</h3>
+  <p>If <code>npm install</code> or the first render fails with a broken Chrome download, clear Puppeteer's cache and reinstall:</p>
+  <pre><span class="c"># macOS / Linux</span>
+rm -rf ~/.cache/puppeteer
+npm install
+node scripts/doctor.mjs</pre>
+  <p>On Windows, delete the <code>%USERPROFILE%\.cache\puppeteer</code> folder instead, then re-run the same two commands. If antivirus flags the downloaded Chrome, allow it — it is the standard Chromium build fetched by Puppeteer.</p>
+
+  <h3>Render is slow</h3>
+  <p>Normal: 45 seconds at 30fps = 1,350 frames drawn by headless Chrome. Expect minutes on a laptop, longer on old CPUs. Use <code>--stills</code> to check first so you only full-render once, and close heavy apps — rendering is CPU-bound, no GPU needed. Don't lower the resolution below 1080×1920 for final uploads; platforms reward full vertical HD.</p>
+
+  <h3>Text cut off or overlapping in stills</h3>
+  <p>Shorten the headline (≤ 7 words), remove a checklist item (max 4), or move story props right (<code>x</code> 700–800) / shrink <code>w</code>. Re-run <code>--stills</code> until every frame is clean. Full limits are in Chapter 5.</p>
+
+  <h3>Captions slightly ahead/behind the voice</h3>
+  <p>Expected in v1: word timing inside a sentence is interpolated from measured sentence durations — phrase-level sync is exact, individual words can drift a fraction of a second. Shorter sentences = tighter sync.</p>
+
+  <h3>Something else broke</h3>
+  <p>Scripts print the failing step and the command that failed — read that line first. Your plan, timing, HTML composition and stills are saved in <code>openanimate-out/</code> for inspection; the composition HTML opens in any browser, and you can scrub it with <code>__seek(seconds)</code> in the console.</p>
+</section>
+
+<!-- 9 FAQ -->
+<section class="page chapter faq">
+  <span class="pill">Chapter 9</span>
+  <h2>FAQ, license <span class="amber">&amp; roadmap</span></h2>
+
+  <h3>Is it really free? What's the catch?</h3>
+  <p>Really free. OpenAnimate is open source (MIT) and runs entirely on your computer with free components — Kokoro voice (Apache-2.0), HyperFrames (Apache-2.0), Puppeteer/Chromium, FFmpeg. No accounts, no API keys, no watermarks, no paid tier. The only "cost" is your computer's time while rendering.</p>
+
+  <h3>Which AI tools does it work in?</h3>
+  <p>Claude Code, Antigravity, Codex and Cursor — plus other tools that support the open Agent Skills (SKILL.md) format. One skill folder serves all of them; only the install location differs (Chapter 3).</p>
+
+  <h3>Will every video look the same?</h3>
+  <p>Content: never — topic, script, scenes, voice, length and structure are yours, so 100 people make 100 different videos. Look: v1 has two styles and one colour theme, so videos share a recognisable identity, like a template family. Your agent can edit the HTML/CSS templates for a custom look today; built-in themes are planned (below).</p>
+
+  <h3>Can I use my own voice or language?</h3>
+  <p>Yes — record your narration and pass <code>--audio my-voice.wav</code> (any language). Built-in voices: strong English, weaker Hindi, Urdu pending a license-checked voice (Chapter 7).</p>
+
+  <h3>Can I sell videos I make with it?</h3>
+  <p>Yes. The MIT license lets you use, copy, modify and sell, including commercially — just keep the copyright/license notice with the software itself. Your videos are yours. Keep them original: no existing mascots, logos, celebrity likeness or copyrighted music.</p>
+
+  <h3>Do I need to disclose AI content when posting?</h3>
+  <p>Yes, where the platform requires it — TikTok, YouTube, Instagram and Facebook all have AI-content labels; use them. Also never fake claims, testimonials or results in your scripts.</p>
+
+  <h3>License</h3>
+  <p><b>MIT License</b> — Copyright (c) 2026 OpenAnimate contributors. Permission is granted, free of charge, to use, copy, modify, merge, publish, distribute, sublicense and/or sell copies of the software, provided the copyright and permission notices are included. The software is provided "as is", without warranty of any kind. Full text is in the <code>LICENSE</code> file in the skill folder. Third-party components keep their own licenses (HyperFrames Apache-2.0, Kokoro Apache-2.0, Puppeteer/Chromium Apache-2.0/BSD, FFmpeg LGPL/GPL by build).</p>
+
+  <h3>Roadmap — future, not in v1</h3>
+  <p>Planned next, in the open. None of this is in the version this guide describes:</p>
+  <ul>
+    <li><b>Themes system</b> — selectable built-in designs/colour themes per video;</li>
+    <li><b>Characters library</b> — more original characters beyond Pip;</li>
+    <li><b>More styles &amp; templates</b> — additional layouts and scene types;</li>
+    <li><b>Built-in editing</b> — tweak timing/text without re-rendering everything;</li>
+    <li><b>MCP server</b> — wrap the same scripts so any MCP-capable tool can call OpenAnimate directly;</li>
+    <li><b>Urdu voice</b> — via a license-checked Piper voice (Chapter 7).</li>
+  </ul>
+
+  <div class="note mint avoid-break"><b>You're ready.</b> Install the skill (Chapter 3), render an example (Chapter 4), then ask your AI tool for a video about something you care about. Hook first, numbered scenes, one clear ending — and always check the stills. Happy creating. 🎬</div>
+  <p class="kbd-note">OpenAnimate v0.1.0 · Setup Guide · Free forever, open source (MIT). Commands and paths in this guide match the shipped skill folder; if a future version changes them, this guide's version number changes too.</p>
+</section>
+
+</body>
+</html>

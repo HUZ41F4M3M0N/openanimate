@@ -1,0 +1,6 @@
+interface:
+  display_name: "OpenAnimate"
+  short_description: "Free animated videos from a topic — script, voice, captions, MP4"
+  default_prompt: "Use $openanimate to make a 40-second vertical animated explainer video about my topic."
+policy:
+  allow_implicit_invocation: true

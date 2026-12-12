@@ -1,0 +1,15 @@
+node_modules/
+openanimate-out/
+.cache/
+*.log
+.DS_Store
+# rendered demos are kept in demo/ on purpose; ignore other renders
+*.mp4
+!demo/*.mp4
+*.srt
+!demo/*.srt
+demo/frames-explainer/
+demo/frames-story/
+demo/stills/
+demo/work/
+demo/qa-frames/
