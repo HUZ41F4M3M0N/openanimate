@@ -1,0 +1,27 @@
+1
+00:00:00,000 --> 00:00:02,025
+One video, many moods.
+
+2
+00:00:02,025 --> 00:00:04,000
+This is Midnight Gold.
+
+3
+00:00:04,350 --> 00:00:06,475
+Same layout, new theme.
+
+4
+00:00:06,475 --> 00:00:09,100
+Cotton Candy feels soft and sweet.
+
+5
+00:00:09,450 --> 00:00:12,700
+Hot Pink Pop turns the energy all the way up.
+
+6
+00:00:13,050 --> 00:00:15,350
+And Corporate Blue keeps it clean.
+
+7
+00:00:15,350 --> 00:00:16,975
+Pick your theme.

@@ -6,13 +6,29 @@
 // accents, rounded pill labels, big bold sans headlines, Pip the teal
 // bean-bot presenter. Deliberately NOT the cream/red template of the trend.
 
-import { pipSVG } from "./character.mjs";
+import { characterSVG, GEN_MAP } from "./character.mjs";
+import { backgroundSVG, BG_GEN_MAP } from "./background.mjs";
+import { designExtraFinal as designExtra, DESIGN_CSS, DESIGN_CSS2, isVariantDesign, designSpec } from "./design.mjs";
+import { THEME_CSS, themeById, themeVars } from "./theme.mjs";
+import { STYLE_CSS, STYLE_FILTER_DEFS, isValidStyle, styleById, styleVars } from "./style.mjs";
+import { SHAPE_CSS, shapesLayer } from "./shape.mjs";
+import { ANIM_CSS, animRuntimeFor, sceneAnimations } from "./animation.mjs";
 
 const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // *word* → accent span
 const accent = (s = "") => esc(s).replace(/\*([^*]+)\*/g, '<span class="accent">$1</span>');
+
+const designClasses = (design) => {
+  if (!design) return "";
+  const g = designSpec(design);
+  return ` design-${design}` + (isVariantDesign(design) || g ? " dz-variant" : "") +
+    (g ? ` dz-gen-scene dzg-char-${g.charPos} dzg-zone-${g.zone}` : "");
+};
+const isDuoDesign = (design) => design === "vs-split" || design === "before-after" ||
+  (design && isVariantDesign(design) && design.includes("duo")) ||
+  designSpec(design)?.charPos === "duo";
 
 const PROPS = {
   tree: `<svg viewBox="0 0 200 260" class="prop"><rect x="88" y="170" width="24" height="80" rx="8" fill="#7a4a2b"/><circle cx="100" cy="105" r="72" fill="#1f9d6c"/><circle cx="58" cy="140" r="44" fill="#27b87f"/><circle cx="144" cy="140" r="44" fill="#178a5c"/><circle cx="82" cy="92" r="9" fill="#FF6B6B"/><circle cx="122" cy="126" r="9" fill="#FFB020"/><circle cx="104" cy="66" r="9" fill="#FF6B6B"/></svg>`,
@@ -30,7 +46,7 @@ const SKIES = {
   night: ["#0b1030", "#1c2450", "#2c3a6e"],
 };
 
-function explainerScene(scene, i, total) {
+function explainerScene(scene, i, total, bg, design, shapes) {
   const items = (scene.items || [])
     .map((it, k) => `<div class="check-item" data-stagger="${k}"><span class="tick">✓</span><span>${accent(it)}</span></div>`)
     .join("");
@@ -45,16 +61,19 @@ function explainerScene(scene, i, total) {
   const cta = scene.cta
     ? `<div class="cta-btn" data-stagger="1">${esc(scene.cta)}</div>`
     : "";
-  return `<section class="scene explainer" data-scene="${i}">
+  return `<section class="scene explainer${bg ? " has-bg" : ""}${designClasses(design)}" data-scene="${i}">
+    ${bg ? `<div class="bg-wrap" data-bg="${esc(bg)}"></div><div class="bg-scrim"></div>` : ""}${shapesLayer(shapes)}
     <div class="eyebrow" data-stagger="0">${esc(scene.label || "")}</div>
     <h1 class="headline" data-stagger="1">${accent(scene.headline || "")}</h1>
     ${scene.sub ? `<p class="sub" data-stagger="2">${accent(scene.sub)}</p>` : ""}
     ${stat}${card}${cta}
+    ${design ? designExtra(scene, design, i, total) : ""}
+    ${isDuoDesign(design) ? `<div class="pip-wrap2"></div>` : ""}
     <div class="pip-wrap" data-pose="${esc(scene.pose || "idle")}" data-expr="${esc(scene.expression || "smile")}"></div>
   </section>`;
 }
 
-function storyScene(scene, i) {
+function storyScene(scene, i, bg, design, total, shapes) {
   const sky = SKIES[scene.sky] || SKIES.day;
   const night = scene.sky === "night" || scene.sky === "dusk";
   const stars = night
@@ -69,8 +88,9 @@ function storyScene(scene, i) {
   const props = (scene.props || [])
     .map((p) => `<div class="prop-wrap" style="left:${p.x ?? 700}px;bottom:${p.bottom ?? 430}px;width:${p.w ?? 300}px">${PROPS[p.kind] || ""}</div>`)
     .join("");
-  return `<section class="scene story" data-scene="${i}">
-    <svg class="backdrop" viewBox="0 0 1080 1920" preserveAspectRatio="none">
+  const backdrop = bg
+    ? `<div class="bg-wrap" data-bg="${esc(bg)}"></div>`
+    : `<svg class="backdrop" viewBox="0 0 1080 1920" preserveAspectRatio="none">
       <defs><linearGradient id="sky${i}" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="${sky[0]}"/><stop offset="0.62" stop-color="${sky[1]}"/><stop offset="1" stop-color="${sky[2]}"/>
       </linearGradient></defs>
@@ -78,27 +98,49 @@ function storyScene(scene, i) {
       <path d="M0 1330 Q 270 1210 540 1310 T 1080 1280 V1920 H0 Z" fill="#1d6b4f" opacity="0.75"/>
       <path d="M0 1470 Q 320 1360 640 1450 T 1080 1430 V1920 H0 Z" fill="#14532d"/>
       <rect y="1560" width="1080" height="360" fill="#0f3d24"/>
-    </svg>
+    </svg>`;
+  return `<section class="scene story${designClasses(design)}" data-scene="${i}">
+    ${backdrop}${shapesLayer(shapes)}
     ${props}
+    ${design ? designExtra(scene, design, i, total) : ""}
+    ${isDuoDesign(design) ? `<div class="pip-wrap2"></div>` : ""}
     <div class="pip-wrap story-pip" data-pose="${esc(scene.pose || "idle")}" data-expr="${esc(scene.expression || "smile")}"
          data-x="${scene.pipX ?? 300}" data-walk="${scene.pose === "walk" ? 1 : 0}"></div>
   </section>`;
 }
 
 export function buildHTML(plan, timeline) {
+  // Legacy: plan.style = "explainer"|"story" (template). New: plan.style
+  // may be a drawing-style id; then template comes from plan.template
+  // (default explainer). plan.look is an alias for the drawing style.
+  const template = plan.template || (["explainer", "story"].includes(plan.style) ? plan.style : "explainer");
+  const planLook = isValidStyle(plan.style) ? plan.style : (plan.look || null);
   const scenes = plan.scenes;
   const total = scenes.length;
   const sceneHTML = scenes
-    .map((s, i) => (plan.style === "story" ? storyScene(s, i) : explainerScene(s, i, total)))
+    .map((s, i) => {
+      const bg = s.background || plan.background || null;
+      const design = s.design || plan.design || null;
+      const shapes = s.shapes ?? plan.shapes ?? null;
+      return template === "story" ? storyScene(s, i, bg, design, total, shapes) : explainerScene(s, i, total, bg, design, shapes);
+    })
     .join("\n");
 
   const data = {
     duration: timeline.duration,
-    style: plan.style,
+    style: template,
     scenes: timeline.scenes.map((s, i) => ({
       start: s.start, end: s.end,
       pose: scenes[i].pose || "idle",
       expression: scenes[i].expression || "smile",
+      character: scenes[i].character || plan.character || "pip",
+      background: scenes[i].background || plan.background || null,
+      design: scenes[i].design || plan.design || null,
+      cap: designSpec(scenes[i].design || plan.design)?.cap || null,
+      character2: scenes[i].character2 || plan.character2 || null,
+      theme: scenes[i].theme || plan.theme || null,
+      look: scenes[i].style || planLook,
+      animations: sceneAnimations(plan, scenes[i]),
     })),
     cards: timeline.cards, // [{start,end,words:[{w,start,end}]}]
   };
@@ -119,6 +161,13 @@ export function buildHTML(plan, timeline) {
   #brand .dot { color:#FFB020; }
   #counter { position:absolute; top:44px; right:56px; z-index:40; font-size:32px; font-weight:600; opacity:.75; }
   .scene { position:absolute; inset:0; display:none; }
+  .bg-wrap { position:absolute; inset:0; }
+  .bg-wrap svg { width:1080px; height:1920px; display:block; }
+  .bg-scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,10,36,.42) 0%, rgba(10,10,36,.18) 46%, rgba(10,10,36,.34) 100%); }
+  .has-bg .headline, .has-bg .sub { text-shadow:0 4px 26px rgba(0,0,0,.55); }
+  .has-bg .card, .has-bg .check-item { background:rgba(12,12,40,.55); }
+  .explainer > *:not(.bg-wrap):not(.bg-scrim):not(.pip-wrap):not(.shapes-layer):not(.anim-textfx) { position:relative; z-index:2; }
+  .explainer > .pip-wrap { position:absolute; }
   .scene.active { display:block; }
   /* Explainer */
   .explainer { padding:190px 76px 0; }
@@ -152,14 +201,33 @@ export function buildHTML(plan, timeline) {
     text-shadow:0 4px 0 #10102a, 4px 0 0 #10102a, -4px 0 0 #10102a, 0 -4px 0 #10102a, 0 10px 28px rgba(0,0,0,.45); }
   #captions .w { padding:2px 14px; border-radius:18px; }
   #captions .w.on { background:#FFB020; color:#241a00; text-shadow:none; }
+  #captions .card-words[dir="rtl"] { direction:rtl; unicode-bidi:isolate; line-height:1.65;
+    font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic","Noto Sans",sans-serif; }
+  #captions .card-words[lang="hi"], #captions .card-words[lang="ne"] {
+    font-family:"Noto Sans Devanagari","Noto Sans",sans-serif; }
+  #captions .card-words[lang="te"] { font-family:"Noto Sans Telugu","Noto Sans",sans-serif; }
+  #captions .card-words[lang="zh"] { font-family:"Noto Sans CJK SC","Noto Sans",sans-serif; }
+  #captions .card-words[lang="ja"] { font-family:"Noto Sans CJK JP","Noto Sans",sans-serif; }
+  .pip-wrap2 { position:absolute; z-index:4; }
+  .dz-variant .headline, .dz-variant .sub, .dz-variant .eyebrow, .dz-variant .checklist, .dz-variant .card, .dz-variant .stat, .dz-variant .cta-btn { display:none !important; }
+${DESIGN_CSS}
+${DESIGN_CSS2}
+${THEME_CSS}
+${STYLE_CSS}
+${SHAPE_CSS}
+${ANIM_CSS}
 </style></head>
 <body>
 <div id="stage">
+  ${STYLE_FILTER_DEFS}
   <div class="orb" id="orb1" style="width:640px;height:640px;left:-220px;top:-180px;background:radial-gradient(circle,rgba(46,230,168,.30),transparent 65%)"></div>
   <div class="orb" id="orb2" style="width:760px;height:760px;right:-300px;bottom:120px;background:radial-gradient(circle,rgba(255,176,32,.26),transparent 65%)"></div>
   <svg class="shape" id="shape1" width="150" height="150" style="left:84px;bottom:640px"><circle cx="75" cy="75" r="62" fill="none" stroke="#2EE6A8" stroke-width="14"/></svg>
   <svg class="shape" id="shape2" width="130" height="130" style="right:110px;top:520px"><path d="M65 10 L120 115 H10 Z" fill="none" stroke="#FFB020" stroke-width="13" stroke-linejoin="round"/></svg>
   ${sceneHTML}
+  <div id="style-overlay"></div>
+  <div id="fx-layer"></div>
+  <div id="anim-overlay"></div>
   <div id="captions"></div>
   <div id="brand">${esc(plan.brand || "OpenAnimate")}<span class="dot">.</span></div>
   <div id="counter"></div>
@@ -167,7 +235,13 @@ export function buildHTML(plan, timeline) {
 </div>
 <script>
 const DATA = ${JSON.stringify(data)};
-const PIP = ${pipSVG.toString()};
+const GEN_MAP = ${JSON.stringify(Object.fromEntries([...new Set(data.scenes.flatMap((s) => [s.character, s.character2]).filter((id) => id && GEN_MAP[id]))].map((id) => [id, GEN_MAP[id]])))};
+const CHAR = ${characterSVG.toString()};
+const THEME_VARS = ${JSON.stringify(Object.fromEntries([...new Set(data.scenes.map((s) => s.theme).filter(Boolean))].map((id) => [id, themeVars(themeById(id))])))};
+const STYLE_VARS = ${JSON.stringify(Object.fromEntries([...new Set(data.scenes.map((s) => s.look).filter(Boolean))].map((id) => [id, styleVars(styleById(id))])))};
+const BG_GEN_MAP = ${JSON.stringify(Object.fromEntries([...new Set(data.scenes.map((s) => s.background).filter((id) => id && BG_GEN_MAP[id]))].map((id) => [id, BG_GEN_MAP[id]])))};
+const BG = ${backgroundSVG.toString()};
+${animRuntimeFor(data.scenes.flatMap((s) => s.animations.map((a) => a.id)))}
 const stage = document.getElementById('stage');
 const sceneEls = [...document.querySelectorAll('.scene')];
 const capEl = document.getElementById('captions');
@@ -178,6 +252,54 @@ const easeOut = v => 1 - Math.pow(1 - clamp01(v), 3);
 const easeBack = v => { v = clamp01(v); const c = 1.70158; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
 let lastScene = -1, lastCard = -1;
 
+function renderSceneContents(idx, local) {
+  const sc = DATA.scenes[idx];
+  const el = sceneEls[idx];
+    const tv = sc.theme ? THEME_VARS[sc.theme] : null;
+    stage.classList.toggle('themed', !!tv);
+    if (tv) for (const k in tv) stage.style.setProperty(k, tv[k]);
+    const sv = sc.look ? STYLE_VARS[sc.look] : null;
+    stage.classList.toggle('styled', !!sv);
+    stage.dataset.cardbg = sv && sv['--st-cardbg'] ? '1' : '0';
+    if (sv) for (const k in sv) stage.style.setProperty(k, sv[k]);
+    // shapes: gentle deterministic drift/pulse (ambient, like the orbs)
+    el.querySelectorAll('.shape-el').forEach((node, k) => {
+      const base = Number(node.dataset.rotate || 0);
+      const dy = Math.sin(local * 0.9 + k * 1.7) * 12;
+      const sc = 1 + Math.sin(local * 1.3 + k * 2.3) * 0.03;
+      node.style.transform = 'translateY(' + dy + 'px) rotate(' + (base + Math.sin(local * 0.6 + k) * 3) + 'deg) scale(' + sc + ')';
+    });
+    const bgWrap = el.querySelector('.bg-wrap');
+    if (bgWrap && sc.background) bgWrap.innerHTML = BG(sc.background, { t: local, uid: 's' + idx });
+    // staggered entrances
+    el.querySelectorAll('[data-stagger]').forEach(node => {
+      const k = Number(node.dataset.stagger);
+      const p = easeBack((local - 0.08 - k * 0.16) / 0.5);
+      node.style.opacity = clamp01(p);
+      node.style.transform = 'translateY(' + ((1 - easeOut((local - 0.08 - k * 0.16) / 0.5)) * 56) + 'px) scale(' + (0.94 + 0.06 * clamp01(p)) + ')';
+    });
+    // Pip (regenerated per frame: pose/expression/blink/bob are pure f(t))
+    const pipWrap = el.querySelector('.pip-wrap');
+    if (pipWrap) {
+      const size = pipWrap.offsetWidth || (pipWrap.classList.contains('story-pip') ? 520 : 430);
+      pipWrap.innerHTML = CHAR(sc.character, { pose: sc.pose, expression: sc.expression, t: local, size });
+      if (el.classList.contains('dz-variant')) { /* design CSS places the character */ }
+      else if (pipWrap.dataset.walk === '1') {
+        const span = sc.end - sc.start;
+        const from = Number(pipWrap.dataset.x || 300);
+        pipWrap.style.left = (from + easeOut(local / span) * 260) + 'px';
+      } else if (pipWrap.classList.contains('story-pip')) {
+        pipWrap.style.left = (Number(pipWrap.dataset.x || 300)) + 'px';
+      }
+      const enter = easeBack(local / 0.55);
+      pipWrap.style.opacity = clamp01(enter);
+    }
+    const pip2 = el.querySelector('.pip-wrap2');
+    if (pip2) {
+      pip2.innerHTML = CHAR(sc.character2 || sc.character, { pose: sc.pose === 'point' ? 'wave' : 'point', expression: 'grin', t: local, size: pip2.offsetWidth || 440 });
+      pip2.style.opacity = clamp01(easeBack(local / 0.55));
+    }
+}
 window.__duration = DATA.duration;
 window.__seek = function (t) {
   t = Math.max(0, Math.min(DATA.duration - 0.001, t));
@@ -190,41 +312,38 @@ window.__seek = function (t) {
   let idx = DATA.scenes.findIndex(s => t >= s.start && t < s.end);
   if (idx < 0) idx = DATA.scenes.length - 1;
   const scene = DATA.scenes[idx], local = t - scene.start;
-  if (idx !== lastScene) {
+  if (idx !== lastScene || !sceneEls[idx].classList.contains('active')) {
     sceneEls.forEach((el, i) => el.classList.toggle('active', i === idx));
     counterEl.textContent = DATA.style === 'story' ? '' : String(idx + 1).padStart(2, '0') + ' / ' + String(DATA.scenes.length).padStart(2, '0');
     lastScene = idx; lastCard = -1;
   }
   const el = sceneEls[idx];
-  // staggered entrances
-  el.querySelectorAll('[data-stagger]').forEach(node => {
-    const k = Number(node.dataset.stagger);
-    const p = easeBack((local - 0.08 - k * 0.16) / 0.5);
-    node.style.opacity = clamp01(p);
-    node.style.transform = 'translateY(' + ((1 - easeOut((local - 0.08 - k * 0.16) / 0.5)) * 56) + 'px) scale(' + (0.94 + 0.06 * clamp01(p)) + ')';
+  renderSceneContents(idx, local);
+  // transitions: previous scene stays visible underneath at its end state
+  const trans = (scene.animations || []).find(a => {
+    const d = ANIM_DEFS[a.id];
+    return d && d.kind === 'trans' && local >= (a.delay || 0) &&
+      local < (a.delay || 0) + (a.duration || 0.7);
   });
-  // Pip (regenerated per frame: pose/expression/blink/bob are pure f(t))
-  const pipWrap = el.querySelector('.pip-wrap');
-  if (pipWrap) {
-    const size = pipWrap.classList.contains('story-pip') ? 520 : 430;
-    pipWrap.innerHTML = PIP({ pose: scene.pose, expression: scene.expression, t: local, size });
-    if (pipWrap.dataset.walk === '1') {
-      const span = scene.end - scene.start;
-      const from = Number(pipWrap.dataset.x || 300);
-      pipWrap.style.left = (from + easeOut(local / span) * 260) + 'px';
-    } else if (pipWrap.classList.contains('story-pip')) {
-      pipWrap.style.left = (Number(pipWrap.dataset.x || 300)) + 'px';
-    }
-    const enter = easeBack(local / 0.55);
-    pipWrap.style.opacity = clamp01(enter);
+  let prevEl = null;
+  if (trans && idx > 0) {
+    prevEl = sceneEls[idx - 1];
+    prevEl.classList.add('active');
+    prevEl.style.zIndex = '0'; el.style.zIndex = '1';
+    renderSceneContents(idx - 1, DATA.scenes[idx - 1].end - DATA.scenes[idx - 1].start - 0.001);
+    renderSceneContents(idx, local);
+  } else {
+    sceneEls.forEach((n, i) => { if (i !== idx) n.classList.remove('active'); });
+    el.style.zIndex = '';
   }
   // captions
-  if (DATA.style === 'story' || DATA.captions) {
+  capEl.className = scene.cap ? 'capg-' + scene.cap : (scene.design ? 'cap-' + scene.design : '');
+  if (DATA.style === 'story' || DATA.captions || scene.design) {
     let ci = DATA.cards.findIndex(c => t >= c.start && t < c.end);
     if (ci !== lastCard) {
       lastCard = ci;
       capEl.innerHTML = ci < 0 ? '' :
-        '<span class="card-words">' + DATA.cards[ci].words.map((w, wi) =>
+        '<span class="card-words" dir="' + (DATA.cards[ci].dir || 'ltr') + '" lang="' + (DATA.cards[ci].lang || 'en') + '">' + DATA.cards[ci].words.map((w, wi) =>
           '<span class="w" data-w="' + wi + '">' + w.w.replace(/</g, '&lt;') + '</span>').join(' ') + '</span>';
     }
     if (ci >= 0) {
@@ -234,6 +353,10 @@ window.__seek = function (t) {
       });
     }
   } else if (capEl.innerHTML) capEl.innerHTML = '';
+  applyAnims({ el, prevEl, local, dur: scene.end - scene.start,
+    anims: scene.animations || [], capEl,
+    fxEl: document.getElementById('fx-layer'),
+    overlayEl: document.getElementById('anim-overlay') });
 };
 window.__seek(0);
 window.__ready = true;

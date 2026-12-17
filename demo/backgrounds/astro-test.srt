@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:01,925
+Hi, I am Astro.
+
+2
+00:00:01,925 --> 00:00:05,475
+OpenAnimate now has ninety one backgrounds.
+
+3
+00:00:05,825 --> 00:00:09,775
+Fly to the moon, the city, the beach, or deep under the sea.
+
+4
+00:00:10,125 --> 00:00:13,825
+Then land at a cafe, a salon, or a petrol pump.
+
+5
+00:00:13,825 --> 00:00:15,575
+Pick any scene you like.

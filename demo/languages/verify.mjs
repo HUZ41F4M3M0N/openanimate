@@ -1,0 +1,105 @@
+// Verify the languages registry (Voice Step 6).
+import { LANGUAGES, LANGUAGE_PRESETS, UNSUPPORTED_LANGUAGES, getLanguage,
+  isValidLanguage, languageError, detectLanguage, resolveLanguage,
+  mergeLanguage } from "../../scripts/lib/language.mjs";
+import { VOICES, isValidVoice, getVoice } from "../../scripts/lib/voice.mjs";
+import { EQ_PROFILES, FX_CHAINS, buildFilterChain } from "../../scripts/lib/audio-fx.mjs";
+import { PAUSE_PROFILES } from "../../scripts/lib/voice-tone.mjs";
+import { validatePlan, buildTimeline } from "../../scripts/lib/util.mjs";
+
+const fail = (m) => { console.error("FAIL:", m); process.exit(1); };
+if (LANGUAGES.length !== 38) fail(`expected 38 languages, got ${LANGUAGES.length}`);
+if (LANGUAGE_PRESETS.length < 1000) fail(`only ${LANGUAGE_PRESETS.length} presets`);
+const native = LANGUAGES.filter((l) => l.nativeTextSupport);
+if (native.length !== 36) fail(`expected 36 native-text languages, got ${native.length}`);
+for (const code of ["hi", "ja"])
+  if (getLanguage(code).nativeTextSupport) fail(`${code} must be accent-only`);
+for (const code of ["ur", "ar", "fa"])
+  if (getLanguage(code).direction !== "rtl") fail(`${code} must be rtl`);
+for (const l of LANGUAGES) {
+  if (!l.voiceCount || !l.voices.length) fail(`${l.code}: no real voices`);
+  if (!l.nativeName || !l.sample || !l.captionFont) fail(`${l.code}: metadata`);
+  for (const v of l.voices) if (!isValidVoice(v.id)) fail(`${l.code}: invalid voice ${v.id}`);
+  const mine = LANGUAGE_PRESETS.filter((p) => p.language === l.code);
+  if (mine.length !== l.presetCount) fail(`${l.code}: ${mine.length} presets != ${l.presetCount}`);
+}
+const ids = LANGUAGE_PRESETS.map((p) => p.id), names = LANGUAGE_PRESETS.map((p) => p.name);
+if (new Set(ids).size !== ids.length) fail("duplicate preset ids");
+if (new Set(names).size !== names.length) fail("duplicate preset names");
+const tuples = LANGUAGE_PRESETS.map((p) => [p.baseVoice, p.delivery, p.pitchDelta,
+  p.speedFactor, p.volumeDb, p.eq, p.fx, p.pauseProfile].join("|"));
+if (new Set(tuples).size !== tuples.length) fail("duplicate axis tuples");
+for (const p of LANGUAGE_PRESETS) {
+  if (!isValidVoice(p.baseVoice)) fail(`${p.id}: invalid base voice`);
+  const lang = getLanguage(p.language);
+  if (lang.nativeTextSupport && p.engine !== "piper" && p.language !== "en")
+    fail(`${p.id}: native preset on non-native voice ${p.baseVoice}`);
+  if (!lang.nativeTextSupport && p.narrationLanguage !== "en")
+    fail(`${p.id}: accent-only preset must narrate English`);
+  if (!(p.eq in EQ_PROFILES) || !(p.fx in FX_CHAINS) || !(p.pauseProfile in PAUSE_PROFILES))
+    fail(`${p.id}: unknown eq/fx/pause`);
+  const chain = buildFilterChain(mergeLanguage(null, p));
+  if (!chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
+    fail(`${p.id}: bad merged chain`);
+}
+// Sibling distance >=2 audible axes within each language.
+const axes = (a) => [a.baseVoice, a.delivery, Math.round(a.pitchDelta),
+  Math.round(a.speedFactor * 20), Math.round(a.volumeDb), a.eq, a.fx, a.pauseProfile];
+for (const l of LANGUAGES) {
+  const mine = LANGUAGE_PRESETS.filter((p) => p.language === l.code);
+  for (let i = 0; i < mine.length; i++)
+    for (let j = i + 1; j < mine.length; j++) {
+      const d = axes(mine[i]).filter((x, k) => x !== axes(mine[j])[k]).length;
+      if (d < 2) fail(`siblings too close: ${mine[i].id} vs ${mine[j].id} (${d})`);
+    }
+}
+// Detector: every registry sample sentence.
+let ok = 0;
+for (const l of LANGUAGES) {
+  const d = detectLanguage(l.sample);
+  if (d.code === l.code) ok++;
+  else console.log(`detector miss: ${l.code} sample -> ${d.code} (${d.note})`);
+}
+if (ok < 36) fail(`detector only ${ok}/38 on samples`);
+for (const [text, code] of [["안녕하세요 여러분", "ko"], ["আসসালামু আলাইকুম", "bn"],
+  ["வணக்கம் நண்பர்களே", "ta"], ["สวัสดีครับทุกคน", "th"]]) {
+  const d = detectLanguage(text);
+  if (d.code !== code || d.supported) fail(`unsupported detection ${code}: got ${d.code}/${d.supported}`);
+}
+// Resolution: code, variant, preset, auto, gender, speaker2, warnings.
+if (resolveLanguage({}, { language: "ur", narration: "السلام علیکم" })?.preset.baseVoice !== "piper-ur_PK-fasih") fail("ur resolve");
+if (resolveLanguage({}, { language: "ur", voiceGender: "female", narration: "السلام علیکم" })?.preset.baseVoice !== "piper-ur_PK-aegis_female") fail("ur female resolve");
+if (resolveLanguage({}, { language: "en-GB", narration: "Hello there" })?.preset.baseVoice.startsWith("b") !== true) fail("en-GB variant");
+if (resolveLanguage({}, { language: "urdu-female", narration: "السلام علیکم" })?.preset.id !== "urdu-female") fail("preset id resolve");
+const auto = resolveLanguage({}, { language: "auto", narration: "السلام علیکم! آج ہم ایک خوبصورت کہانی سنیں گے۔" });
+if (auto?.language.code !== "ur" || auto.detected.code !== "ur") fail("auto urdu");
+const autoFa = resolveLanguage({}, { language: "auto", narration: "سلام به همه، امروز به یک داستان زیبا گوش می‌دهیم." });
+if (autoFa?.language.code !== "fa") fail("auto persian");
+if (!resolveLanguage({}, { language: "en", narration: "السلام علیکم! آج ہم کہانی سنیں گے۔" })?.warnings.length) fail("mismatch warning missing");
+if (!resolveLanguage({}, { language: "hi", narration: "नमस्ते दोस्तों" })?.warnings.length) fail("hi native warning missing");
+if (resolveLanguage({ language: "de" }, { speaker: "character2", language2: "fr", narration: "Bonjour" })?.language.code !== "fr") fail("language2");
+if (isValidLanguage("ko") || isValidLanguage("bn") || isValidLanguage("tr")) fail("unsupported must be invalid");
+if (!languageError("ko").includes("list.mjs languages")) fail("language error pointer");
+for (const u of ["Bengali (bn)", "Tamil (ta)", "Turkish (tr)", "Indonesian (id)", "Korean (ko)", "Thai (th)"])
+  if (!UNSUPPORTED_LANGUAGES.includes(u)) fail(`unsupported list lacks ${u}`);
+// Caption direction in timeline: RTL Urdu, LTR English, auto-detected Arabic.
+const plan = { title: "t", style: "story", scenes: [
+  { narration: "السلام علیکم دوستو", language: "ur" },
+  { narration: "Hello everyone today", language: "en" },
+  { narration: "مرحباً بالجميع اليوم" },
+]};
+const tl = buildTimeline(plan, plan.scenes.map((s) => [{ text: s.narration, duration: 2 }]));
+if (tl.scenes[0].dir !== "rtl" || tl.scenes[0].lang !== "ur") fail("timeline ur rtl");
+if (tl.scenes[1].dir !== "ltr") fail("timeline en ltr");
+if (tl.scenes[2].dir !== "rtl" || tl.scenes[2].lang !== "ar") fail("timeline auto ar rtl");
+if (!tl.cards.every((c) => c.dir && c.lang)) fail("cards carry dir/lang");
+// Plan validation.
+validatePlan({ title: "t", style: "story", language: "ur", scenes: [
+  { narration: "السلام علیکم", character: "pip" },
+  { narration: "Hello", character: "pip", language: "auto" }] });
+let threw = false;
+try { validatePlan({ title: "t", style: "story", language: "ko", scenes: [
+  { narration: "a", character: "pip" }, { narration: "b", character: "pip" }] }); } catch { threw = true; }
+if (!threw) fail("validatePlan accepted unknown language");
+console.log(`languages verify OK: ${LANGUAGES.length} languages (${native.length} native-text, hi/ja accent-only), ` +
+  `${LANGUAGE_PRESETS.length} presets, detector ${ok}/38 samples`);

@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:04,600
+Open Animate now has one thousand fifty one decorative shapes.
+
+2
+00:00:04,950 --> 00:00:09,500
+Animal, food and nature icons make every topic visual.
+
+3
+00:00:09,850 --> 00:00:14,575
+Scallop, arch and hex frames sit behind the character and captions.
+
+4
+00:00:14,925 --> 00:00:19,350
+Tech and transport icons cover apps, travel and home stories.
+
+5
+00:00:19,700 --> 00:00:24,375
+Patterns, badges and ribbons add polish without extra design work.
+
+6
+00:00:24,725 --> 00:00:29,200
+Every shape is free and open source, ready for your next video.

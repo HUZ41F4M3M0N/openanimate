@@ -1,0 +1,128 @@
+[
+  {
+    "name": "urdu-male",
+    "code": "ur",
+    "voice": "piper-ur_PK-fasih",
+    "text": "السلام علیکم! آج ہم ایک خوبصورت کہانی سنیں گے۔",
+    "duration": 3.262292,
+    "meanDb": -15.9,
+    "maxDb": -2.7
+  },
+  {
+    "name": "urdu-female",
+    "code": "ur",
+    "voice": "piper-ur_PK-aegis_female",
+    "text": "السلام علیکم! آج ہم ایک خوبصورت کہانی سنیں گے۔",
+    "duration": 4.330125,
+    "meanDb": -16.9,
+    "maxDb": -2
+  },
+  {
+    "name": "arabic",
+    "code": "ar",
+    "voice": "piper-ar_JO-clartts",
+    "text": "مرحباً بالجميع، اليوم سنستمع إلى قصة جميلة.",
+    "duration": 3.695208,
+    "meanDb": -16.9,
+    "maxDb": -2
+  },
+  {
+    "name": "persian",
+    "code": "fa",
+    "voice": "piper-fa_IR-amir",
+    "text": "سلام به همه، امروز به یک داستان زیبا گوش می‌دهیم.",
+    "duration": 4.128792,
+    "meanDb": -15.5,
+    "maxDb": -1.5
+  },
+  {
+    "name": "spanish",
+    "code": "es",
+    "voice": "piper-es_ES-sharvard",
+    "text": "Hola a todos, hoy vamos a escuchar una historia muy bonita.",
+    "duration": 3.566625,
+    "meanDb": -15.1,
+    "maxDb": -1
+  },
+  {
+    "name": "french",
+    "code": "fr",
+    "voice": "piper-fr_FR-siwis",
+    "text": "Bonjour à tous, aujourd'hui nous écoutons une belle histoire.",
+    "duration": 4.345667,
+    "meanDb": -16,
+    "maxDb": -2
+  },
+  {
+    "name": "german",
+    "code": "de",
+    "voice": "piper-de_DE-thorsten",
+    "text": "Hallo zusammen, heute hören wir eine schöne Geschichte.",
+    "duration": 3.227,
+    "meanDb": -14.6,
+    "maxDb": -1.3
+  },
+  {
+    "name": "dutch",
+    "code": "nl",
+    "voice": "piper-nl_NL-mls_5809",
+    "text": "Hallo iedereen, vandaag luisteren we naar een mooi verhaal.",
+    "duration": 5.425917,
+    "meanDb": -15,
+    "maxDb": -1.5
+  },
+  {
+    "name": "ukrainian",
+    "code": "uk",
+    "voice": "piper-uk_UA-lada",
+    "text": "Всім привіт, сьогодні ми послухаємо гарну історію.",
+    "duration": 4.854792,
+    "meanDb": -15.7,
+    "maxDb": -1.5
+  },
+  {
+    "name": "russian",
+    "code": "ru",
+    "voice": "piper-ru_RU-denis",
+    "text": "Всем привет, сегодня мы послушаем красивую историю.",
+    "duration": 4.655292,
+    "meanDb": -16.3,
+    "maxDb": -2
+  },
+  {
+    "name": "italian",
+    "code": "it",
+    "voice": "piper-it_IT-paola",
+    "text": "Ciao a tutti, oggi ascoltiamo una bella storia.",
+    "duration": 3.052417,
+    "meanDb": -16.1,
+    "maxDb": -2
+  },
+  {
+    "name": "portuguese",
+    "code": "pt",
+    "voice": "piper-pt_BR-jeff",
+    "text": "Olá a todos, hoje vamos ouvir uma história muito bonita.",
+    "duration": 4.0395,
+    "meanDb": -17.7,
+    "maxDb": -2.5
+  },
+  {
+    "name": "polish",
+    "code": "pl",
+    "voice": "piper-pl_PL-darkman",
+    "text": "Cześć wszystkim, dziś posłuchamy pięknej historii.",
+    "duration": 4.565875,
+    "meanDb": -16.4,
+    "maxDb": -2
+  },
+  {
+    "name": "hindi-accent-english",
+    "code": "hi",
+    "voice": "hf_alpha",
+    "text": "Hello friends, today we will listen to a beautiful story together.",
+    "duration": 5.796792,
+    "meanDb": -15.2,
+    "maxDb": -1
+  }
+]

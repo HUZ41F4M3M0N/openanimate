@@ -1,0 +1,15 @@
+1
+00:00:00,000 --> 00:00:04,100
+Open Animate now has one hundred twenty five designs.
+
+2
+00:00:04,450 --> 00:00:08,375
+Characters can talk in speech bubbles and chat messages.
+
+3
+00:00:08,725 --> 00:00:12,575
+Compare two ideas side by side with a versus split.
+
+4
+00:00:12,925 --> 00:00:16,525
+Themes, styles and shapes are coming in the next steps.

@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:04,800
+OpenAnimate now has fifty four free voices, all open source.
+
+2
+00:00:05,150 --> 00:00:10,025
+American and British English, female and male, for every story.
+
+3
+00:00:10,375 --> 00:00:15,375
+Hindi voices Alpha and Omega bring a warm desi accent.
+
+4
+00:00:15,725 --> 00:00:20,100
+Pick a different voice for every scene, like a real cartoon cast.
+
+5
+00:00:20,450 --> 00:00:24,375
+Free forever, no artist copy, no licence worry.
+
+6
+00:00:24,375 --> 00:00:26,700
+That is OpenAnimate.

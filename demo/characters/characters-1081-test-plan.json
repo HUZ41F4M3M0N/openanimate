@@ -1,0 +1,122 @@
+{
+ "brand": "OpenAnimate",
+ "character": "animal-red-panda-scout",
+ "scenes": [
+  {
+   "animations": [
+    "pop-in",
+    "confetti-burst",
+    "typewriter"
+   ],
+   "background": "jungle",
+   "character": "animal-red-panda-scout",
+   "design": "title-card",
+   "expression": "grin",
+   "headline": "*1,081* cast",
+   "label": "Step 1",
+   "narration": "One thousand and eighty one characters. OpenAnimate just grew up.",
+   "pose": "celebrate",
+   "sub": "Characters for every story.",
+   "theme": "midnight-gold"
+  },
+  {
+   "animations": [
+    "push-left",
+    "dance-bounce",
+    "hearts-float"
+   ],
+   "background": "hospital",
+   "character": "job-nurse-vaclav",
+   "design": "checklist-card",
+   "expression": "smile",
+   "headline": "154 *professions*",
+   "items": [
+    "Nurses and doctors",
+    "Pilots and chefs",
+    "Coders and coaches"
+   ],
+   "label": "Professions",
+   "narration": "One hundred fifty four professions, from nurses to coders.",
+   "pose": "wave",
+   "sub": "A job for every story.",
+   "theme": "clinic-white"
+  },
+  {
+   "animations": [
+    "circle-wipe",
+    "bounce-loop",
+    "sparkle-burst"
+   ],
+   "background": "farm",
+   "character": "food-pumpkin",
+   "design": "speech-bubble",
+   "expression": "grin",
+   "headline": "137 tasty *friends*",
+   "label": "Kawaii food",
+   "narration": "One hundred thirty seven kawaii foods, ready for snack videos.",
+   "pose": "point",
+   "sub": "Pumpkins, mochi, tacos and more.",
+   "theme": "golden-hour"
+  },
+  {
+   "animations": [
+    "zoom-through",
+    "count-up",
+    "ken-burns-in"
+   ],
+   "background": "moon-surface",
+   "character": "fantasy-ice-dragon-royal",
+   "design": "stat-pop",
+   "expression": "happy-eyes",
+   "headline": "Dragons *included*",
+   "label": "Fantasy",
+   "narration": "Ninety eight fantasy characters, plus monsters and robots.",
+   "pose": "celebrate",
+   "stat": {
+    "label": "fantasy characters",
+    "value": "98"
+   },
+   "sub": "Plus monsters and robots.",
+   "theme": "midnight-gold"
+  },
+  {
+   "animations": [
+    "star-wipe",
+    "heartbeat",
+    "fireworks"
+   ],
+   "background": "city-night",
+   "character": "blocky-gamer-adnan",
+   "character2": "person-skateboarder-lovro",
+   "design": "vs-split",
+   "expression": "grin",
+   "headline": "Blocky or *round*?",
+   "label": "Avatars",
+   "narration": "Blocky avatars or round people, pick your presenter.",
+   "pose": "wave",
+   "sub": "80 blocky, 70 people.",
+   "theme": "hot-pink-pop"
+  },
+  {
+   "animations": [
+    "crossfade",
+    "celebrate-jump",
+    "confetti-rain",
+    "glow-pulse"
+   ],
+   "background": "galaxy",
+   "character": "robot-square-teal",
+   "design": "end-card",
+   "expression": "happy-eyes",
+   "headline": "Pick your *character*",
+   "label": "Your turn",
+   "narration": "Pick your character and make your next video.",
+   "pose": "celebrate",
+   "sub": "node scripts/list.mjs characters",
+   "theme": "obsidian-neon"
+  }
+ ],
+ "template": "explainer",
+ "title": "1081 characters",
+ "voice": "af_heart"
+}

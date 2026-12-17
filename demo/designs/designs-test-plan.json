@@ -1,0 +1,21 @@
+{
+  "title": "One Hundred Twenty Five Designs",
+  "style": "explainer",
+  "brand": "OpenAnimate",
+  "character": "pip",
+  "scenes": [
+    { "label": "Designs", "headline": "125 *designs* now", "sub": "Every scene, a new layout.",
+      "design": "title-card", "background": "galaxy", "pose": "wave", "expression": "grin",
+      "narration": "Open Animate now has one hundred twenty five designs." },
+    { "label": "Talk", "headline": "Speech *bubbles* too", "design": "speech-bubble",
+      "character": "miso", "background": "cafe", "pose": "point", "expression": "happy-eyes",
+      "narration": "Characters can talk in speech bubbles and chat messages." },
+    { "label": "Versus", "headline": "Old way vs new way", "items": ["Same look", "New layout"],
+      "design": "vs-split", "character": "brix", "character2": "zara", "background": "city-night",
+      "pose": "point", "expression": "grin",
+      "narration": "Compare two ideas side by side with a versus split." },
+    { "label": "Quiz", "headline": "Which design is *next*?", "items": ["Themes", "Styles", "Shapes"],
+      "design": "quiz-card", "character": "chef", "background": "restaurant", "pose": "wave", "expression": "happy-eyes",
+      "narration": "Themes, styles and shapes are coming in the next steps." }
+  ]
+}

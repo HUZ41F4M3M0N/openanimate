@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:01,254
+Hi!
+
+2
+00:00:01,254 --> 00:00:02,761
+I am Pip.
+
+3
+00:00:02,761 --> 00:00:05,545
+Now every character has their own voice!
+
+4
+00:00:05,895 --> 00:00:09,433
+I am Draco, the mighty dragon.
+
+5
+00:00:09,433 --> 00:00:11,275
+Hear my roar!
+
+6
+00:00:11,625 --> 00:00:13,023
+Greetings.
+
+7
+00:00:13,023 --> 00:00:16,545
+I am Gizmo, the retro robot assistant.
+
+8
+00:00:16,895 --> 00:00:17,673
+السلام علیکم!
+
+9
+00:00:17,673 --> 00:00:19,441
+اردو کرداروں کی آوازیں بھی موجود ہیں۔
+
+10
+00:00:19,791 --> 00:00:23,803
+One thousand two hundred sixteen voice characters, free forever!

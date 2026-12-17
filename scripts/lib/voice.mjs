@@ -1,0 +1,696 @@
+// OpenAnimate voices library — Step 1 of the voice expansion.
+// Every voice is a real Kokoro-82M v1.0 voice pack shipped inside the
+// installed kokoro-js package (node_modules/kokoro-js/voices/*.bin),
+// verified against that package on 2026-12-17: 54 voice files.
+// Kokoro-82M and kokoro-js are Apache-2.0; no per-voice restrictions are
+// documented in the installed package. No pitch-shifted variants are
+// counted here — those belong to later voice steps.
+//
+// Honest limit: kokoro-js generate() only accepts the 28 English voices
+// and its bundled phonemizer is English-only, so narration text is
+// currently phonemized as English (en-US/en-GB). The other 26 voices
+// speak that English narration in their own voice/accent via
+// generate_from_ids. Native-language text (Hindi/Spanish/…) needs a
+// per-language G2P front-end — that is the later Languages step.
+// Urdu is NOT in Kokoro; see docs for the Piper roadmap note.
+//
+// English grades/traits are the upstream grades documented in the
+// installed kokoro-js metadata. Non-English grades are not documented
+// in the package, so grade is null rather than invented.
+
+export const KOKORO_VOICES = [
+  {
+    "id": "af_heart",
+    "name": "Heart \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "A",
+    "traits": "warm",
+    "family": "en-US",
+    "recommendedUse": "main narration, explainers, stories"
+  },
+  {
+    "id": "af_alloy",
+    "name": "Alloy \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "C",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "af_aoede",
+    "name": "Aoede \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "C+",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "af_bella",
+    "name": "Bella \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "A-",
+    "traits": "energetic",
+    "family": "en-US",
+    "recommendedUse": "main narration, explainers, stories"
+  },
+  {
+    "id": "af_jessica",
+    "name": "Jessica \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "D",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "af_kore",
+    "name": "Kore \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "C+",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "af_nicole",
+    "name": "Nicole \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "B-",
+    "traits": "headphone-friendly",
+    "family": "en-US",
+    "recommendedUse": "main narration, explainers, stories"
+  },
+  {
+    "id": "af_nova",
+    "name": "Nova \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "C",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "af_river",
+    "name": "River \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "D",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "af_sarah",
+    "name": "Sarah \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "C+",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "af_sky",
+    "name": "Sky \u2014 American English female",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "female",
+    "grade": "C-",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_adam",
+    "name": "Adam \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "F+",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_echo",
+    "name": "Echo \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "D",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_eric",
+    "name": "Eric \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "D",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_fenrir",
+    "name": "Fenrir \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "C+",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_liam",
+    "name": "Liam \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "D",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_michael",
+    "name": "Michael \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "C+",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_onyx",
+    "name": "Onyx \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "D",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_puck",
+    "name": "Puck \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "C+",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "am_santa",
+    "name": "Santa \u2014 American English male",
+    "language": "English",
+    "languageCode": "en-US",
+    "accent": "American",
+    "gender": "male",
+    "grade": "D-",
+    "traits": null,
+    "family": "en-US",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "bf_alice",
+    "name": "Alice \u2014 British English female",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "female",
+    "grade": "D",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "bf_emma",
+    "name": "Emma \u2014 British English female",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "female",
+    "grade": "B-",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "main narration, explainers, stories"
+  },
+  {
+    "id": "bf_isabella",
+    "name": "Isabella \u2014 British English female",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "female",
+    "grade": "C",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "bf_lily",
+    "name": "Lily \u2014 British English female",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "female",
+    "grade": "D",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "bm_daniel",
+    "name": "Daniel \u2014 British English male",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "male",
+    "grade": "D",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "bm_fable",
+    "name": "Fable \u2014 British English male",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "male",
+    "grade": "C",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "bm_george",
+    "name": "George \u2014 British English male",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "male",
+    "grade": "C",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "bm_lewis",
+    "name": "Lewis \u2014 British English male",
+    "language": "English",
+    "languageCode": "en-GB",
+    "accent": "British",
+    "gender": "male",
+    "grade": "D+",
+    "traits": null,
+    "family": "en-GB",
+    "recommendedUse": "character/dialogue variety; test before main narration"
+  },
+  {
+    "id": "ef_dora",
+    "name": "Dora \u2014 Spanish female",
+    "language": "Spanish",
+    "languageCode": "es",
+    "accent": "Spain",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "es",
+    "recommendedUse": "Spanish-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "em_alex",
+    "name": "Alex \u2014 Spanish male",
+    "language": "Spanish",
+    "languageCode": "es",
+    "accent": "Spain",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "es",
+    "recommendedUse": "Spanish-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "em_santa",
+    "name": "Santa \u2014 Spanish male",
+    "language": "Spanish",
+    "languageCode": "es",
+    "accent": "Spain",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "es",
+    "recommendedUse": "Spanish-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "ff_siwis",
+    "name": "Siwis \u2014 French female",
+    "language": "French",
+    "languageCode": "fr",
+    "accent": "France",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "fr",
+    "recommendedUse": "French-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "hf_alpha",
+    "name": "Alpha \u2014 Hindi female",
+    "language": "Hindi",
+    "languageCode": "hi",
+    "accent": "India",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "hi",
+    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "hf_beta",
+    "name": "Beta \u2014 Hindi female",
+    "language": "Hindi",
+    "languageCode": "hi",
+    "accent": "India",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "hi",
+    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "hm_omega",
+    "name": "Omega \u2014 Hindi male",
+    "language": "Hindi",
+    "languageCode": "hi",
+    "accent": "India",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "hi",
+    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "hm_psi",
+    "name": "Psi \u2014 Hindi male",
+    "language": "Hindi",
+    "languageCode": "hi",
+    "accent": "India",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "hi",
+    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "if_sara",
+    "name": "Sara \u2014 Italian female",
+    "language": "Italian",
+    "languageCode": "it",
+    "accent": "Italy",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "it",
+    "recommendedUse": "Italian-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "im_nicola",
+    "name": "Nicola \u2014 Italian male",
+    "language": "Italian",
+    "languageCode": "it",
+    "accent": "Italy",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "it",
+    "recommendedUse": "Italian-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "jf_alpha",
+    "name": "Alpha \u2014 Japanese female",
+    "language": "Japanese",
+    "languageCode": "ja",
+    "accent": "Japan",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "ja",
+    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "jf_gongitsune",
+    "name": "Gongitsune \u2014 Japanese female",
+    "language": "Japanese",
+    "languageCode": "ja",
+    "accent": "Japan",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "ja",
+    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "jf_nezumi",
+    "name": "Nezumi \u2014 Japanese female",
+    "language": "Japanese",
+    "languageCode": "ja",
+    "accent": "Japan",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "ja",
+    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "jf_tebukuro",
+    "name": "Tebukuro \u2014 Japanese female",
+    "language": "Japanese",
+    "languageCode": "ja",
+    "accent": "Japan",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "ja",
+    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "jm_kumo",
+    "name": "Kumo \u2014 Japanese male",
+    "language": "Japanese",
+    "languageCode": "ja",
+    "accent": "Japan",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "ja",
+    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "pf_dora",
+    "name": "Dora \u2014 Portuguese female",
+    "language": "Portuguese",
+    "languageCode": "pt-BR",
+    "accent": "Brazil",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "pt-BR",
+    "recommendedUse": "Portuguese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "pm_alex",
+    "name": "Alex \u2014 Portuguese male",
+    "language": "Portuguese",
+    "languageCode": "pt-BR",
+    "accent": "Brazil",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "pt-BR",
+    "recommendedUse": "Portuguese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "pm_santa",
+    "name": "Santa \u2014 Portuguese male",
+    "language": "Portuguese",
+    "languageCode": "pt-BR",
+    "accent": "Brazil",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "pt-BR",
+    "recommendedUse": "Portuguese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zf_xiaobei",
+    "name": "Xiaobei \u2014 Mandarin Chinese female",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zf_xiaoni",
+    "name": "Xiaoni \u2014 Mandarin Chinese female",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zf_xiaoxiao",
+    "name": "Xiaoxiao \u2014 Mandarin Chinese female",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zf_xiaoyi",
+    "name": "Xiaoyi \u2014 Mandarin Chinese female",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "female",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zm_yunjian",
+    "name": "Yunjian \u2014 Mandarin Chinese male",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zm_yunxi",
+    "name": "Yunxi \u2014 Mandarin Chinese male",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zm_yunxia",
+    "name": "Yunxia \u2014 Mandarin Chinese male",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  },
+  {
+    "id": "zm_yunyang",
+    "name": "Yunyang \u2014 Mandarin Chinese male",
+    "language": "Mandarin Chinese",
+    "languageCode": "zh",
+    "accent": "China",
+    "gender": "male",
+    "grade": null,
+    "traits": null,
+    "family": "zh",
+    "recommendedUse": "Mandarin Chinese-accented character/dialogue voice; test before main narration"
+  }
+];
+
+import { PIPER_VOICES } from "./voice-piper.mjs";
+export { PIPER_VOICES };
+// Kokoro entries predate the engine field; stamp it here.
+for (const v of KOKORO_VOICES) { v.engine = "kokoro"; v.license = "Apache-2.0"; }
+export const VOICES = [...KOKORO_VOICES, ...PIPER_VOICES];
+
+export const DEFAULT_VOICE = "af_heart";
+
+const BY_ID = new Map(VOICES.map((v) => [v.id, v]));
+
+export function isValidVoice(id) {
+  return BY_ID.has(id);
+}
+
+export function getVoice(id) {
+  return BY_ID.get(id) || null;
+}
+
+export function voicesByLanguage(languageCode) {
+  return VOICES.filter((v) => v.languageCode === languageCode || v.languageCode.startsWith(languageCode + "-"));
+}
+
+export function voiceError(id) {
+  return `unknown voice "${id}" — ${VOICES.length} voices; list ids with: node scripts/list.mjs voices`;
+}

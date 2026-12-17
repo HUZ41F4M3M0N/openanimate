@@ -1,0 +1,313 @@
+// Style family configs — existing-b (1,000+ expansion, Step 5 Styles).
+//
+// Five existing families grown by 26 each (10 core -> 36):
+//   glow-glass, photo-film, poster-graphic, board-blueprint, glossy-cute.
+// Four new families at 33 each:
+//   textile-weave, wood-paper-craft, festival-craft, stationery.
+//
+// Consumed by ../style-gen.mjs (see its header for the schema and the
+// valid GRADE_PRESETS / SHADOWS / CHAR_EXTRAS keys; overlay kinds come
+// from overlayBG in ../style.mjs). Names are `${head} ${tail}` and are
+// chosen to suit each family without recreating any of the 110 core
+// style names (e.g. no Neon Glow, Grainy Film, Vector Poster,
+// Blueprint, or Kawaii Glossy). Like the core styles, generated looks
+// are CSS/SVG filter approximations, not true redraws.
+
+export const FAMILIES = [
+  {
+    // Neon / chrome / gold / holographic / glass: light inks, glow
+    // shadows and headline glow, glass-tint card surfaces.
+    id: "glow-glass",
+    count: 26,
+    heads: [
+      "Prism", "Crystal", "Liquid", "Laser", "Mercury", "Opal",
+      "Plasma", "Sapphire", "Pearl", "Diamond", "Ultraviolet",
+      "Moonlit", "Chromed", "Gilded", "Hologram", "Starlight",
+      "Cobalt", "Amber",
+    ],
+    tails: [
+      "Shine", "Halo", "Beam", "Mirror", "Veil", "Aura", "Glaze",
+      "Sheen", "Radiance", "Bloom", "Luster", "Flicker", "Cascade",
+      "Mirage", "Reflection", "Sparkle", "Brilliance", "Gleam",
+      "Dazzle",
+    ],
+    grades: ["neon-pop", "electric", "golden", "vivid", "icy", "dreamy", "teal-orange"],
+    overlays: ["vignette", "stripes", "dots", "rings", "stars", "marble"],
+    overlaySizes: [18, 26, 36, 48],
+    overlayOps: [0.10, 0.16, 0.22, 0.30],
+    inks: ["#aef4ff", "#ffd6f2", "#ffe9a8", "#c9ffd9", "#e6ddff", "#ffffff", "#ffc9a8"],
+    overlayColours: ["#05051a", "#0a2a4a", "#3d0a2e", "#2e2405", "#062e1e", "#1a0a3d"],
+    borderWidths: [2, 2.5, 3, 4],
+    borderStyles: ["solid", "double", "dotted"],
+    radii: [22, 30, 38, 46, 54],
+    shadows: ["glow", "glow-soft", "soft", "soft-lg", "inset", "rgb-split"],
+    strokes: [0, 1, 1.5],
+    charExtras: ["none", "glow-ink", "soft-shadow", "sticker-white"],
+    letterSpacings: ["normal", "1px", "2px"],
+    transforms: ["none", "uppercase"],
+    headlineShadows: ["glow", "none", "rgb"],
+    cardBgs: [
+      { bg: "rgba(255,255,255,.16)", ink: "#ffffff", blur: "blur(14px) saturate(1.3)" },
+      { bg: "rgba(174,244,255,.20)", ink: "#eafcff", blur: "blur(12px) saturate(1.4)" },
+      { bg: "rgba(255,214,242,.22)", ink: "#fff0fa", blur: "blur(16px) saturate(1.25)" },
+      { bg: "rgba(255,233,168,.24)", ink: "#fff8e0", blur: "blur(10px) saturate(1.2)" },
+    ],
+  },
+  {
+    // Grain / sepia / instant-print / bokeh / silhouette / x-ray /
+    // thermal moods; thick white borders in the mix via white ink.
+    id: "photo-film",
+    count: 26,
+    heads: [
+      "Vintage", "Instant", "Darkroom", "Silver", "Cinematic",
+      "Analog", "Midnight", "Golden-Hour", "Backlit", "Overexposed",
+      "Underexposed", "Dusty", "Flickering", "Celluloid", "Sunset",
+      "Moonlight", "Candid", "Archival",
+    ],
+    tails: [
+      "Frame", "Reel", "Snapshot", "Portrait", "Negative", "Print",
+      "Exposure", "Montage", "Still", "Sequence", "Archive", "Album",
+      "Projection", "Flashback", "Memory", "Keepsake", "Chronicle",
+      "Diary",
+    ],
+    grades: ["sepia-warm", "faded", "noir", "invert-pop", "silhouette", "retro-warm", "mono"],
+    overlays: ["grain", "paper", "dots", "scan", "grid", "vignette", "speckle"],
+    overlaySizes: [8, 14, 24, 40, 64],
+    overlayOps: [0.12, 0.18, 0.26, 0.34],
+    inks: ["#2e241a", "#ffffff", "#4d381e", "#1a1a1a", "#e8ddff", "#ffe9c9", "#c8f4ff"],
+    borderWidths: [3, 5, 8, 10],
+    borderStyles: ["solid", "dashed", "double"],
+    radii: [4, 8, 14, 20, 28],
+    shadows: ["soft", "soft-lg", "hard-soft", "long", "inset"],
+    strokes: [0, 1, 1.5],
+    charExtras: ["none", "silhouette", "soft-shadow", "hard-shadow"],
+    letterSpacings: ["normal", "1px"],
+    transforms: ["none", "uppercase"],
+    headlineShadows: ["none", "hard-soft", "glow"],
+  },
+  {
+    // Vector / travel / bauhaus / deco / swiss / brutalist posters:
+    // hard offset shadows, uppercase, near-square corners.
+    id: "poster-graphic",
+    count: 26,
+    heads: [
+      "Metro", "Civic", "Grand", "Urban", "Alpine", "Riviera",
+      "Modernist", "Typographic", "Monumental", "Carnival", "Harbour",
+      "Mountain", "Desert", "Coastal", "Industrial", "Editorial",
+      "Exhibition", "Transit",
+    ],
+    tails: [
+      "Placard", "Billboard", "Banner", "Mural", "Broadside",
+      "Lithograph", "Manifesto", "Display", "Announcement", "Showcase",
+      "Panorama", "Vista", "Emblem", "Marquee", "Signage", "Gallery",
+      "Fairground", "Promenade",
+    ],
+    grades: ["punchy", "sharp", "vivid", "posterize-ish", "teal-orange", "warm"],
+    overlays: ["mosaic", "diag", "none", "triangles", "checker", "sunburst", "plus"],
+    overlaySizes: [18, 28, 44, 64],
+    overlayOps: [0.10, 0.16, 0.24, 0.32],
+    inks: ["#14141c", "#c73e3e", "#1c4e80", "#e08a1e", "#1e6e5a", "#f2e3c9", "#7a1e3d"],
+    borderWidths: [3, 4, 5, 6],
+    borderStyles: ["solid", "double"],
+    radii: [0, 4, 8, 14],
+    shadows: ["hard", "hard-lg", "double", "bottom-bar", "long"],
+    strokes: [1.5, 2, 2.5, 3],
+    charExtras: ["none", "sticker-ink", "hard-shadow", "soft-shadow"],
+    letterSpacings: ["0px", "1px", "2px", "4px"],
+    transforms: ["uppercase", "none"],
+    headlineShadows: ["hard", "none", "hard-soft"],
+  },
+  {
+    // Blueprint / chalkboard / whiteboard / wireframe / graph looks:
+    // dashed borders, cool grades, spaced lettering.
+    id: "board-blueprint",
+    count: 26,
+    heads: [
+      "Drafting", "Engineering", "Survey", "Classroom", "Lecture",
+      "Studio", "Architect", "Cartographer", "Schematic", "Navigator",
+      "Inventor", "Observatory", "Laboratory", "Workshop", "Planning",
+      "Measuring", "Compass", "Gridline",
+    ],
+    tails: [
+      "Sketchpad", "Diagram", "Layout", "Elevation", "Section",
+      "Outline", "Draft", "Plan", "Chart", "Map", "Notation",
+      "Worksheet", "Lesson", "Formula", "Scale", "Grid", "Board",
+      "Easel",
+    ],
+    grades: ["cool", "mono", "soft", "muted", "icy", "faded"],
+    overlays: ["grid", "grain", "canvas", "plus", "topo"],
+    overlaySizes: [12, 20, 28, 40],
+    overlayOps: [0.12, 0.18, 0.26, 0.34],
+    inks: ["#e6f2ff", "#ffffff", "#24406e", "#2e3440", "#aef4ff", "#ffe9a8"],
+    overlayColours: ["#bfe0ff", "#ffffff", "#7ab0d9", "#3a6fd8", "#5e7a8a"],
+    borderWidths: [2, 2.5, 3.5, 4],
+    borderStyles: ["dashed", "solid", "dotted"],
+    radii: [6, 10, 14, 20, 26],
+    shadows: ["soft", "hard-soft", "glow-soft", "none", "inset"],
+    strokes: [0, 1, 1.5],
+    charExtras: ["none", "wobble-sm", "rough", "soft-shadow"],
+    textExtras: ["wobble-sm", "none", "rough"],
+    letterSpacings: ["normal", "1px", "2px", "3px"],
+    transforms: ["none", "uppercase"],
+    headlineShadows: ["none", "glow"],
+  },
+  {
+    // Kawaii / chibi / jelly / candy / bubble / plush / vinyl moods:
+    // big radii, sticker/glow character extras, pastel card tints.
+    id: "glossy-cute",
+    count: 26,
+    heads: [
+      "Marshmallow", "Pudding", "Cupcake", "Bubblegum", "Strawberry",
+      "Peach", "Mint", "Lavender", "Honey", "Sugar", "Cotton",
+      "Velvet", "Toffee", "Cherry", "Vanilla", "Mochi", "Sorbet",
+      "Lollipop",
+    ],
+    tails: [
+      "Dream", "Twinkle", "Swirl", "Cloud", "Ribbon", "Charm",
+      "Blossom", "Giggle", "Snuggle", "Kiss", "Parade", "Party",
+      "Garden", "Rainbow", "Moonbeam", "Daydream", "Frolic", "Whimsy",
+    ],
+    grades: ["candy", "pastel", "bright-airy", "vivid", "soft", "dreamy"],
+    overlays: ["dots", "stripes", "bubbles", "scallop", "stars", "confetti"],
+    overlaySizes: [20, 32, 44, 58],
+    overlayOps: [0.08, 0.14, 0.20, 0.28],
+    inks: ["#571f3d", "#ffffff", "#7a2e5e", "#1e5e6e", "#8a4a12", "#4d2c7a", "#c2185b"],
+    overlayColours: ["#ffb3d6", "#ffffff", "#c9f2ff", "#ffe9a8", "#d9c9ff", "#b8f2d9"],
+    borderWidths: [3, 4, 5, 6],
+    borderStyles: ["solid", "dashed", "dotted"],
+    radii: [40, 44, 48, 52, 56],
+    shadows: ["soft", "soft-lg", "glow-soft", "inset", "bottom-bar"],
+    strokes: [0, 1, 1.5],
+    charExtras: ["sticker-white", "glow-ink", "soft-shadow", "none"],
+    headlineShadows: ["glow", "none", "hard-soft"],
+    cardBgs: [
+      { bg: "rgba(255,230,242,.92)", ink: "#571f3d", blur: "blur(6px) saturate(1.2)" },
+      { bg: "rgba(224,248,238,.92)", ink: "#1e4d3a", blur: "blur(6px) saturate(1.2)" },
+      { bg: "rgba(238,230,255,.92)", ink: "#3d2c6e", blur: "blur(6px) saturate(1.2)" },
+      { bg: "rgba(255,240,224,.92)", ink: "#6e3d12", blur: "blur(6px) saturate(1.2)" },
+    ],
+  },
+  {
+    // New: denim / linen / wool / silk / plaid / gingham / embroidery,
+    // with stitched dashed borders and a slight text wobble.
+    id: "textile-weave",
+    count: 33,
+    heads: [
+      "Denim", "Linen", "Woolen", "Silken", "Tartan", "Gingham",
+      "Tweed", "Corduroy", "Canvas", "Burlap", "Flannel", "Chambray",
+      "Jacquard", "Brocade", "Patchwork", "Homespun", "Quilted",
+      "Woven", "Embroidered",
+    ],
+    tails: [
+      "Stitch", "Thread", "Loom", "Tapestry", "Blanket", "Shawl",
+      "Weave", "Pattern", "Border", "Fringe", "Seam", "Quilt",
+      "Cloth", "Fabric", "Motif", "Hem", "Drape", "Sash",
+    ],
+    grades: ["earthy", "muted", "soft", "warm", "faded", "retro-warm"],
+    overlays: ["weave", "plaid", "knit", "canvas", "herringbone", "checker", "zigzag"],
+    overlaySizes: [10, 14, 20, 28, 36],
+    overlayOps: [0.12, 0.18, 0.26, 0.34],
+    inks: ["#3d2c1c", "#5e3a2a", "#24406e", "#6e1e2e", "#2e4a3a", "#8a6a3d", "#f2e3c9"],
+    borderWidths: [3, 4, 5, 6],
+    borderStyles: ["dashed", "dotted", "solid"],
+    radii: [14, 22, 30, 38, 46],
+    shadows: ["soft", "hard-soft", "inset", "long", "bottom-bar"],
+    strokes: [0, 1, 1.5],
+    charExtras: ["none", "wobble-sm", "rough", "soft-shadow"],
+    textExtras: ["wobble-sm", "none", "wobble"],
+    letterSpacings: ["normal", "1px"],
+  },
+  {
+    // New: carved wood / bamboo / cork / cardboard / kraft / scrapbook,
+    // rough hand-made edges and earthy warmth.
+    id: "wood-paper-craft",
+    count: 33,
+    heads: [
+      "Carved", "Bamboo", "Cork", "Cardboard", "Kraft", "Scrapbook",
+      "Timber", "Cedar", "Oak", "Pine", "Birch", "Walnut", "Balsa",
+      "Rattan", "Wicker", "Handmade", "Rustic", "Whittled", "Layered",
+    ],
+    tails: [
+      "Carving", "Panel", "Plank", "Sheet", "Fold", "Journal",
+      "Scrap", "Offcut", "Shaving", "Veneer", "Inlay", "Basket",
+      "Box", "Tag", "Envelope", "Card", "Bundle", "Stack",
+    ],
+    grades: ["earthy", "sepia-warm", "warm", "faded", "muted", "retro-warm"],
+    overlays: ["wood", "grain", "paper", "herringbone", "speckle", "brush", "canvas"],
+    overlaySizes: [12, 18, 28, 40, 56],
+    overlayOps: [0.12, 0.20, 0.28, 0.34],
+    inks: ["#3d2812", "#5e4020", "#2e2118", "#7a5230", "#4a3626", "#8a6a3d", "#f2e3c9"],
+    borderWidths: [3, 4, 5, 7],
+    borderStyles: ["solid", "dashed", "double"],
+    radii: [6, 12, 18, 26, 34],
+    shadows: ["hard-soft", "soft", "long", "inset", "double"],
+    strokes: [0, 1, 2],
+    charExtras: ["rough", "wobble-sm", "none", "hard-shadow"],
+    textExtras: ["rough", "wobble-sm", "none"],
+    letterSpacings: ["normal", "1px"],
+  },
+  {
+    // New: lantern / garland / confetti / ribbon / lamp-glow festival
+    // craft, generic celebration warmth with glow shadows.
+    id: "festival-craft",
+    count: 33,
+    heads: [
+      "Lantern", "Garland", "Confetti", "Bunting", "Marigold",
+      "Candlelit", "Firework", "Starlit", "Golden", "Festive",
+      "Jubilee", "Lamp-Lit", "Pinwheel", "Streamer", "Sparkler",
+      "Bonfire", "Harvest", "Solstice", "Twilight",
+    ],
+    tails: [
+      "Celebration", "Procession", "Fair", "Market", "Night",
+      "Evening", "Lights", "Flame", "Spark", "Dance", "Song",
+      "Feast", "Gathering", "Spectacle", "Illumination", "Merriment",
+      "Revelry", "Cheer",
+    ],
+    grades: ["candy", "vivid", "golden", "warm", "neon-pop", "bright-airy"],
+    overlays: ["confetti", "stars", "sunburst", "dots", "scallop", "zigzag", "triangles"],
+    overlaySizes: [16, 24, 36, 52],
+    overlayOps: [0.10, 0.16, 0.24, 0.32],
+    inks: ["#7a1e12", "#ffffff", "#8a4a00", "#5e1e6e", "#0e5e4a", "#c2185b", "#ffe9a8"],
+    overlayColours: ["#ffb020", "#ff2e88", "#2ee6a8", "#7a5cff", "#ffffff", "#ff6a3d"],
+    borderWidths: [3, 4, 5, 6],
+    borderStyles: ["solid", "dashed", "double"],
+    radii: [18, 28, 38, 48, 56],
+    shadows: ["glow", "glow-soft", "soft", "soft-lg", "double"],
+    strokes: [0, 1.5, 2.5],
+    charExtras: ["glow-ink", "sticker-white", "soft-shadow", "none"],
+    letterSpacings: ["normal", "1px", "2px"],
+    transforms: ["none", "uppercase"],
+    headlineShadows: ["glow", "none", "hard-soft"],
+  },
+  {
+    // New: notebook / graph / washi-tape / sticky-note / ink-stamp /
+    // pencil-case desk stationery, dashed edges and wobbly handwriting.
+    id: "stationery",
+    count: 33,
+    heads: [
+      "Notebook", "Graph", "Washi", "Sticky-Note", "Ink-Stamp",
+      "Pencil", "Fountain-Pen", "Ballpoint", "Highlighter", "Eraser",
+      "Ruler", "Binder", "Folder", "Letterhead", "Memo", "Planner",
+      "Sketchbook", "Postcard", "Bookmark",
+    ],
+    tails: [
+      "Page", "Margin", "Scribble", "Note", "Letter", "Stamp",
+      "Seal", "Tape", "Tab", "Index", "List", "Sketch", "Drawing",
+      "Writing", "Annotation", "Underline", "Highlight", "Corner",
+    ],
+    grades: ["soft", "bright-airy", "muted", "pastel", "faded", "vivid"],
+    overlays: ["grid", "canvas", "dots", "stripes", "plus", "checker", "paper"],
+    overlaySizes: [10, 16, 24, 36, 48],
+    overlayOps: [0.08, 0.14, 0.20, 0.28],
+    inks: ["#24406e", "#2e3440", "#7a2e4a", "#1e6e5a", "#8a5a12", "#5e3a8a", "#c73e3e"],
+    overlayColours: ["#7ab0d9", "#ffb3d6", "#ffe9a8", "#b8f2d9", "#d9c9ff", "#f2b8a8"],
+    borderWidths: [2, 3, 4, 5],
+    borderStyles: ["dashed", "solid", "dotted"],
+    radii: [8, 14, 20, 28, 36],
+    shadows: ["hard-soft", "soft", "bottom-bar", "long", "inset"],
+    strokes: [0, 1, 1.5],
+    charExtras: ["wobble-sm", "wobble", "none", "sticker-white"],
+    textExtras: ["wobble-sm", "wobble", "none"],
+    letterSpacings: ["normal", "1px"],
+  },
+];

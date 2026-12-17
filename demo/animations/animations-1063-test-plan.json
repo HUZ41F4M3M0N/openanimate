@@ -1,0 +1,118 @@
+{
+ "brand": "OpenAnimate",
+ "character": "pip",
+ "scenes": [
+  {
+   "animations": [
+    "meteor-drop-arrival",
+    "festival-confetti-fountain",
+    "rising-letters-forward"
+   ],
+   "background": "galaxy",
+   "character": "pip",
+   "design": "title-card",
+   "expression": "grin",
+   "headline": "1,063 *animations*",
+   "label": "1063",
+   "narration": "One thousand sixty three animations. Every category is now over one thousand.",
+   "pose": "celebrate",
+   "sub": "Every category now over one thousand.",
+   "theme": "midnight-gold"
+  },
+  {
+   "animations": [
+    "wipe-scene-left",
+    "cartwheel-star",
+    "treasure-coin-burst"
+   ],
+   "background": "stadium",
+   "character": "brix",
+   "design": "checklist-card",
+   "expression": "grin",
+   "headline": "Characters *flip* and dance",
+   "items": [
+    "Cartwheel",
+    "Backflip",
+    "Dance"
+   ],
+   "label": "Character",
+   "narration": "Characters cartwheel, backflip and dance on cue.",
+   "pose": "celebrate",
+   "sub": "Cartwheels, backflips, grooves.",
+   "theme": "hot-pink-pop"
+  },
+  {
+   "animations": [
+    "revenue-count-climb",
+    "arrow-callout-draw",
+    "dolly-in-gentle"
+   ],
+   "background": "hospital",
+   "character": "doc",
+   "expression": "smile",
+   "headline": "Numbers *climb* 1063",
+   "label": "Chart",
+   "narration": "Numbers climb while callouts draw themselves in.",
+   "pose": "point",
+   "stat": {
+    "label": "animations",
+    "value": "1063"
+   },
+   "sub": "Chart counts with callouts.",
+   "theme": "clinic-white"
+  },
+  {
+   "animations": [
+    "brand-aurora-reveal",
+    "sticker-star-pop",
+    "caption-gentle-bob",
+    "launch-rocket-trail"
+   ],
+   "background": "city-night",
+   "character": "zara",
+   "design": "quote-card",
+   "expression": "happy-eyes",
+   "headline": "Brand *reveals* pop",
+   "label": "Brand",
+   "narration": "Brand reveals pop in, and even captions can sway gently.",
+   "pose": "wave",
+   "sub": "Stickers, captions, sparkle.",
+   "theme": "electric-blue"
+  },
+  {
+   "animations": [
+    "rising-words-forward",
+    "key-point-underline-callout",
+    "festival-confetti-rain"
+   ],
+   "background": "grocery-shop",
+   "character": "avo",
+   "expression": "wow",
+   "headline": "Letters *rise* together",
+   "label": "Text",
+   "narration": "Letters rise together, one after another.",
+   "pose": "surprised",
+   "sub": "Words, waves and markers.",
+   "theme": "acid-yellow"
+  },
+  {
+   "animations": [
+    "backflip-hero",
+    "festival-confetti-burst",
+    "velvet-drift"
+   ],
+   "background": "galaxy",
+   "character": "pip",
+   "design": "end-card",
+   "expression": "grin",
+   "headline": "All seven *complete*",
+   "label": "Done",
+   "narration": "All seven categories complete. All free, all original.",
+   "pose": "celebrate",
+   "sub": "All free, all original.",
+   "theme": "midnight-gold"
+  }
+ ],
+ "template": "explainer",
+ "title": "OpenAnimate 1063 animations test"
+}

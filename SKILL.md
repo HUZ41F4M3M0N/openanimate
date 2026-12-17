@@ -19,7 +19,8 @@ virality or income — promise a working MP4.
 
 1. **Original only.** Never use existing characters, mascots, logos,
    celebrity likeness, copyrighted music/lyrics, or another creator's
-   script/style. The built-in character is Pip, OpenAnimate's own mascot.
+   script/style. Use one of the 1,081 built-in original characters
+   (default: Pip, OpenAnimate's own mascot).
 2. **Free and local.** No paid APIs, no sign-ups, no API keys. If a step
    asks for payment or a key, stop and tell the user.
 3. **Check frames before final render.** Always render stills first, look
@@ -53,8 +54,8 @@ language. Defaults: style `explainer`, length ~40s, English.
 Two styles:
 
 - **explainer** — clean indigo stage, big headlines, numbered sections,
-  Pip presenting. Best for listicles, tips, product/tool explainers.
-- **story** — Pip in flat illustrated scenes with bold word-by-word
+  character presenting. Best for listicles, tips, product/tool explainers.
+- **story** — character in flat illustrated scenes with bold word-by-word
   captions. Best for short stories and fables.
 
 Length presets (narration words ≈ seconds × 2.4):
@@ -70,7 +71,11 @@ Plan format (see `examples/` for complete files):
 ```json
 {
   "title": "Why code animation wins",
-  "style": "explainer",
+  "template": "explainer",
+  "character": "pip",
+  "background": "galaxy",
+  "theme": "midnight-gold",
+  "style": "comic-ink",
   "brand": "OpenAnimate",
   "voice": "af_heart",
   "scenes": [
@@ -103,10 +108,432 @@ Scene fields:
   (`{kind: tree|house|star|cloud|signpost|rocket, x, bottom, w}`),
   `pipX` (character x position, px).
 - both: `pose` (`idle|wave|point|celebrate|think|surprised|walk`),
-  `expression` (`smile|grin|wow|think|happy-eyes`).
+  `expression` (`smile|grin|wow|think|happy-eyes`), optional
+  `character`, `background`, `design`, `theme` and `style` (drawing
+  look) per scene (override the plan-level values);
+  optional
+  `character2` for duo designs, optional `animation` /
+  `animations` (see Animations below), optional `voice`,
+  `voiceCharacter`, `voiceCharacter2`, `tone`, `tone2`, `controls`,
+  `controls2`, `accent`, `accent2`, `language`, `language2`,
+  `voiceGender`, direct control numbers (`volume`, `speed`, `pitch`,
+  `pause`, `bass`, `treble`, `brightness`, `echo`, `reverb` and the
+  `*Adjust`/`volumeDb` variants) and `speaker`
+  (`character|character2`) per scene; plan-level `voice`,
+  `voiceCharacter`, `voiceCast`, `tone`, `controls`, `accent`,
+  `language`, `voiceGender` and the same direct control numbers
+  (see Voice characters, Tones, Volumes/Controls, Accents and
+  Languages below).
 
-Keep headlines ≤ 7 words and items ≤ 5 words so text never overflows.
-Full style rules: `references/style-guide.md`.
+## Characters
+
+1,081 original built-in characters. Set `"character": "<id>"` at plan level
+(or per scene). Default is `pip`. Every character supports all poses and
+expressions above. Unknown ids fail validation with a pointer to the list
+command (the full list is too long to print in an error).
+
+List ids programmatically — never guess an id:
+
+```
+node scripts/list.mjs                     # counts for every category
+node scripts/list.mjs characters          # all character ids + names + families
+node scripts/list.mjs characters animal   # one family only
+```
+
+Families (count): animal (222), profession (154), kawaii food (137),
+fantasy (98), blocky avatars (80), people (70), object (55), nature (54),
+mascot (47), seasonal (31), monster (30), vehicle (29), robot (28),
+sport (22), instrument (16), trending styles (6), unique (2).
+
+How they are built, honestly: 116 are the hand-built core cast (Pip and
+friends — mascots, animals, kawaii food, trending styles, blocky avatars,
+professions, fantasy, nature, objects; ids like `pip`, `draco`, `chef`,
+`boba`, `kub`). The other 965 are parametric generated families: each is a
+distinct combination of species/object features, body shape, pattern,
+accessory, emblem and palette (people: skin + hair + outfit + accessory) —
+not pure recolors, but siblings share a drawing system, so they are
+stylized mascots rather than 965 individually hand-drawn illustrations.
+Generated ids are descriptive (`animal-red-panda-scout`, `job-nurse-akosua`,
+`food-…`, `mascot-…`, `monster-…`, `robot-…`, `nature-…`, `vehicle-…`,
+`sport-…`, `seasonal-…`, `person-…`, `blocky-…`).
+
+Match character to topic (food video → kawaii family, gaming → `kub`/`pix`
+or blocky, kids story → animal family, business → profession family).
+Ask the user if they have a preference; otherwise pick one and tell them.
+Contact sheets: `demo/characters/characters-part1.png` … `part17.png`
+(64 per sheet) and `characters-poses.png`
+(regenerate with `node demo/characters/make-sheets.mjs`).
+
+## Backgrounds
+
+1,050 original built-in backgrounds — 267 hand-built core scenes plus 783
+parametric generated families. Set `"background": "<id>"` at plan level
+(or per scene to change scene by scene). No background = the default deep
+indigo stage (explainer) or sky scene (story), exactly as before. Every
+background is a code-drawn SVG scene with gentle deterministic motion
+(twinkling stars, drifting clouds, traffic, rain, waves) and a soft bottom
+shade + vignette so the character, headlines and captions stay readable;
+explainer scenes also get a light scrim behind the text. Unknown ids fail
+validation with a pointer to the list command. Generic sign text only
+(CAFE, MALL, PETROL) — no brand names, logos or real place names; towns
+and countries are generic archetypes (old town, harbour village, desert
+oasis town). Generated backgrounds are distinct combinations of scene
+form + layout/feature + props/sign/icon + time-of-day/weather + palette
+family — sibling variants differ in at least two visible axes, never a
+palette swap alone — but siblings share parametric builders (e.g. 48 shop
+types x 3 layouts/times, interiors by room), so compositions repeat
+within a family. Family totals: space 92, places 110, roads 70,
+buildings 90, business 300, home 110, nature 130, events 70, abstract 78.
+List ids programmatically — never guess an id:
+
+```
+node scripts/list.mjs backgrounds          # all background ids + names + families
+node scripts/list.mjs backgrounds nature   # one family only
+```
+
+Core ids by family (generated ids follow the same naming, e.g.
+`corner-cafe`, `harbour-town-at-dusk`, `misty-pine-lake`):
+
+- space core (28 of 92): `galaxy` `nebula` `starfield` `planet-red` `planet-ring` `planet-blue` `earth-space` `moon-surface` `sun-solar` `space-station` `black-hole` `asteroids` `alien-planet` `rocket-launch` `comet` `aurora` `solar-eclipse` `mars-colony` `moon-base` `observatory` `satellite` `wormhole` `constellation` `ufo` `supernova` `milky-way` `earth-sunrise` `star-nursery`
+- places core (28 of 110): `city-day` `city-night` `village` `town` `society` `suburb-street` `countryside` `landmark-tower` `mountain-town` `coastal-city` `island` `harbour` `fishing-village` `hill-station` `canyon` `savanna` `rice-fields` `old-town` `downtown` `industrial-zone` `university-campus` `airport-terminal` `train-station` `metro-station` `seaport` `ski-resort` `desert-town` `lakeside-village`
+- roads core (15 of 70): `highway` `street-lamps` `crossroads` `bridge` `railway` `airport` `bus-stop` `parking-lot` `toll-plaza` `roundabout` `tunnel` `flyover` `mountain-road` `coastal-road` `forest-road`
+- buildings core (27 of 90): `skyscrapers` `mall-outside` `mall-inside` `office-tower` `school` `hospital` `mosque` `church` `temple` `stadium` `castle` `lighthouse` `construction` `clock-tower` `windmill` `greenhouse` `museum` `art-gallery` `theatre` `concert-hall` `courthouse` `city-hall` `power-plant` `dam` `solar-farm` `wind-farm` `aquarium`
+- business core (84 of 300): `petrol-pump` `grocery-shop` `clothing-shop` `electronics-shop` `jewellery-shop` `bakery` `pharmacy` `barber-shop` `cafe` `restaurant` `salon` `gym` `garage` `hotel` `bank` `bazaar` `food-truck` `icecream-shop` `bookstore` `toy-shop` `flower-shop` `pet-shop` `clinic` `dentist` `vet-clinic` `optician` `mobile-shop` `computer-shop` `furniture-shop` `hardware-shop` `paint-shop` `bike-shop` `tyre-shop` `car-wash` `laundry` `tailor` `cosmetics-shop` `gift-shop` `stationery-shop` `sports-shop` `shoe-shop` `watch-shop` `supermarket` `photo-studio` `music-shop` `tuition-centre` `real-estate` `travel-agency` `courier-office` `post-office` `dhaba` `tea-stall` `juice-shop` `sweets-shop` `meat-shop` `vegetable-market` `fish-market` `night-market` `street-food` `rooftop-cafe` `car-showroom` `warehouse` `factory` `wedding-hall` `cinema` `arcade` `bowling-alley` `swimming-pool` `spa` `yoga-studio` `dance-studio` `police-station` `fire-station` `cafe-inside` `salon-inside` `bakery-inside` `restaurant-inside` `coworking-space` `printing-shop` `mobile-repair` `driving-school` `food-court` `plumbing-shop` `electrician-shop`
+- home core (28 of 110): `house` `apartment` `living-room` `kitchen` `bedroom` `office-room` `classroom` `library` `kids-room` `bathroom` `dining-room` `study-room` `balcony` `rooftop` `courtyard` `home-garage` `hotel-room` `hospital-ward` `science-lab` `computer-lab` `art-room` `music-room` `play-area` `meeting-room` `waiting-room` `nursery` `dressing-room` `prayer-room`
+- nature core (37 of 130): `beach` `forest` `mountains` `desert` `waterfall` `farm` `park` `snow` `rain-city` `sunset-field` `underwater` `lake` `autumn` `jungle` `volcano` `river` `pond` `cliff` `cave` `bamboo-forest` `cherry-blossom` `tulip-field` `sunflower-field` `wheat-field` `orchard` `meadow` `coral-reef` `deep-sea` `iceberg` `thunderstorm` `oasis` `mangrove` `pine-valley` `lavender-field` `misty-hills` `rainbow-valley` `beach-sunset`
+- events core (10 of 70): `birthday-party` `wedding-stage` `carnival` `concert-stage` `cricket-ground` `camping` `bonfire` `fireworks` `festival-lights` `amusement-park`
+- abstract core (10 of 78): `gradient-waves` `geometric-shapes` `neon-grid` `retro-sun` `chalkboard` `whiteboard` `notebook-page` `comic-halftone` `spotlight-stage` `studio-backdrop`
+
+Match background to topic (space facts → `galaxy`/`earth-space`, business
+tips → `cafe`/`office-tower`, kids story → `village`/`forest`). Busy
+backgrounds (bazaar, city-night) suit story style; for explainer headlines
+prefer calmer ones (starfield, beach, countryside) and check stills.
+Contact sheets: `demo/backgrounds/backgrounds-part1.png` … `part30.png`
+(36 per sheet) plus `backgrounds-all.png` and `backgrounds-compose.png`
+(12 generated backgrounds with characters); test video
+`demo/backgrounds/backgrounds-1050-test.mp4`
+(regenerate sheets with `node demo/backgrounds/make-sheets.mjs`).
+
+## Designs
+
+1,050 original layout designs — how character, headline/text, cards and
+captions are arranged on the 1080×1920 stage. Set `"design": "<id>"` at
+plan level (or per scene to change layout scene by scene). No design =
+the classic look, exactly as before (`classic` names that same look).
+Designs compose with any character, background, theme, style, shapes
+and animations, in both explainer and story styles; story scenes take
+their text from `headline`/`label`. Choosing a design turns
+word-by-word captions on in explainer style too (caption placement
+adapts per design; generated designs carry a caption zone: bottom, top,
+boxed, side or karaoke — captions are never hidden). Duo designs
+(`vs-split`, `before-after`, `duo-*`, `this-or-that`, `score-card`, and
+generated designs with character placement `duo`) show a second
+character: set `"character2": "<id>"` (plan or scene), defaulting to
+the main character. Card/frame designs carry the headline themselves
+and hide the default headline/checklist; keep headlines short
+(≤ 7 words) and items ≤ 4 so panels never overflow. List ids with
+`node scripts/list.mjs designs [category]`; unknown ids fail validation
+with that pointer. All frames/bubbles/UI are generic — no brand UI
+or logos.
+
+Categories (1,050): layout 141, dialogue 82, cards 144, compare 125,
+broadcast 81, frames 121, structure 76, business 126, captions 44,
+education 45, sports 30, travel 35. The first 125 are hand-built /
+hand-variant layouts (`classic`, `speech-bubble`, `quiz-card`,
+`vs-split`, `news-ticker`, `phone-frame`, `title-card`, `price-tag`,
+`captions-top`, …). The other 925 are generated layout families: each
+is a distinct combination of panel kind (114 structures: poster,
+podcast, checklist, donut chart, scoreboard, social post, itinerary,
+caption bar, …) + character placement (16: centre/left/right/corner/
+tiny/peek/duo/big/top…) + text zone (9) + panel shape (38: arch,
+ticket, sticky, chalkboard, phone, shield, blob…) + alignment +
+caption zone — never a palette swap (colours are themes, drawing
+filters are styles). Honestly: siblings share parametric builders, so
+compositions repeat within a family; the combination is what differs.
+Only the design specs a plan uses are embedded in its HTML.
+
+Vary designs scene by scene (title-card → speech-bubble → quiz-card →
+end-card) so a video never looks like one repeated template. Contact
+sheets: `demo/designs/designs-part1.png` … `part30.png` (36 per sheet,
+same sample scene) plus `designs-compose.png` (generated designs ×
+characters/backgrounds/themes) and test video
+`demo/designs/designs-1050-test.mp4`
+(regenerate sheets with `node demo/designs/make-sheets.mjs`).
+
+## Themes
+
+1,050 original colour/font themes — palette, font mood, gradient style,
+panel treatment and caption colours for the whole video. Design = layout,
+theme = colours/fonts. Set `"theme": "<id>"` at plan level (or per scene
+to change mood scene by scene). No theme = the original
+deep-indigo/amber/mint look, unchanged. A theme drives the stage gradient,
+headline/sub colours, card/panel colours, accents, brand/counter/progress
+bar and caption colours (captions sit on a near-solid themed panel pill so
+they stay readable over any background). With a background scene chosen,
+the scene stays visible and the theme drives text/cards/captions plus a
+subtle tinted scrim. Themes compose with any character, background,
+design and style, in both templates. Only the CSS variables of themes a
+plan actually uses are embedded in its HTML.
+
+120 hand-built core themes (10 families × 12: dark-premium, light-clean,
+bold-viral, pastel-kawaii, nature, retro, business-pro, festive,
+cultural-moods, gradient-duotone — e.g. `midnight-gold`, `cotton-candy`,
+`hot-pink-pop`, `sage-calm`) plus 930 generated themes. Generated themes
+are distinct combinations of mood tier (dark/light/mid) × hue band ×
+accent scheme (complementary/analogous/triadic/mono/split) × gradient
+style (linear 90–220°, radial, duotone) × panel treatment
+(solid/glass/dark/light) × font mood, across 33 families — the 10 core
+families expanded to 36 each, plus neon-cyber, earthy-organic,
+jewel-tones, monochrome, candy, ocean-sky, sunset-desert,
+forest-botanical, metallic, paper-ink, kids-playful, sports-energy,
+foodie, travel, tech-ai, wedding-elegant, seasonal, city-night,
+fruit-flavour, gemstone, spice, tea-coffee and floral (30 each).
+Honestly: generated palettes come from parametric family recipes, so
+siblings share a mood — but a Lab colour-distance audit rejects
+near-duplicate palettes (every generated theme is at least 14.7 combined
+ΔE from the core and earlier generated themes), so the count is not hex
+tweaks. List ids with `node scripts/list.mjs themes [family]`; unknown
+ids fail validation with that pointer.
+
+Contrast is law, checked programmatically for all 1,050 themes:
+headline/sub/panel/caption/button text ≥ 4.5:1 on every gradient stop
+and panel (measured mins: ink 4.60, sub 4.51, panel/caption 5.61,
+button 4.58), accent words ≥ 3.2:1 as large text (min 3.20). Font moods
+(sans, round, serif, elegant, mono, bold) use locally common stacks —
+Poppins/Inter fall back to Noto Sans, Georgia to Noto Serif, Courier to
+Liberation Mono — no downloads, so font separation depends on installed
+fonts.
+
+Match theme to topic/mood (premium offer → `midnight-gold`, kids/kawaii
+→ `cotton-candy`, business → `corporate-blue`, viral hook →
+`hot-pink-pop`, calm story → `sage-calm`). One theme per video reads
+most consistent; per-scene themes suit chapter/mood changes. Contact
+sheets: `demo/themes/themes-part1.png` … `part30.png` (36 per sheet,
+swatch + sample card) plus `themes-compose.png` (12 generated themes ×
+different designs/characters/backgrounds) and test video
+`demo/themes/themes-1050-test.mp4` (regenerate sheets with
+`node demo/themes/make-sheets.mjs`, verify with
+`node demo/themes/verify.mjs`).
+
+## Styles
+
+1,056 original drawing styles — the rendering look over the whole scene:
+outlines, texture, shadow and edge treatment. Design = layout,
+theme = colours/fonts, style = drawing look. Set `"style": "<id>"`
+at plan level (or per scene to change look scene by scene). No style =
+the original look, unchanged. A style applies CSS/SVG filters to the
+background/props/character (hand-drawn wobble via feTurbulence
+displacement, a real SVG pixelate for pixel styles, drop-shadow
+outlines), a texture overlay (halftone, scanlines, grain, hatch, grid,
+mosaic, weave, checker, confetti, bubbles, marble, sunburst, circuit...),
+and card/headline/caption treatments (border, radius, shadow,
+text-stroke). Captions always keep a readable pill — texture and
+displacement never touch caption text. Styles compose with any
+character, background, design and theme, in both templates. Only the
+CSS variables of styles a plan actually uses are embedded in its HTML.
+
+110 hand-built core styles (11 families x 10: ink-outline, hand-drawn,
+paint, print, pixel-retro, material, glow-glass, photo-film,
+poster-graphic, board-blueprint, glossy-cute — e.g. `comic-ink`,
+`watercolour`, `8-bit`, `neon-sign`, `blueprint`, `kawaii-glossy`)
+plus 946 generated styles, across 31 families — the 11 core families
+expanded to 36 each, plus textile-weave, wood-paper-craft,
+festival-craft, stationery, comic-manga, vintage-photo, digital-ui,
+render-3d, gaming-hud, sports-broadcast, cinematic-grade, minimal-line,
+maximalist-collage, stone-metal, nature-texture, food-texture,
+candy-sweet, cosmic, underwater and weather (33 each). Generated styles
+are distinct combinations of grade preset (saturation/contrast/
+brightness/sepia/grey/hue/blur) x texture overlay (kind + scale +
+opacity + colour) x ink/border/radius/shadow x headline treatment
+(stroke/spacing/case/shadow) x character extra (wobble/rough/pixelate/
+sticker/glow), with axis tuples enforced unique. Honestly: like the
+core styles, these are CSS/SVG filter approximations, not true redraws —
+siblings share parametric family recipes, so a watercolour-family style
+is a wash + paper texture + wobble over the flat scene, not a repaint.
+List ids with `node scripts/list.mjs styles [family]`; unknown ids fail
+validation with that pointer.
+
+Naming note: older plans used `"style": "explainer"|"story"` for
+the template — that still works. When a drawing style is set at plan
+level, choose the template with `"template": "explainer"|"story"`
+(default explainer). `"look": "<id>"` is an accepted alias for the
+drawing style at plan level. Per-scene `"style"` is always a drawing
+style.
+
+Match style to topic/mood (kids story → `childrens-book` or
+`kawaii-glossy`, comic hook → `comic-ink`, retro gaming → `8-bit`,
+premium offer → `gold-foil`, tech → `blueprint`, manga energy → a
+comic-manga style, cosy craft → textile-weave or wood-paper-craft).
+One style per video reads most consistent; per-scene styles suit
+chapter/mood changes. Heavy displacement/pixelate styles render slower;
+most styles are cheap CSS filters. Contact sheets:
+`demo/styles/styles-part1.png` … `part30.png` (36 per sheet, same
+sample scene) plus `styles-compose.png` (12 generated styles x designs /
+characters / backgrounds / themes) and test video
+`demo/styles/styles-1056-test.mp4` (regenerate sheets with
+`node demo/styles/make-sheets.mjs`, verify with
+`node demo/styles/verify.mjs`).
+
+## Shapes
+
+1,051 original decorative shape elements — 117 core shapes plus 934
+generated family shapes (geometry, stars/bursts, organic forms,
+arrows/pointers, speech bubbles/labels, frames/masks, lines/patterns,
+silhouettes and hundreds of simple flat icon glyphs: nature, animals,
+food, tech, transport/home and everyday life) placed in the scene.
+List/search ids with `node scripts/list.mjs shapes` (optional family
+or search term, e.g. `node scripts/list.mjs shapes icons-food`).
+Honest limits: generated shapes are parametric families and simple
+flat glyphs, not 934 individually hand-drawn illustrations; frames
+and masks sit behind the scene and do not clip the character or
+cards. Only shapes actually used are embedded in a plan's HTML. Design = layout, theme = colours/fonts,
+style = drawing look, shape = decoration. Set `"shapes": [...]` at
+plan level and/or per scene (a per-scene list replaces the plan list;
+`"shapes": []` on a scene turns plan shapes off for that scene). No
+shapes = original look, unchanged. Shapes render on a layer behind
+the character, text and captions, so captions always stay readable;
+they take the theme accent colours by default (per-scene themes
+recolour them) and drift/pulse gently and deterministically.
+
+Each entry is a shape id string, or an object for control:
+
+```json
+"shapes": ["star-burst", "confetti",
+  { "id": "heart", "position": "top-right", "size": "l", "color": "#ff5c8a" },
+  { "id": "frame-arch", "position": "center-behind", "size": 760 }]
+```
+
+- `position`: `auto` (default — deterministic edge/corner slots that
+  avoid the caption zone and headline centre), `top-left`,
+  `top-right`, `bottom-left`, `bottom-right`, `left`, `right`, `top`,
+  `bottom`, `center-behind` (big frame/mask behind the scene).
+- `size`: `xs` `s` `m` `l` `xl` or pixels 40–1000. Frames/patterns
+  default large, dividers wide, the rest medium.
+- `color` / `color2` (`colour` also accepted): any plain CSS colour;
+  default is the theme accent / accent2 (amber/mint unthemed).
+- `opacity`: 0–1 (patterns default faint). `rotate`: degrees.
+
+Unknown ids, positions or sizes fail validation with a short error
+pointing to `node scripts/list.mjs shapes`.
+Shapes compose with any character, background, design, theme and
+style, in both templates. 2–4 shapes per scene reads best; frames
+and masks suit `center-behind` at `xl` or a pixel size.
+
+- geometry (100): `circle` `ring` `semicircle` `oval` `square` `rounded-square` `rectangle` `triangle` `diamond` `pentagon` `hexagon` `octagon` `trapezoid` `parallelogram` `plus` `x-cross` `checkmark`
+- stars-bursts (80): `star-4` `star-5` `star-6` `star-8` `star-12` `sparkle` `star-burst` `seal-rosette` `sunburst` `explosion-burst` `pow-burst` `asterisk`
+- organic (100): `blob-1` `blob-2` `blob-3` `amoeba` `puddle` `cloud-shape` `thought-cloud` `droplet` `leaf` `petal` `flower` `heart` `crescent-moon` `flame` `wave-blob`
+- arrows-pointers (70): `arrow-right` `arrow-curved` `arrow-zigzag` `arrow-double` `block-arrow` `chevron` `chevron-double` `play-triangle` `location-pin` `cursor` `pointer-hand`
+- speech-labels (80): `speech-round` `speech-square` `speech-oval` `speech-spiky` `tag-label` `ribbon-banner` `flag-pennant` `ticket-shape` `price-burst` `shield` `medal` `crown`
+- frames-masks (80): `frame-arch` `frame-circle` `frame-rounded` `frame-scallop` `frame-wavy` `frame-torn` `frame-stamp` `mask-blob` `mask-hexagon` `mask-diamond` `mask-star` `mask-heart`
+- lines-patterns (110): `line-wavy` `line-zigzag` `line-dotted` `line-dashed` `spiral` `swirl` `confetti` `dots-grid` `plus-pattern` `triangle-pattern` `checker` `stripes` `halftone-dots` `concentric-rings` `orbit-rings` `target` `grid-cross`
+- icons-nature (70), icons-animals (75), icons-food (75),
+  icons-tech (60), icons-transport-home (65), icons-life (65):
+  generated glyph ids via `node scripts/list.mjs shapes <family>`
+  (e.g. `cat-head`, `apple`, `laptop`, `bus`, `soccer-ball`,
+  `rain-cloud`, `badge-hex-emblem`, `mask-scallop-ring`,
+  `pattern-honeycomb-dense`, `north-star-diamond`)
+- silhouettes (21): `tree` `mountain` `sun` `rainbow` `lightning` `snowflake` `gear` `key` `lock` `bell` `bulb` `rocket` `plane` `car` `house` `phone` `chat-shape` `camera` `music-note` `book` `gift`
+
+Match shapes to the moment (offer → `price-burst` + `confetti`,
+growth → `arrow-zigzag` + `target`, love/kids → `heart` + `sparkle`,
+premium → `crown` + `seal-rosette`, night story → `crescent-moon` +
+`star-4`). Contact sheets: `demo/shapes/shapes-part1.png` …
+`part30.png` (36 per sheet, neutral stage) plus `shapes-compose.png`
+(shape sets × designs/characters/backgrounds/themes/styles) and
+test video `demo/shapes/shapes-1051-test.mp4` (regenerate sheets with
+`node demo/shapes/make-sheets.mjs`; verify the library with
+`node demo/shapes/verify.mjs`).
+
+## Animations
+
+1,063 original animations — how things move (123 hand-built core
+plus 940 generated parametric motion recipes). Design = layout, theme =
+colours/fonts, style = drawing look, shape = decoration, animation =
+motion. Every animation is a pure function of scene-local time, so
+frame capture (`__seek`) is deterministic: same time, same frame,
+forwards or backwards. No animation set = the original gentle motion,
+unchanged.
+
+Set `"animation": "pop-in"` (one) or `"animations": [...]` (a list) at
+plan level and/or per scene. A scene list replaces the plan list;
+`"animations": []` on a scene turns plan animations off for that scene.
+Entries are id strings, or objects for control:
+
+```json
+"animations": [
+  "pop-in",
+  "confetti-burst",
+  { "id": "slide-up-in", "target": "card", "delay": 0.3 },
+  { "id": "heartbeat", "duration": 1.2, "easing": "ease-in-out" },
+  { "id": "push-left" }
+]
+```
+
+- `target`: `character` (default for most), `character2`, `headline`,
+  `card` (checklist/stat/CTA/design card), `text` (eyebrow + headline
+  + sub), `captions`, `scene` (whole scene), `camera` (scene moves,
+  captions/brand stay put), `effect` (particle layer). Each animation
+  has a sensible default target; text animations default to `headline`,
+  transitions to `scene`, camera moves to `camera`, effects to `effect`.
+- `delay`: seconds after the scene starts. For exits, seconds before
+  the scene ends (exits are timed to finish as the scene ends).
+- `duration`: seconds. Defaults are tuned per animation (entrances
+  ~0.6–0.9s, transitions ~0.6–0.8s). Loops, character motions and
+  effects repeat for the whole scene; camera moves with no duration
+  span the whole scene (Ken Burns / pans).
+- `easing`: `linear|ease-in|ease-out|ease-in-out|ease-back|
+  ease-elastic|ease-bounce|ease-spring`.
+- Timing rules: entrances play at scene start, exits at scene end,
+  emphasis/character loops and effects run throughout, transitions
+  play at the start of the scene they are set on (that scene replaces
+  the previous one — set a transition on scene 2+, it is ignored on
+  scene 1), camera moves run across the scene.
+- Captions stay readable: even if you target `captions`, opacity never
+  drops below 0.3 and blur is capped — captions are never hidden.
+- `slide-across` / `run-across` end offstage by design (the character
+  leaves). `count-up` animates the scene `stat` number, or the first
+  number in the headline. `pixelate-transition` is a stepped
+  blocky-blur approximation, not true pixel blocks. During a
+  transition the previous scene is shown at its end state underneath;
+  theme/style colours are those of the incoming scene.
+- 2–4 animations per scene reads best (e.g. one entrance + one loop +
+  one effect + a transition). Stacking many loops on one target
+  combines their transforms.
+
+Generated animations are parametric motion recipes driven by generic
+engines (entrance/exit from-states with arc paths and clip reveals,
+loop waves, character-motion parameters, letter/word text generators,
+transition/camera generators, particle glyph × motion effects) — not
+940 individually hand-choreographed motions; siblings share motion
+systems. Each is a distinct combination of at least three axes
+(category, path/transform/clip/particle, easing/rhythm, target);
+duration-only or easing-only variants never count. Only animations a
+plan uses are embedded in its HTML. Browse ids with
+`node scripts/list.mjs animations [family]`.
+
+Families (1,063): entrance 150, exit 118, emphasis 136, character 132,
+text 134, transition 75, camera 67, effects 146, callout 25,
+brand-reveal 25, chart-data 20, caption-accent 15, background-motion
+10, sticker-pop 10. Core ids (123):
+
+- entrance (20): `fade-in` `slide-up-in` `slide-down-in` `slide-left-in` `slide-right-in` `pop-in` `bounce-in` `elastic-in` `zoom-in` `spin-in` `flip-in` `swing-in` `drop-in` `rise-up` `blur-in` `wipe-in` `circle-reveal` `grow-corner` `overshoot-in` `tilt-in`
+- exit (13): `fade-out` `slide-up-out` `slide-down-out` `slide-left-out` `slide-right-out` `shrink-out` `spin-out` `drop-out` `blur-out` `pop-out` `flip-out` `zoom-away` `swing-out`
+- emphasis (16): `pulse` `heartbeat` `heartbeat-double` `wiggle` `shake` `bounce-loop` `float-loop` `sway` `spin-slow` `jelly` `breathe` `glow-pulse` `bob-loop` `rock` `tremble` `nod`
+- character (17): `hop` `jump` `dance-bounce` `celebrate-jump` `spin-character` `peek-left` `peek-right` `slide-across` `run-across` `walk-bob` `point-bounce` `wave-bounce` `tilt-body` `squash-stretch` `float-character` `bow` `march`
+- text (14): `typewriter` `word-pop` `letter-rise` `letter-wave` `letter-bounce` `headline-slam` `underline-draw` `highlight-sweep` `marker-circle` `strike-draw` `count-up` `scramble-text` `split-reveal` `text-glow-in`
+- transition (15): `crossfade` `push-left` `push-right` `push-up` `push-down` `zoom-through` `circle-wipe` `diagonal-wipe` `blinds-wipe` `pixelate-transition` `blur-transition` `flash-transition` `dip-transition` `star-wipe` `heart-wipe`
+- camera (12): `ken-burns-in` `ken-burns-out` `pan-left` `pan-right` `pan-up` `pan-down` `push-in-fast` `pull-back` `camera-shake` `camera-tilt` `parallax-drift` `orbit-drift`
+- effects (16): `confetti-burst` `confetti-rain` `sparkle-burst` `sparkle-trail` `hearts-float` `bubbles-rise` `snow-fall` `rain-streaks` `leaves-fall` `fireworks` `ring-ripple` `shockwave` `speed-lines` `dust-puff` `magic-swirl` `stars-twinkle`
+
+Contact sheets: `demo/animations/animations-part1.png` … `part54.png`
+(every animation as start/mid/end frames) plus
+`animations-compose.png` (generated animations × characters/designs/
+themes/backgrounds/styles/shapes) and test video
+`demo/animations/animations-1063-test.mp4` (regenerate sheets with
+`node demo/animations/make-sheets.mjs` then
+`python3 demo/animations/compose-sheets.py`; verify the library with
+`node demo/animations/verify.mjs`).
+
 
 ## Step 2 — stills QA (always)
 
@@ -117,7 +544,7 @@ node scripts/make.mjs plan.json --stills
 This synthesizes voice, builds timing, and saves one PNG per scene to
 `openanimate-out/stills/`. **Open and inspect every still.** Fix the plan
 (shorter headline, fewer items, different pose/prop position) and re-run
-until every frame is clean: no cut-off text, no overlap, Pip visible,
+until every frame is clean: no cut-off text, no overlap, character visible,
 captions readable (story style).
 
 ## Step 3 — render
@@ -140,12 +567,288 @@ the MP4.
 
 ## Voices
 
-English default `af_heart` (Kokoro, Apache-2.0, local). Other Kokoro
-voices: `af_bella`, `am_michael`, `bf_emma`, `bm_george`, and Hindi
-`hf_alpha` / `hm_omega` (weaker quality). Urdu: see
-`references/troubleshooting.md` — Piper route, license-checked voices only.
-User's own recorded narration is supported via `--audio file.wav` on
-`make.mjs` (captions then use proportional timing; check sync in stills).
+**151 free voices**, two engines, all local, no pitch-shifted variants
+counted:
+
+- **Kokoro-82M (54, Apache-2.0):** American English 20, British
+  English 8, Mandarin Chinese 8, Japanese 5, Hindi 4, Spanish 3,
+  Brazilian Portuguese 3, Italian 2, French 1; 29 female, 25 male.
+- **Piper (97, license-audited):** Urdu 2 (Fasih male, Aegis female,
+  MIT), English 17, Dutch 9, Spanish 7, Ukrainian 5, German/
+  French/Polish/Portuguese/Persian 4 each, and 25 more languages. Only voices
+  whose license clearly permits free redistribution and commercial use
+  are included (CC0 47, CC BY 4.0 33, public domain 7, Apache-2.0 6,
+  MIT 2, CC BY 3.0 1, Unlicense 1; CC BY attribution is recorded per
+  voice in the registry). 95 catalog models were excluded —
+  non-commercial, ShareAlike, copyleft, or unclear licenses; full audit
+  in `demo/voices/piper-license-audit.md`. Hindi/Turkish/Indonesian
+  Piper voices are non-commercial, so they are NOT included (Kokoro
+  Hindi voices remain).
+
+Browse: `node scripts/list.mjs voices` (filter by language prefix, e.g.
+`voices ur`, or by engine `voices piper`). Registry:
+`scripts/lib/voice.mjs` + `scripts/lib/voice-piper.mjs`. Samples:
+`demo/voices/samples/`; test videos `demo/voices/voices-test.mp4` and
+`demo/voices/piper-test.mp4`.
+
+Set `"voice": "<id>"` at plan level (default `af_heart`), override per
+scene with `"voice"` on a scene (dialogue between characters), or pass
+`--voice <id>` on `make.mjs`. Unknown ids fail with a short error
+pointing at the list command. Strongest English narration:
+`af_heart` (grade A), `af_bella` (A-), `af_nicole` / `bf_emma` (B-).
+
+Piper specifics: write narration in the voice's own language/script
+(Urdu script for Urdu voices, etc.) — Piper phonemizes natively via
+espeak-ng. Each Piper model downloads on first use (roughly 15–130 MB
+per voice) into `~/.cache/openanimate/voices` (override with
+`OPENANIMATE_VOICE_CACHE`), so first use needs internet; after that it
+is offline. Piper needs the optional `piper-phonemize-node` package
+(espeak-ng, GPL-3.0 — a separate component, not part of this MIT
+skill's code; `npm install` installs it as an optional dependency).
+Multi-speaker Piper models use speaker 0. Quality varies by voice —
+test before main narration.
+
+Honest limits: Kokoro narration text is phonemized as English, so
+Kokoro non-English voices speak English narration in their own
+voice/accent; Piper voices speak their native language. User's own
+recorded narration is supported via `--audio file.wav` on `make.mjs`
+(captions then use proportional timing; check sync in stills).
+
+## Voice characters
+
+**1,216 voice characters** — original presets over the 151 base
+voices: base voice + pitch (semitones) + speed + formant mode + EQ
+profile + effect chain + volume trim, applied as FFmpeg
+post-processing (`scripts/lib/audio-fx.mjs`; rubberband pitch when
+available, asetrate fallback). Duration is measured after processing,
+so caption timing stays correct. 24 families: narrator 84, cartoon
+84, accent-world 72, robot-ai 64, monster-villain 64,
+mascot-cute/storyteller/young-cartoon 56 each,
+hero/elder/cheerful/ads/urdu 48 each, and royal/pirate/wizard/
+sports/news/teacher/whisper/radio-dj/trailer/grumpy/meditation 40
+each. Browse: `node scripts/list.mjs voice-characters [family]`.
+Registry: `scripts/lib/voice-character.mjs`. Samples, sampler, sheet
+and test video: `demo/voice-characters/`.
+
+How to use:
+- `"voiceCharacter": "<id>"` at plan level, override per scene, or
+  `--voice-character <id>` on `make.mjs`.
+- `"voiceCast": true` auto-casts 46 core visual characters to matched
+  voice characters (pip → pip-voice, draco → draco-voice,
+  chef → chef-voice, gizmo → gizmo-voice, wiz → wiz-voice…).
+  Explicit `voiceCharacter` beats the cast; explicit base `voice`
+  always wins for the base voice while keeping the preset's
+  pitch/speed/EQ/FX.
+- Duo dialogue: `"speaker": "character2"` on a scene speaks with
+  character2's cast voice (or `voiceCharacter2` if set); alternate
+  scenes between speakers for a conversation. One narration track
+  per scene — two voices never overlap in the same scene.
+- Urdu characters (48, family `urdu`) are built on the Fasih/Aegis
+  Piper bases: write narration in Urdu script.
+
+Honest limits: parametric presets over 151 base voices, not 1,216
+real people, and no real person is imitated. Heavy pitch shifts
+(cartoon/monster/young-cartoon) sound artificial by design.
+Young-cartoon voices are pitched adult voices, never real children.
+Presets are loudness-normalized with a limiter; test a preset before
+main narration if the family is extreme (monster, whisper, radio).
+
+## Tones
+
+**1,144 tones** — a modifier layer on ANY of the 151 base voices or
+1,216 voice characters: pitch/speed deltas + post-loudnorm volume
+trim + a second EQ profile + a second effect chain + a pause profile
+(real silence inserted at commas/periods, incl. Urdu ، ۔), merged
+with the character preset under safe clamps (pitch −11…+12 semitones,
+speed 0.6–1.6, volume −12…+4 dB). 22 families × 52: happy, sad,
+excited, angry (controlled), surprised, scared/horror, loving/
+romantic, proud, shy, curious, calm, energetic, sleepy/bored,
+whisper, dramatic/epic, funny, serious/formal (news, educational),
+urgent, mysterious/thriller, motivational, storybook, meditation —
+each in soft/mild/strong/extreme intensities. Signature ids are the
+plain words (`happy`, `sad`, `dramatic`, `whisper`, `epic`, `horror`,
+`sports`, `sales`…); browse with `node scripts/list.mjs tones
+[family]`. Registry: `scripts/lib/voice-tone.mjs`. Sampler, sheet and
+test video: `demo/tones/`.
+
+How to use:
+- `"tone": "<id>"` at plan level, override per scene, or `--tone <id>`
+  on `make.mjs` (scene tone beats CLI beats plan tone; `tone2` for
+  `speaker: "character2"` scenes).
+- Tones combine freely: `voice` + `tone`, `voiceCharacter` + `tone`,
+  `voiceCast` + per-scene `tone` (same cast voice, emotion changes
+  per scene). Tone EQ/FX stack on top of the character's, so the
+  character identity survives.
+- Pause shaping needs punctuation: dramatic/suspense/meditation
+  tones insert 0.4–1.05s silences after commas and periods, so write
+  narration with commas and full stops where you want the beat.
+  Duration is measured after all processing, captions stay synced.
+
+Honest limits: tones are prosody/FX presets — the TTS model itself
+is NOT emotion-conditioned. A sad tone slows, softens and lowers the
+voice; it will not cry. A happy tone brightens and quickens; it will
+not laugh. Whisper is breathy EQ + a real volume cut after loudnorm,
+not a true whispered recording. Extreme intensities on already
+extreme characters (monster + epic) can sound artificial — test
+before main narration.
+
+## Volumes / Controls
+
+**1,096 control presets** — named volume/speed/pitch/EQ/reverb/pause
+mixes layered AFTER voice character + tone, plus direct numeric
+controls the user sets themselves. 16 families: volume/speed/pitch/
+clarity-eq/space-reverb 80 each, broadcast/platform/scene-mix 72
+each, podcast/dialogue/cinematic/ads 64 each,
+outdoor/intimate/accessibility/retro-device 56 each. Signature ids:
+`normal`, `whisper-quiet`, `stadium-loud`, `slow-motion`, `fast-ads`,
+`deep-bass`, `chipmunk`, `phone-call`, `radio`, `cinema`, `cave`,
+`asmr`, `trailer`, `tiktok-loud`, `youtube-balanced`,
+`whatsapp-voice-note`, `classroom-speaker`, `podcast`, `intro-punch`,
+`outro-soft`, `background-ducked`, `dialogue-clear`. Browse:
+`node scripts/list.mjs controls [family]`. Registry:
+`scripts/lib/voice-control.mjs`. Sampler, sheet and test video:
+`demo/controls/`.
+
+How to use:
+- `"controls": "<id>"` at plan level, override per scene
+  (`controls2` for `speaker: "character2"`), or `--controls <id>`.
+  A preset is a mix of deltas (speed factor, pitch delta, EQ, space,
+  pause profile) with a final loudness trim, so character and tone
+  identity survives underneath.
+- Direct numbers (plan, per scene, or `--volume/--speed/--pitch` on
+  the CLI) are ABSOLUTE final values and win over the preset.
+  Precedence: scene direct > CLI direct > plan direct > preset.
+  `*Adjust` variants (`pitchAdjust`, `speedAdjust`, `volumeAdjust`)
+  are deltas on top of character+tone+preset instead.
+
+| Field | Range | Meaning |
+|---|---|---|
+| `volume` | 0–100 | percent of normal loudness (100 = normal, 50 = half, 0 = mute) |
+| `volumeDb` | −24…+6 | final loudness trim in dB after loudnorm (boost past 100%) |
+| `volumeAdjust` | −12…+12 | loudness delta in dB |
+| `speed` | 0.5–2.0 | absolute final tempo multiplier (1 = normal) |
+| `speedAdjust` | 0.5–2.0 | tempo multiplier delta |
+| `pitch` | −12…+12 | absolute final pitch, semitones (0 = natural) |
+| `pitchAdjust` | −12…+12 | pitch delta, semitones |
+| `pause` | 0–3 or name | pause-length scale (1 = default, 0 = no added pauses) or a pause profile name (`tight`…`suspense`) |
+| `bass` / `treble` | −12…+12 | low/high shelf gain, dB |
+| `brightness` | −12…+12 | presence/clarity gain around 4 kHz, dB |
+| `echo` / `reverb` | 0–100 | echo / room-hall amount (0 = dry) |
+
+Example: plan `"controls": "cinema", "volume": 80`, one scene
+`{ "controls": "asmr", "speed": 0.85 }`, another
+`{ "speed": 1.35, "pitch": 3, "pause": "dramatic", "reverb": 55 }`.
+Out-of-range numbers fail validation with the valid range named.
+Loudness intent is applied after loudnorm, so quiet presets really
+land quiet and loud presets really land louder; a final limiter
+keeps peaks at or below about −1 dB. Duration is measured after all
+processing, so speed/pause changes keep captions synced.
+
+Honest limits: extreme pitch/speed sounds artificial by design
+(chipmunk, slow-motion) and intelligibility drops past about
+±9 semitones or 1.8× speed. Echo/reverb are FFmpeg `aecho`
+approximations, not true convolution reverb of a real room.
+
+## Accents
+
+**1,376 accent presets** — a real base voice (the accent identity
+comes from that voice) + prosody/EQ shaping + a delivery style
+(news, story, teacher, ads, friendly, formal, energetic, calm,
+documentary, podcast, greeting, kids-story). 41 families built ONLY
+from accents/languages actually present in the 151 voices: american
+112, british 80, urdu-pakistani 64, spanish-spain/chinese-english/
+portuguese-brazil/german 56 each, french/dutch/ukrainian/persian 48
+each, indian-english/japanese-english/italian/polish 40 each,
+spanish-mexico/flemish/russian/hungarian/kazakh 32 each,
+arabic-jordan/czech/norwegian/swedish/telugu/basque 24 each, and
+bulgarian/welsh/danish/greek/estonian/finnish/lithuanian/latvian/
+nepali/romanian/slovak/slovenian/albanian/uzbek/vietnamese 16 each.
+Signature ids: `american`, `american-narrator`, `american-news`,
+`british`, `british-narrator`, `british-news`, `pakistani-urdu`,
+`pakistani-urdu-female`, `urdu-news`, `urdu-teacher`,
+`indian-english`, `spanish-accent`, `french-accent`, `german-accent`,
+`japanese-accent`, `arabic-accent`, `persian`. Browse:
+`node scripts/list.mjs accents [family]`. Registry:
+`scripts/lib/voice-accent.mjs`. Sampler, sheet and test video:
+`demo/accents/`.
+
+How to use: `"accent": "<id>"` at plan level, override per scene
+(`accent2` for `speaker: "character2"`), or `--accent <id>`.
+Precedence: scene accent > CLI accent > plan accent. The accent
+chooses the base voice unless an explicit `voice` is set — explicit
+`voice` always wins for the base, and the accent shaping (pitch/
+speed/pause/EQ) still applies. Accent base also beats the voice
+character preset's base; accent combines with `voiceCharacter`,
+`tone` and `controls`. Every preset carries `narrationLanguage`:
+write narration in that language. Kokoro non-English voices speak
+English narration in their own accent (`narrationLanguage: "en"`);
+Piper presets are native-language presets (e.g. `ur-PK`): write
+native text and they speak it natively. English text through a
+Piper voice is only an accented attempt (the `german-accent` /
+`arabic-accent` signatures are labelled for it) — quality varies,
+test first.
+
+Honest limits: shaping cannot turn an American voice into a true
+Australian, Scottish, Irish, Canadian, South African, Texan/Southern
+US, New York or Cockney accent — no base voice in the registry has
+those accents, so they are NOT offered (nor native-text Hindi,
+Bengali, Tamil, Turkish, Indonesian, Korean or Thai). Accent
+presets are delivery/prosody variants over real voices, not new
+speakers.
+
+## Languages
+
+**38 languages, 1,368 language presets** — derived only from the
+151 real voices. **36 languages speak native text** (Piper/espeak
+phonemization): English, Urdu, Spanish, German, French, Dutch,
+Ukrainian, Portuguese, Chinese, Persian, Polish, Hungarian, Kazakh,
+Italian, Arabic, Russian, Czech, Swedish, Norwegian, Telugu, Basque,
+Bulgarian, Welsh, Danish, Greek, Estonian, Finnish, Lithuanian,
+Latvian, Nepali, Romanian, Slovak, Slovenian, Albanian, Uzbek,
+Vietnamese. Write the narration in that language and script and it is
+spoken natively. **Hindi and Japanese are accent-only**: their Kokoro
+voices speak English narration in that accent — native-script text
+does not work (verified: Devanagari through the English phonemizer
+collapses to a blip). Bengali, Tamil, Turkish, Indonesian, Korean and
+Thai are not supported (no base voice). Browse:
+`node scripts/list.mjs languages` (code, name, native name, voice
+count, native-text yes/no, direction) and
+`node scripts/list.mjs language-presets [code]`. Registry:
+`scripts/lib/language.mjs`. Sampler, sheet and test video:
+`demo/languages/`.
+
+How to use: `"language": "ur"` at plan level, override per scene
+(`language2` for `speaker: "character2"`), or `--language ur`. The
+value may be a language code (`ur`, `es`, `de`…), a variant code
+(`en-GB`, `es-MX`, `nl-BE`…), a preset id (`urdu-female`,
+`urdu-news-reader`, `spanish`, `german-narrator`…), or `"auto"`.
+Add `"voiceGender": "female"` (or `"male"`) to prefer a documented
+male/female base voice where known (Urdu Fasih/Aegis, English Kokoro;
+most Piper genders are undocumented). A preset = language + real
+native base voice + delivery shaping (news/story/teacher/ads/
+friendly/formal/energetic/calm/documentary/podcast/greeting/
+kids-story). Base-voice precedence: explicit `voice` > accent >
+language preset > voice-character preset; language shaping applies
+after accent shaping and combines with `voiceCharacter`, `tone` and
+`controls`. Mixed-language videos work: set `language` per scene.
+
+`"language": "auto"` detects the narration script per scene and
+routes it to a native voice: Arabic script is split into Urdu /
+Persian / Arabic by distinctive letters (ے ھ ٹ ڈ ڑ vs پ چ گ ژ),
+Cyrillic into Kazakh / Ukrainian / Bulgarian / Russian, Devanagari
+Hindi/Nepali, plus Greek, Telugu, Han (Chinese) and kana (Japanese).
+Latin-script languages are only a diacritic/stopword heuristic and
+default to English — set the code explicitly for Spanish/French/etc.
+If the narration script clearly mismatches the chosen language, the
+build logs a warning (it does not fail). Urdu/Arabic/Persian captions
+render right-to-left with an Arabic-script font stack; word
+highlighting follows the spoken order.
+
+Honest limits: Piper native quality varies by voice (some are quiet
+or robotic; test before main narration); Kokoro non-English voices
+are accented English, never native; language presets are delivery
+variants over real voices, not new speakers.
+
 
 ## Troubleshooting
 

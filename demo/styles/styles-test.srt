@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:01,800
+First, comic ink.
+
+2
+00:00:01,800 --> 00:00:04,500
+Bold outlines and halftone dots.
+
+3
+00:00:04,850 --> 00:00:06,525
+Then watercolour.
+
+4
+00:00:06,525 --> 00:00:09,975
+Soft washes and wobbly hand drawn edges.
+
+5
+00:00:10,325 --> 00:00:12,150
+Next, eight bit.
+
+6
+00:00:12,150 --> 00:00:14,725
+Chunky pixels straight from the arcade.
+
+7
+00:00:15,075 --> 00:00:17,425
+Finally, neon sign glow.
+
+8
+00:00:17,425 --> 00:00:20,100
+One hundred ten styles, all free.

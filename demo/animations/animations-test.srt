@@ -1,0 +1,31 @@
+1
+00:00:00,000 --> 00:00:02,625
+One hundred twenty three animations.
+
+2
+00:00:02,625 --> 00:00:04,700
+Every scene can now move.
+
+3
+00:00:05,050 --> 00:00:08,875
+Entrances, loops and effects stack together in one scene.
+
+4
+00:00:09,225 --> 00:00:12,700
+Numbers count up while the camera slowly pushes in.
+
+5
+00:00:13,050 --> 00:00:16,275
+Characters peek, bounce and dance on cue.
+
+6
+00:00:16,625 --> 00:00:19,900
+Headlines slam in and get circled like a marker.
+
+7
+00:00:20,250 --> 00:00:22,400
+All free, all original.
+
+8
+00:00:22,400 --> 00:00:24,425
+That completes step seven.

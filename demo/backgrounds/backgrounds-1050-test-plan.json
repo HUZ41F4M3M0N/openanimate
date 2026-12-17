@@ -1,0 +1,122 @@
+{
+ "brand": "OpenAnimate",
+ "character": "astro",
+ "scenes": [
+  {
+   "animations": [
+    "pop-in",
+    "confetti-burst",
+    "typewriter"
+   ],
+   "background": "ringed-ice-planet",
+   "character": "astro",
+   "design": "title-card",
+   "expression": "grin",
+   "headline": "*1,050* scenes",
+   "label": "Step 2",
+   "narration": "One thousand and fifty backgrounds. Every scene has a home now.",
+   "pose": "celebrate",
+   "sub": "Space to street, cafe to castle.",
+   "theme": "midnight-gold"
+  },
+  {
+   "animations": [
+    "push-left",
+    "dance-bounce",
+    "sparkle-burst"
+   ],
+   "background": "corner-cafe",
+   "character": "chef",
+   "design": "checklist-card",
+   "expression": "smile",
+   "headline": "300 *business* scenes",
+   "items": [
+    "Cafes and clinics",
+    "Shops and salons",
+    "Offices and gyms"
+   ],
+   "label": "Business",
+   "narration": "Three hundred business scenes, from corner cafes to clinics.",
+   "pose": "wave",
+   "sub": "Storefronts and interiors.",
+   "theme": "golden-hour"
+  },
+  {
+   "animations": [
+    "circle-wipe",
+    "bounce-loop",
+    "sparkle-burst"
+   ],
+   "background": "misty-pine-lake",
+   "character": "miso",
+   "design": "speech-bubble",
+   "expression": "grin",
+   "headline": "Nature, *every mood*",
+   "label": "Nature",
+   "narration": "Misty lakes, snowy passes, beaches and bamboo forests.",
+   "pose": "point",
+   "sub": "130 nature backgrounds.",
+   "theme": "mountain-air"
+  },
+  {
+   "animations": [
+    "zoom-through",
+    "count-up",
+    "ken-burns-in"
+   ],
+   "background": "harbour-town-at-dusk",
+   "character": "hoot",
+   "design": "stat-pop",
+   "expression": "happy-eyes",
+   "headline": "Towns *included*",
+   "label": "Places",
+   "narration": "One hundred and ten places, harbours, villages and old towns.",
+   "pose": "celebrate",
+   "stat": {
+    "label": "place backgrounds",
+    "value": "110"
+   },
+   "sub": "Plus roads and stations.",
+   "theme": "sunset-orange"
+  },
+  {
+   "animations": [
+    "star-wipe",
+    "heartbeat",
+    "fireworks"
+   ],
+   "background": "birthday-bash",
+   "character": "bloop",
+   "character2": "mochi",
+   "design": "vs-split",
+   "expression": "grin",
+   "headline": "Party or *calm*?",
+   "label": "Events",
+   "narration": "Birthday parties, festivals, or calm abstract patterns.",
+   "pose": "wave",
+   "sub": "70 events, 78 abstract.",
+   "theme": "hot-pink-pop"
+  },
+  {
+   "animations": [
+    "crossfade",
+    "celebrate-jump",
+    "confetti-rain",
+    "glow-pulse"
+   ],
+   "background": "mint-wave-circles",
+   "character": "pip",
+   "design": "end-card",
+   "expression": "happy-eyes",
+   "headline": "Pick your *background*",
+   "label": "Your turn",
+   "narration": "Pick your background and make your next video.",
+   "pose": "celebrate",
+   "sub": "node scripts/list.mjs backgrounds",
+   "theme": "obsidian-neon"
+  }
+ ],
+ "template": "explainer",
+ "title": "1050 backgrounds",
+ "voice": "af_heart"
+}

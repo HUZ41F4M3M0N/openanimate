@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:01,850
+Hello from America!
+
+2
+00:00:01,850 --> 00:00:06,330
+Our world tour starts right here, with one thousand accents.
+
+3
+00:00:06,680 --> 00:00:11,864
+Welcome to Britain, where the tea is warm and the stories are wonderful.
+
+4
+00:00:12,214 --> 00:00:13,045
+السلام علیکم!
+
+5
+00:00:13,045 --> 00:00:17,221
+پاکستان میں آپ کا خیر مقدم ہے، یہاں کہانیاں دل سے سنائی جاتی ہیں۔
+
+6
+00:00:17,571 --> 00:00:19,631
+Namaste friends!
+
+7
+00:00:19,631 --> 00:00:27,120
+In India, every street has a festival, and every festival has a story.
+
+8
+00:00:27,470 --> 00:00:29,478
+Hello from Japan!
+
+9
+00:00:29,478 --> 00:00:34,707
+The cherry blossoms are falling, and the city is shining tonight.
+
+10
+00:00:35,057 --> 00:00:44,023
+One thousand three hundred seventy-six accents, from real voices, free forever!

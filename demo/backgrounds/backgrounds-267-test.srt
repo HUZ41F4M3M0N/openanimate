@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:01,550
+Big news.
+
+2
+00:00:01,550 --> 00:00:05,775
+OpenAnimate now has two hundred sixty seven backgrounds.
+
+3
+00:00:06,125 --> 00:00:10,700
+A rooftop cafe at dusk, a dentist, a dhaba, or a night market.
+
+4
+00:00:11,050 --> 00:00:15,175
+Cherry blossom, coral reef, fireworks, or a cricket ground.
+
+5
+00:00:15,175 --> 00:00:16,775
+Pick any scene.

@@ -12,6 +12,12 @@ import {
   buildTimeline, chunkText, ensureDir, probeDuration, readJSON, validatePlan, writeJSON,
 } from "./lib/util.mjs";
 import { synthesizeChunks } from "./tts.mjs";
+import { isValidVoice, voiceError } from "./lib/voice.mjs";
+import { getVoiceCharacter, isValidVoiceCharacter, resolveVoiceCharacter, voiceCharacterError } from "./lib/voice-character.mjs";
+import { isValidTone, mergeTone, resolveTone, toneError } from "./lib/voice-tone.mjs";
+import { applyControls, controlErrors, isValidControlPreset, controlPresetError, resolveControls } from "./lib/voice-control.mjs";
+import { isValidAccent, accentError, resolveAccent, mergeAccent } from "./lib/voice-accent.mjs";
+import { isValidLanguage, languageError, resolveLanguage, mergeLanguage } from "./lib/language.mjs";
 import { captureStills, muxAudio, renderVideo } from "./render.mjs";
 
 const args = process.argv.slice(2);
@@ -25,18 +31,46 @@ const engine = opt("--engine", "auto");
 const userAudio = opt("--audio", null);
 
 if (!planFile) {
-  console.error("Usage: node scripts/make.mjs plan.json [--stills] [--out dir] [--engine auto|hyperframes|chrome] [--audio file.wav] [--voice af_heart]");
+  console.error("Usage: node scripts/make.mjs plan.json [--stills] [--out dir] [--engine auto|hyperframes|chrome] [--audio file.wav] [--voice af_heart] [--voice-character pip-voice] [--tone happy] [--controls cinema] [--accent british] [--language ur] [--volume 80] [--speed 1.1] [--pitch 2]");
   process.exit(2);
 }
 
 const plan = validatePlan(readJSON(planFile));
-const voice = opt("--voice", plan.voice || "af_heart");
+const cliVoice = opt("--voice", null);
+const voice = cliVoice || plan.voice || "af_heart";
+if (!isValidVoice(voice)) { console.error(voiceError(voice)); process.exit(2); }
+const cliVoiceCharacter = opt("--voice-character", null);
+if (cliVoiceCharacter && !isValidVoiceCharacter(cliVoiceCharacter)) {
+  console.error(voiceCharacterError(cliVoiceCharacter)); process.exit(2);
+}
+const cliAccent = opt("--accent", null);
+if (cliAccent && !isValidAccent(cliAccent)) {
+  console.error(accentError(cliAccent)); process.exit(2);
+}
+const cliLanguage = opt("--language", null);
+if (cliLanguage && !isValidLanguage(cliLanguage)) {
+  console.error(languageError(cliLanguage)); process.exit(2);
+}
+const cliTone = opt("--tone", null);
+if (cliTone && !isValidTone(cliTone)) {
+  console.error(toneError(cliTone)); process.exit(2);
+}
+const cliControls = { controls: opt("--controls", null) };
+if (cliControls.controls && !isValidControlPreset(cliControls.controls)) {
+  console.error(controlPresetError(cliControls.controls)); process.exit(2);
+}
+for (const [flag, field] of [["--volume", "volume"], ["--speed", "speed"], ["--pitch", "pitch"]]) {
+  const v = opt(flag, null);
+  if (v !== null) cliControls[field] = Number(v);
+}
+const cliControlErrors = controlErrors(cliControls, "CLI");
+if (cliControlErrors.length) { console.error(cliControlErrors.join("\n")); process.exit(2); }
 const slug = (plan.title || "openanimate-video").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "openanimate-video";
 const outDir = ensureDir(path.resolve(opt("--out", "openanimate-out")));
 const workDir = ensureDir(path.join(outDir, "work", slug));
 
-console.log(`[openanimate] "${plan.title || slug}" · style=${plan.style} · scenes=${plan.scenes.length} · voice=${voice}`);
+console.log(`[openanimate] "${plan.title || slug}" · template=${plan.template || (['explainer','story'].includes(plan.style) ? plan.style : 'explainer')} · look=${plan.look || (['explainer','story'].includes(plan.style) ? 'default' : plan.style || 'default')} · scenes=${plan.scenes.length} · voice=${voice}`);
 
 // 1) Voice: synthesize narration in chunks, measure real durations.
 let sceneChunks;
@@ -55,7 +89,40 @@ if (userAudio) {
   for (let i = 0; i < plan.scenes.length; i++) {
     const chunks = chunkText(plan.scenes[i].narration);
     console.log(`[openanimate] voice scene ${i + 1}/${plan.scenes.length} (${chunks.length} chunk${chunks.length > 1 ? "s" : ""})…`);
-    sceneChunks.push(await synthesizeChunks(chunks, voice, path.join(workDir, "voice"), `scene${i + 1}`));
+    // Voice resolution: explicit scene/plan/CLI base `voice` always
+    // wins for the base; otherwise the voice character preset's base
+    // voice is used. Preset = explicit voiceCharacter (scene/plan/CLI)
+    // or voiceCast auto-cast from the visual character.
+    const scene = plan.scenes[i];
+    const preset = (cliVoiceCharacter && !scene.voiceCharacter && scene.speaker !== "character2")
+      ? getVoiceCharacter(cliVoiceCharacter)
+      : resolveVoiceCharacter(plan, scene);
+    const explicitBase = scene.voice || cliVoice || plan.voice;
+    // Accent layer (Voice Step 5): accent chooses the base voice
+    // unless an explicit `voice` is set (explicit voice wins, accent
+    // shaping still applies). Accent base beats character-preset base.
+    const accent = resolveAccent(plan, scene, cliAccent);
+    // Language layer (Voice Step 6): code, preset id, or "auto"
+    // (script detection). Base precedence: explicit voice > accent >
+    // language preset > voice-character preset.
+    const lang = resolveLanguage(plan, scene, cliLanguage, scene.narration);
+    const baseVoice = explicitBase || accent?.baseVoice || lang?.preset.baseVoice || preset?.baseVoice || voice;
+    if (preset) console.log(`[openanimate] scene ${i + 1} voice character: ${preset.id} (base ${baseVoice})`);
+    if (accent) console.log(`[openanimate] scene ${i + 1} accent: ${accent.id} (${accent.family}/${accent.delivery}, base ${baseVoice}, narration ${accent.narrationLanguage})`);
+    if (lang) console.log(`[openanimate] scene ${i + 1} language: ${lang.language.code} (${lang.language.name}, preset ${lang.preset.id}, base ${baseVoice}, native text ${lang.language.nativeTextSupport ? "yes" : "no — English narration"}, captions ${lang.language.direction})`);
+    for (const w of lang?.warnings || []) console.log(`[openanimate] WARNING scene ${i + 1}: ${w}`);
+    const accented = mergeLanguage(accent ? mergeAccent(preset, accent) : preset, lang?.preset);
+    // Tone layer: scene tone > CLI --tone > plan tone; merges into the
+    // character preset (or a neutral base) with safe clamps.
+    const tone = resolveTone(plan, scene, cliTone);
+    const toned = tone ? mergeTone(accented, tone) : accented;
+    if (tone) console.log(`[openanimate] scene ${i + 1} tone: ${tone.id} (${tone.family}/${tone.intensity}, pauses ${tone.pauseProfile})`);
+    // Controls layer (Voice Step 4): preset mix + direct numbers,
+    // scene > CLI > plan > preset. Direct numbers are absolute.
+    const controls = resolveControls(plan, scene, cliControls);
+    const effective = applyControls(toned, controls);
+    if (controls) console.log(`[openanimate] scene ${i + 1} controls: ${controls.preset?.id || "direct"} ${JSON.stringify(controls.direct)} -> speed ${effective.speed} pitch ${effective.pitch} postVolume ${Number(effective.postVolume).toFixed(1)}dB`);
+    sceneChunks.push(await synthesizeChunks(chunks, baseVoice, path.join(workDir, "voice"), `scene${i + 1}`, effective));
   }
 }
 

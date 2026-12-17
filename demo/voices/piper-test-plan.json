@@ -1,0 +1,16 @@
+{
+  "title": "151 Free Voices",
+  "template": "explainer",
+  "character": "pip",
+  "background": "galaxy",
+  "theme": "midnight-gold",
+  "design": "title-card",
+  "voice": "af_heart",
+  "scenes": [
+    { "headline": "151 free voices", "narration": "OpenAnimate now has one hundred fifty one free voices.", "voice": "af_heart", "character": "pip", "pose": "wave", "expression": "grin" },
+    { "headline": "Urdu is here", "narration": "السلام علیکم! اب اردو آواز بھی موجود ہے۔", "voice": "piper-ur_PK-fasih", "character": "chef", "background": "cafe", "design": "speech-bubble", "pose": "point", "expression": "smile" },
+    { "headline": "Female Urdu too", "narration": "میں بھی اردو میں بول سکتی ہوں، بہت خوبصورت انداز میں۔", "voice": "piper-ur_PK-aegis_female", "character": "draco", "background": "sunset-field", "design": "quiz-card", "pose": "celebrate", "expression": "happy-eyes" },
+    { "headline": "Many languages", "narration": "Hallo! Auch Deutsch, Arabisch, Persisch und viele Sprachen mehr.", "voice": "piper-de_DE-thorsten", "character": "brix", "background": "city-night", "design": "vs-split", "character2": "zara", "pose": "celebrate", "expression": "grin" },
+    { "headline": "Free forever", "narration": "All license checked, free forever. That is OpenAnimate.", "voice": "bf_emma", "character": "pip", "background": "galaxy", "design": "end-card", "pose": "wave", "expression": "happy-eyes" }
+  ]
+}

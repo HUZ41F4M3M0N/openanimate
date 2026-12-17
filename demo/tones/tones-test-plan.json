@@ -1,0 +1,31 @@
+{
+  "title": "1144 Tones",
+  "template": "explainer",
+  "theme": "midnight-gold",
+  "background": "galaxy",
+  "character": "pip",
+  "design": "title-card",
+  "voiceCast": true,
+  "scenes": [
+    { "character": "pip", "pose": "celebrate", "expression": "grin", "tone": "excited",
+      "headline": "1,144 tones!",
+      "narration": "Yes! We found the lost star, and tonight we celebrate!" },
+    { "character": "pip", "background": "rain-city", "design": "speech-bubble",
+      "pose": "think", "expression": "smile", "tone": "sad",
+      "headline": "But then, the rain came",
+      "narration": "But the rain came, and the little star faded, far away from home." },
+    { "character": "pip", "background": "volcano", "design": "speech-bubble",
+      "pose": "point", "expression": "wow", "tone": "dramatic",
+      "headline": "One last chance",
+      "narration": "Wait. Listen. Beneath the mountain, something ancient, is waking up." },
+    { "character": "pip", "background": "sunset-field", "design": "quiz-card",
+      "pose": "wave", "expression": "happy-eyes", "tone": "storybook",
+      "headline": "Urdu tones too",
+      "narration": "السلام علیکم! اردو آوازوں پر بھی ہر لہجہ چلتا ہے۔",
+      "voiceCharacter": "kahani-friend" },
+    { "character": "pip", "background": "galaxy", "design": "end-card",
+      "pose": "celebrate", "expression": "happy-eyes", "tone": "happy",
+      "headline": "Every emotion, free forever",
+      "narration": "One thousand one hundred forty-four tones, on every voice, free forever!" }
+  ]
+}

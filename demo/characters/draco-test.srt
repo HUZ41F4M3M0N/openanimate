@@ -1,0 +1,19 @@
+1
+00:00:00,000 --> 00:00:02,000
+Hi, I am Draco.
+
+2
+00:00:02,000 --> 00:00:06,225
+OpenAnimate now has one hundred and sixteen characters.
+
+3
+00:00:06,575 --> 00:00:10,675
+Pick a chef, a doctor, a donut, or a blocky avatar.
+
+4
+00:00:11,025 --> 00:00:14,875
+Every character can wave, walk, think, and celebrate.
+
+5
+00:00:14,875 --> 00:00:17,025
+Try us in your next video.

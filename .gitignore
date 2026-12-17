@@ -13,3 +13,32 @@ demo/frames-story/
 demo/stills/
 demo/work/
 demo/qa-frames/
+
+# v2 demo renders: keep sheets/samplers/voice test videos, exclude bulk renders
+demo/*/out/
+demo/*/work/
+demo/*/qa-frames/
+demo/*/samples/
+demo/*/test-out*/
+demo/**/*-part*.png
+!demo/**/*-part1.png
+demo/backgrounds/backgrounds-all.png
+demo/characters/characters-poses.png
+demo/animations/*.mp4
+demo/backgrounds/*.mp4
+demo/characters/*.mp4
+demo/designs/*.mp4
+demo/shapes/*.mp4
+demo/styles/*.mp4
+demo/themes/*.mp4
+*.wav
+
+# nested demo render dirs (thumbs/frames/work) stay local
+demo/*/*/
+!demo/voices/*.mp4
+!demo/voice-characters/*.mp4
+!demo/tones/*.mp4
+!demo/controls/*.mp4
+!demo/accents/*.mp4
+!demo/languages/*.mp4
+!demo/*/*.srt

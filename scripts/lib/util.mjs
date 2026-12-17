@@ -2,6 +2,19 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import fs from "node:fs";
 import path from "node:path";
+import { CHARACTERS, POSES, EXPRESSIONS } from "./character.mjs";
+import { BACKGROUNDS } from "./background.mjs";
+import { DESIGNS } from "./design.mjs";
+import { THEMES } from "./theme.mjs";
+import { STYLES, isValidStyle } from "./style.mjs";
+import { shapeErrors } from "./shape.mjs";
+import { animationErrors } from "./animation.mjs";
+import { isValidVoice, voiceError } from "./voice.mjs";
+import { isValidVoiceCharacter, voiceCharacterError } from "./voice-character.mjs";
+import { isValidTone, toneError } from "./voice-tone.mjs";
+import { controlErrors } from "./voice-control.mjs";
+import { isValidAccent, accentError } from "./voice-accent.mjs";
+import { isValidLanguage, languageError, getLanguage, getLanguagePreset, detectLanguage } from "./language.mjs";
 
 export const run = promisify(execFile);
 
@@ -68,11 +81,83 @@ export function chunkText(text, maxWords = 14) {
 export function validatePlan(plan) {
   const errors = [];
   if (!plan || typeof plan !== "object") errors.push("plan must be a JSON object");
-  if (!["explainer", "story"].includes(plan?.style)) errors.push('style must be "explainer" or "story"');
+  const styleIds = STYLES.map((s) => s.id);
+  const styleHint = `${styleIds.length} styles; list ids with: node scripts/list.mjs styles`;
+  const template = plan?.template || (["explainer", "story"].includes(plan?.style) ? plan.style : "explainer");
+  if (plan?.template && !["explainer", "story"].includes(plan.template))
+    errors.push('template must be "explainer" or "story"');
+  if (plan?.style && !["explainer", "story"].includes(plan.style) && !isValidStyle(plan.style))
+    errors.push(`unknown style "${plan.style}" — use "explainer"/"story" for the template, or a drawing style id (${styleHint})`);
+  if (plan?.look && !isValidStyle(plan.look))
+    errors.push(`unknown look "${plan.look}" — ${styleHint}`);
   if (!Array.isArray(plan?.scenes) || plan.scenes.length < 2) errors.push("scenes must be an array of at least 2 scenes");
+  const charIds = CHARACTERS.map((c) => c.id);
+  if (plan?.character && !charIds.includes(plan.character))
+    errors.push(`unknown character "${plan.character}" — ${charIds.length} characters; list ids with: node scripts/list.mjs characters`);
+  const bgIds = BACKGROUNDS.map((b) => b.id);
+  const designIds = DESIGNS.map((d) => d.id);
+  const themeIds = THEMES.map((t) => t.id);
+  if (plan?.theme && !themeIds.includes(plan.theme))
+    errors.push(`unknown theme "${plan.theme}" — ${themeIds.length} themes; list ids with: node scripts/list.mjs themes`);
+  if (plan?.design && !designIds.includes(plan.design))
+    errors.push(`unknown design "${plan.design}" — ${designIds.length} designs; list ids with: node scripts/list.mjs designs`);
+  if (plan?.character2 && !charIds.includes(plan.character2))
+    errors.push(`unknown character2 "${plan.character2}" — ${charIds.length} characters; list ids with: node scripts/list.mjs characters`);
+  if (plan?.background && !bgIds.includes(plan.background))
+    errors.push(`unknown background "${plan.background}" — ${bgIds.length} backgrounds; list ids with: node scripts/list.mjs backgrounds`);
+  if (plan?.voice && !isValidVoice(plan.voice)) errors.push(voiceError(plan.voice));
+  if (plan?.voiceCharacter && !isValidVoiceCharacter(plan.voiceCharacter))
+    errors.push(voiceCharacterError(plan.voiceCharacter));
+  if (plan?.voiceCharacter2 && !isValidVoiceCharacter(plan.voiceCharacter2))
+    errors.push(voiceCharacterError(plan.voiceCharacter2));
+  if (plan?.tone && !isValidTone(plan.tone)) errors.push(toneError(plan.tone));
+  if (plan?.tone2 && !isValidTone(plan.tone2)) errors.push(toneError(plan.tone2));
+  if (plan?.accent && !isValidAccent(plan.accent)) errors.push(accentError(plan.accent));
+  if (plan?.accent2 && !isValidAccent(plan.accent2)) errors.push(accentError(plan.accent2));
+  if (plan?.language && !isValidLanguage(plan.language)) errors.push(languageError(plan.language));
+  if (plan?.language2 && !isValidLanguage(plan.language2)) errors.push(languageError(plan.language2));
+  if (plan?.voiceGender && !["male", "female"].includes(plan.voiceGender))
+    errors.push('voiceGender must be "male" or "female"');
+  if (plan?.voiceCast !== undefined && typeof plan.voiceCast !== "boolean")
+    errors.push("voiceCast must be true or false");
+  errors.push(...controlErrors(plan, "plan"));
+  errors.push(...shapeErrors(plan?.shapes, "plan"));
+  errors.push(...animationErrors(plan, null, "plan"));
   (plan?.scenes || []).forEach((s, i) => {
     if (!s.narration || !String(s.narration).trim()) errors.push(`scene ${i + 1}: narration is required`);
-    if (plan.style === "explainer" && !s.headline) errors.push(`scene ${i + 1}: headline is required for explainer style`);
+    if (template === "explainer" && !s.headline) errors.push(`scene ${i + 1}: headline is required for explainer style`);
+    if (s.character && !charIds.includes(s.character))
+      errors.push(`scene ${i + 1}: unknown character "${s.character}" — list ids with: node scripts/list.mjs characters`);
+    if (s.background && !bgIds.includes(s.background))
+      errors.push(`scene ${i + 1}: unknown background "${s.background}" — list ids with: node scripts/list.mjs backgrounds`);
+    if (s.theme && !themeIds.includes(s.theme))
+      errors.push(`scene ${i + 1}: unknown theme "${s.theme}" — list ids with: node scripts/list.mjs themes`);
+    if (s.style && !isValidStyle(s.style))
+      errors.push(`scene ${i + 1}: unknown style "${s.style}" — ${styleHint}`);
+    if (s.design && !designIds.includes(s.design))
+      errors.push(`scene ${i + 1}: unknown design "${s.design}" — list ids with: node scripts/list.mjs designs`);
+    if (s.character2 && !charIds.includes(s.character2))
+      errors.push(`scene ${i + 1}: unknown character2 "${s.character2}" — list ids with: node scripts/list.mjs characters`);
+    if (s.voice && !isValidVoice(s.voice)) errors.push(`scene ${i + 1}: ${voiceError(s.voice)}`);
+    if (s.voiceCharacter && !isValidVoiceCharacter(s.voiceCharacter))
+      errors.push(`scene ${i + 1}: ${voiceCharacterError(s.voiceCharacter)}`);
+    if (s.voiceCharacter2 && !isValidVoiceCharacter(s.voiceCharacter2))
+      errors.push(`scene ${i + 1}: ${voiceCharacterError(s.voiceCharacter2)}`);
+    if (s.tone && !isValidTone(s.tone)) errors.push(`scene ${i + 1}: ${toneError(s.tone)}`);
+    if (s.tone2 && !isValidTone(s.tone2)) errors.push(`scene ${i + 1}: ${toneError(s.tone2)}`);
+    if (s.accent && !isValidAccent(s.accent)) errors.push(`scene ${i + 1}: ${accentError(s.accent)}`);
+    if (s.accent2 && !isValidAccent(s.accent2)) errors.push(`scene ${i + 1}: ${accentError(s.accent2)}`);
+    if (s.language && !isValidLanguage(s.language)) errors.push(`scene ${i + 1}: ${languageError(s.language)}`);
+    if (s.language2 && !isValidLanguage(s.language2)) errors.push(`scene ${i + 1}: ${languageError(s.language2)}`);
+    if (s.voiceGender && !["male", "female"].includes(s.voiceGender))
+      errors.push(`scene ${i + 1}: voiceGender must be "male" or "female"`);
+    if (s.speaker && !["character", "character2"].includes(s.speaker))
+      errors.push(`scene ${i + 1}: speaker must be "character" or "character2"`);
+    errors.push(...controlErrors(s, `scene ${i + 1}`));
+    errors.push(...shapeErrors(s.shapes, `scene ${i + 1}`));
+    errors.push(...animationErrors(plan, s, `scene ${i + 1}`));
+    if (s.pose && !POSES.includes(s.pose)) errors.push(`scene ${i + 1}: pose must be one of ${POSES.join("|")}`);
+    if (s.expression && !EXPRESSIONS.includes(s.expression)) errors.push(`scene ${i + 1}: expression must be one of ${EXPRESSIONS.join("|")}`);
   });
   if (errors.length) throw new Error("Invalid plan:\n- " + errors.join("\n- "));
   return plan;
@@ -96,6 +181,19 @@ export function buildTimeline(plan, sceneChunks, { scenePad = 0.35, tailPad = 0.
 
   sceneChunks.forEach((chunks, si) => {
     const sceneStart = t;
+    // Caption direction/script: explicit scene/plan language wins,
+    // otherwise detect from the narration script (Arabic script = RTL).
+    const scenePlan = plan.scenes?.[si] || {};
+    const langValue = scenePlan.speaker === "character2"
+      ? (scenePlan.language2 || scenePlan.language || plan.language2 || plan.language)
+      : (scenePlan.language || plan.language);
+    const langObj = langValue && langValue !== "auto"
+      ? (getLanguage(langValue) || getLanguage(getLanguagePreset(langValue)?.language))
+      : null;
+    const detected = detectLanguage(scenePlan.narration || chunks.map((c) => c.text).join(" "));
+    const capLang = langObj || detected.language;
+    const capDir = capLang?.direction || "ltr";
+    const capCode = capLang?.code || "en";
     const words = [];
     for (const chunk of chunks) {
       const ws = chunk.text.split(/\s+/).filter(Boolean);
@@ -114,7 +212,7 @@ export function buildTimeline(plan, sceneChunks, { scenePad = 0.35, tailPad = 0.
     let card = [];
     const flush = () => {
       if (!card.length) return;
-      cards.push({ start: card[0].start, end: card[card.length - 1].end, words: card });
+      cards.push({ start: card[0].start, end: card[card.length - 1].end, words: card, dir: capDir, lang: capCode });
       card = [];
     };
     for (const w of words) {
@@ -123,7 +221,7 @@ export function buildTimeline(plan, sceneChunks, { scenePad = 0.35, tailPad = 0.
     }
     flush();
     t += scenePad;
-    scenes.push({ start: sceneStart, end: t, narrationEnd: t - scenePad, words });
+    scenes.push({ start: sceneStart, end: t, narrationEnd: t - scenePad, words, dir: capDir, lang: capCode });
   });
 
   const duration = t + tailPad;

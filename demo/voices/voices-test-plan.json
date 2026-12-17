@@ -1,0 +1,16 @@
+{
+  "title": "54 Free Voices",
+  "template": "explainer",
+  "character": "pip",
+  "background": "galaxy",
+  "theme": "midnight-gold",
+  "design": "title-card",
+  "voice": "af_heart",
+  "scenes": [
+    { "headline": "54 free voices", "narration": "OpenAnimate now has fifty four free voices, all open source.", "voice": "af_heart", "character": "pip", "pose": "wave", "expression": "grin" },
+    { "headline": "American and British", "narration": "American and British English, female and male, for every story.", "voice": "bm_george", "character": "chef", "background": "cafe", "design": "speech-bubble", "pose": "point", "expression": "smile" },
+    { "headline": "Hindi voices too", "narration": "Hindi voices Alpha and Omega bring a warm desi accent.", "voice": "hf_alpha", "character": "draco", "background": "sunset-field", "design": "quiz-card", "pose": "celebrate", "expression": "happy-eyes" },
+    { "headline": "One voice per scene", "narration": "Pick a different voice for every scene, like a real cartoon cast.", "voice": "am_fenrir", "character": "brix", "background": "city-night", "design": "vs-split", "character2": "zara", "pose": "celebrate", "expression": "grin" },
+    { "headline": "Free forever", "narration": "Free forever, no artist copy, no licence worry. That is OpenAnimate.", "voice": "bf_emma", "character": "pip", "background": "galaxy", "design": "end-card", "pose": "wave", "expression": "happy-eyes" }
+  ]
+}
