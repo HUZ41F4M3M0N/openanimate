@@ -2,13 +2,18 @@
 // An accent preset = a REAL base voice (the accent identity comes from
 // that voice) + prosody/EQ shaping (pitch/speed/pause/brightness) +
 // a delivery style (news, story, teacher, ads, ...). Families are built
-// ONLY from accents/languages actually present in the 151-voice
+// ONLY from accents/languages actually present in the 188-voice
 // registry (scripts/lib/voice.mjs), inventoried 2026-12-17.
 //
-// Honest limits: shaping cannot turn an American voice into a true
-// Australian/Scottish/Irish/Canadian/South-African/Texan accent — no
-// base voice in the registry has those accents, so they are NOT
-// offered. Kokoro non-English voices speak English narration in their
+// Missing-accents step (2026-12-18): Scottish, Irish, Northern Irish,
+// Welsh-English, Canadian, South African, Australian, New Zealand,
+// Indian (native speakers), New York, Southern US, Northern English
+// and Southern English families were added from real documented
+// speakers (VCTK speaker table, Jenny (Dioco), Alba corpus,
+// Australian LibriVox Piper model — audit in
+// demo/accents-missing/audit.md). Still NOT offered: Texan (Southern
+// US voices are NC/Alabama/Tennessee, not Texas) and Cockney (no
+// documented Cockney speaker) — shaping cannot fake them. Kokoro non-English voices speak English narration in their
 // own accent (English phonemizer). Piper voices speak their native
 // language text natively; English text through a non-English Piper
 // voice is an accented attempt and quality varies — every preset
@@ -41,7 +46,10 @@ const FAMILIES = [
   { id: "american", label: "American", region: "United States", codes: ["en-US"], count: 112, native: "en-US", nativeShare: 1 },
   { id: "british", label: "British", region: "United Kingdom", codes: ["en-GB"], count: 80, native: "en-GB", nativeShare: 1 },
   { id: "urdu-pakistani", label: "Pakistani Urdu", region: "Pakistan", codes: ["ur-PK"], count: 64, native: "ur-PK", nativeShare: 0.75 },
-  { id: "indian-english", label: "Indian-Accent English", region: "India", codes: ["hi"], count: 40, native: null, nativeShare: 0 },
+  // Pinned to the Kokoro hf/hm voices: codes ["hi"] would also pull in
+  // the native Indic Tiny Hindi voices (hindi-native family below).
+  { id: "indian-english", label: "Indian-Accent English", region: "India", codes: [], count: 40, native: null, nativeShare: 0,
+    voiceIds: ["hf_alpha", "hf_beta", "hm_omega", "hm_psi"] },
   { id: "spanish-spain", label: "Spanish (Spain)", region: "Spain", codes: ["es", "es-ES"], count: 56, native: "es-ES", nativeShare: 0.66 },
   { id: "spanish-mexico", label: "Spanish (Mexico)", region: "Mexico", codes: ["es-MX"], count: 32, native: "es-MX", nativeShare: 0.66 },
   { id: "french", label: "French", region: "France", codes: ["fr", "fr-FR"], count: 48, native: "fr-FR", nativeShare: 0.66 },
@@ -80,13 +88,61 @@ const FAMILIES = [
   { id: "albanian", label: "Albanian", region: "Albania", codes: ["sq-AL"], count: 16, native: "sq-AL", nativeShare: 0.66 },
   { id: "uzbek", label: "Uzbek", region: "Uzbekistan", codes: ["uz-UZ"], count: 16, native: "uz-UZ", nativeShare: 0.66 },
   { id: "vietnamese", label: "Vietnamese", region: "Vietnam", codes: ["vi-VN"], count: 16, native: "vi-VN", nativeShare: 0.66 },
+  // Missing-accents families: explicit documented speakers only.
+  { id: "scottish", label: "Scottish", region: "Scotland", codes: [], count: 48, native: "en-GB", nativeShare: 1,
+    voiceIds: ["piper-en_GB-alba", "piper-vctk-scottish-p234", "piper-vctk-scottish-p237", "piper-vctk-scottish-p262", "piper-vctk-scottish-p252"] },
+  { id: "irish", label: "Irish", region: "Ireland", codes: [], count: 48, native: "en-IE", nativeShare: 1,
+    voiceIds: ["piper-en_GB-jenny_dioco", "piper-vctk-irish-p245", "piper-vctk-irish-p283", "piper-vctk-irish-p266", "piper-vctk-irish-p288"] },
+  { id: "northern-irish", label: "Northern Irish", region: "Northern Ireland", codes: [], count: 32, native: "en-GB", nativeShare: 1,
+    voiceIds: ["piper-vctk-northern-irish-p238", "piper-vctk-northern-irish-p292", "piper-vctk-northern-irish-p293"] },
+  { id: "welsh-english", label: "Welsh-Accent English", region: "Wales", codes: [], count: 16, native: "en-GB", nativeShare: 1,
+    voiceIds: ["piper-vctk-welsh-p253"] },
+  { id: "canadian", label: "Canadian", region: "Canada", codes: [], count: 48, native: "en-CA", nativeShare: 1,
+    voiceIds: ["piper-vctk-canadian-p302", "piper-vctk-canadian-p303", "piper-vctk-canadian-p363", "piper-vctk-canadian-p307"] },
+  { id: "south-african", label: "South African", region: "South Africa", codes: [], count: 40, native: "en-ZA", nativeShare: 1,
+    voiceIds: ["piper-vctk-south-african-p314", "piper-vctk-south-african-p347", "piper-vctk-south-african-p323"] },
+  { id: "australian", label: "Australian", region: "Australia", codes: [], count: 64, native: "en-AU", nativeShare: 1,
+    voiceIds: ["piper-en_AU-bindi", "piper-en_AU-kirra", "piper-en_AU-angus", "piper-en_AU-banjo", "piper-vctk-australian-p326", "piper-vctk-australian-p374"] },
+  { id: "new-zealand", label: "New Zealand", region: "New Zealand", codes: [], count: 16, native: "en-NZ", nativeShare: 1,
+    voiceIds: ["piper-vctk-new-zealand-p335"] },
+  { id: "indian-native", label: "Indian (Native Speakers)", region: "India", codes: [], count: 32, native: "en-IN", nativeShare: 1,
+    voiceIds: ["piper-vctk-indian-p248", "piper-vctk-indian-p251"] },
+  { id: "new-york", label: "New York", region: "New York, United States", codes: [], count: 32, native: "en-US", nativeShare: 1,
+    voiceIds: ["piper-vctk-new-york-p297", "piper-vctk-new-york-p306"] },
+  { id: "southern-us", label: "Southern US", region: "Southern United States", codes: [], count: 40, native: "en-US", nativeShare: 1,
+    voiceIds: ["piper-vctk-southern-us-p301", "piper-vctk-southern-us-p308", "piper-vctk-southern-us-p310"] },
+  { id: "northern-english", label: "Northern English", region: "Northern England", codes: [], count: 32, native: "en-GB", nativeShare: 1,
+    voiceIds: ["piper-vctk-northern-english-p270", "piper-vctk-northern-english-p236"] },
+  { id: "southern-english", label: "Southern English", region: "Southern England", codes: [], count: 16, native: "en-GB", nativeShare: 1,
+    voiceIds: ["piper-vctk-southern-english-p225"] },
+  // Missing-languages families (2026-12-18): native text only.
+  { id: "bengali", label: "Bengali", region: "Bangladesh/India", codes: ["bn"], count: 32, native: "bn", nativeShare: 1 },
+  { id: "tamil", label: "Tamil", region: "India", codes: ["ta"], count: 32, native: "ta", nativeShare: 1 },
+  { id: "turkish", label: "Turkish", region: "Türkiye", codes: ["tr"], count: 48, native: "tr", nativeShare: 1 },
+  { id: "marathi", label: "Marathi", region: "India", codes: ["mr"], count: 24, native: "mr", nativeShare: 1 },
+  { id: "gujarati", label: "Gujarati", region: "India", codes: ["gu"], count: 24, native: "gu", nativeShare: 1 },
+  { id: "punjabi", label: "Punjabi", region: "India", codes: ["pa"], count: 24, native: "pa", nativeShare: 1 },
+  { id: "malayalam", label: "Malayalam", region: "India", codes: ["ml"], count: 24, native: "ml", nativeShare: 1 },
+  { id: "kannada", label: "Kannada", region: "India", codes: ["kn"], count: 24, native: "kn", nativeShare: 1 },
+  { id: "odia", label: "Odia", region: "India", codes: ["or"], count: 24, native: "or", nativeShare: 1 },
+  { id: "assamese", label: "Assamese", region: "India", codes: ["as"], count: 24, native: "as", nativeShare: 1 },
+  { id: "galician", label: "Galician", region: "Galicia, Spain", codes: ["gl"], count: 16, native: "gl", nativeShare: 1 },
+  // Hindi native step (2026-12-18): Devanagari narration, distinct
+  // from indian-english (Kokoro accent-English) above.
+  { id: "hindi-native", label: "Hindi (Native)", region: "India", codes: [], count: 40, native: "hi", nativeShare: 1,
+    voiceIds: ["indic-hi-female", "indic-hi-male"] },
+  // Japanese native step (2026-12-18, Step 5): native kana/kanji
+  // narration on the Kokoro jf_*/jm_kumo voices (kuromoji G2P, flat
+  // pitch accent), distinct from japanese-english above (same voices,
+  // English text). Appended to keep earlier family shaping stable.
+  { id: "japanese-native", label: "Japanese (Native)", region: "Japan", codes: ["ja"], count: 40, native: "ja", nativeShare: 1 },
 ];
 
 // Notable accents with NO base voice in the registry — not offered.
 export const UNAVAILABLE_ACCENTS = [
-  "Australian", "Scottish", "Irish", "Canadian", "South African",
-  "Texan / Southern US", "New York", "Cockney", "Hindi (native text)",
-  "Bengali", "Tamil", "Turkish", "Indonesian", "Korean", "Thai",
+  "Texan", "Cockney",
+  "Indonesian", "Korean", "Thai", "Malay", "Filipino", "Pashto",
+  "Sindhi", "Sinhala",
 ];
 
 const VARIANTS = ["Classic", "Warm", "Bright", "Deep", "Soft", "Clear",
@@ -113,6 +169,22 @@ const SIGNATURES = [
   ["japanese-accent", "japanese-english", "jf_alpha", "friendly", "en"],
   ["arabic-accent", "arabic-jordan", "piper-ar_JO-clartts", "friendly", "en"],
   ["persian", "persian", "piper-fa_IR-amir", "story", "fa-IR"],
+  ["scottish", "scottish", "piper-en_GB-alba", "story", "en-GB"],
+  ["irish", "irish", "piper-en_GB-jenny_dioco", "story", "en-IE"],
+  ["australian", "australian", "piper-en_AU-bindi", "friendly", "en-AU"],
+  ["canadian", "canadian", "piper-vctk-canadian-p303", "friendly", "en-CA"],
+  ["south-african", "south-african", "piper-vctk-south-african-p314", "friendly", "en-ZA"],
+  ["new-york", "new-york", "piper-vctk-new-york-p297", "energetic", "en-US"],
+  ["southern-us", "southern-us", "piper-vctk-southern-us-p301", "story", "en-US"],
+  ["northern-irish", "northern-irish", "piper-vctk-northern-irish-p238", "friendly", "en-GB"],
+  ["welsh-english", "welsh-english", "piper-vctk-welsh-p253", "story", "en-GB"],
+  ["new-zealand", "new-zealand", "piper-vctk-new-zealand-p335", "friendly", "en-NZ"],
+  ["bengali-accent", "bengali", "indic-bn-female", "story", "bn"],
+  ["tamil-accent", "tamil", "indic-ta-female", "story", "ta"],
+  ["turkish-accent", "turkish", "enpe-tr-kadin_1", "story", "tr"],
+  ["galician-accent", "galician", "nos-gl-brais", "story", "gl"],
+  ["hindi-accent", "hindi-native", "indic-hi-female", "story", "hi"],
+  ["japanese-native-accent", "japanese-native", "jf_alpha", "friendly", "ja"],
 ];
 
 function mulberry32(seed) {
@@ -174,7 +246,8 @@ function generate() {
       del.pauses[si % del.pauses.length], id));
   });
   FAMILIES.forEach((fam, fi) => {
-    const voices = VOICES.filter((v) => fam.codes.includes(v.languageCode));
+    const voices = fam.voiceIds ? fam.voiceIds.map((id) => getVoice(id))
+      : VOICES.filter((v) => fam.codes.includes(v.languageCode) && !v.speakerAccent);
     if (!voices.length) throw new Error(`accent family ${fam.id}: no base voices`);
     const rng = mulberry32(0x9e3779b9 + fi * 7919);
     const pick = (arr) => arr[Math.floor(rng() * arr.length)];

@@ -1,0 +1,75 @@
+{
+  "when": "2026-12-18T14:51:51.170Z",
+  "results": [
+    {
+      "name": "initialize handshake",
+      "ok": true,
+      "detail": "{\"name\":\"openanimate\",\"version\":\"0.2.0\"}"
+    },
+    {
+      "name": "tools/list",
+      "ok": true,
+      "detail": "openanimate_list_categories, openanimate_search_presets, openanimate_get_preset, openanimate_scaffold_plan, openanimate_validate_plan, openanimate_create_video, openanimate_text_to_speech, openanimate_doctor"
+    },
+    {
+      "name": "list_categories",
+      "ok": true,
+      "detail": "total 17376 presets"
+    },
+    {
+      "name": "search_presets templates~urdu",
+      "ok": true,
+      "detail": "56 matches, first urdu-kahani"
+    },
+    {
+      "name": "search_presets voices ur-PK",
+      "ok": true,
+      "detail": "piper-ur_PK-aegis_female, piper-ur_PK-fasih"
+    },
+    {
+      "name": "get_preset language ur",
+      "ok": true,
+      "detail": "اردو"
+    },
+    {
+      "name": "get_preset unknown id errors helpfully",
+      "ok": true,
+      "detail": "unknown voices id \"no-such-voice\" — find valid ids with openanimate_search_presets (catego"
+    },
+    {
+      "name": "scaffold_plan",
+      "ok": true,
+      "detail": "7 scenes"
+    },
+    {
+      "name": "validate_plan rejects bad plan",
+      "ok": true,
+      "detail": "scenes must be an array of at least 2 scenes"
+    },
+    {
+      "name": "validate_plan accepts good plan",
+      "ok": true,
+      "detail": "{\"title\":\"OpenAnimate MCP test\",\"template\":\"explainer\",\"reelsDesign\":null,\"scenes\":2,\"character\":null,\"language\":null,\"voice\":\"af_heart\"}"
+    },
+    {
+      "name": "doctor",
+      "ok": true,
+      "detail": "node:ok ffmpeg:ok ffprobe:ok npm:kokoro-js:ok npm:puppeteer:ok npm:@modelcontextprotocol/sdk:ok npm:hyperframes:ok free-disk:ok"
+    },
+    {
+      "name": "text_to_speech Urdu native",
+      "ok": true,
+      "detail": "piper-ur_PK-fasih, 3.02s, 141 KB"
+    },
+    {
+      "name": "create_video renders MP4",
+      "ok": true,
+      "detail": "/home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4 (13.5s, 1.22 MB)"
+    },
+    {
+      "name": "create_video progress notifications",
+      "ok": true,
+      "detail": "18 notifications, last: verify with: node scripts/qa.mjs /home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4"
+    }
+  ]
+}

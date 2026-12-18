@@ -1,0 +1,24 @@
+{
+  "title": "urdu-reel-test",
+  "brand": "OpenAnimate",
+  "template": "urdu-kahani",
+  "reelsDesign": "urdu-reel",
+  "character": "pip",
+  "safeZone": "reels",
+  "ctaStyle": "part-2",
+  "hookText": "چھوٹی چڑیا، بڑا حوصلہ",
+  "scenes": [
+    {
+      "narration": "ایک چھوٹی چڑیا اونچی شاخ کو دیکھتی تھی۔"
+    },
+    {
+      "narration": "وہ سوچتی تھی، میرے پر بہت چھوٹے ہیں۔"
+    },
+    {
+      "narration": "ایک دن اس نے ڈرتے ڈرتے اڑان بھری۔"
+    },
+    {
+      "narration": "حوصلہ بڑا ہو تو پر چھوٹے نہیں لگتے۔"
+    }
+  ]
+}

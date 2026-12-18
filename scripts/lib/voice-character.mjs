@@ -1,5 +1,5 @@
 // OpenAnimate voice characters — Voice Step 2 of the voice expansion.
-// A voice character is an original preset: base voice (one of the 151
+// A voice character is an original preset: base voice (one of the 188
 // real Kokoro/Piper voices) + pitch + speed + formant mode + EQ profile
 // + effect chain + volume trim, applied as FFmpeg post-processing
 // (scripts/lib/audio-fx.mjs). 1,000+ presets across 24 families,
@@ -7,7 +7,7 @@
 // has a unique axis tuple and differs from every same-family sibling on
 // at least two audible axes. No real person is imitated or cloned.
 //
-// Honest limits: these are parametric presets over 151 base voices, not
+// Honest limits: these are parametric presets over 188 base voices, not
 // 1,000 real people. Heavy pitch shifts can sound artificial (that is
 // the cartoon/monster point). "Young cartoon" voices are pitched adult
 // voices, never real children.

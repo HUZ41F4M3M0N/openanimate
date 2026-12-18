@@ -3,17 +3,32 @@
 // (scripts/lib/voice.mjs), inventoried 2026-12-17: 38 languages.
 //   * 36 have native-text support: Piper voices phonemize native text
 //     with espeak-ng (Urdu, Arabic, Persian, Spanish, German, ...).
-//   * Hindi and Japanese are accent-only: their Kokoro voices speak
-//     ENGLISH narration in that accent. Verified 2026-12-17: Hindi
-//     Devanagari text through the English phonemizer collapsed to a
-//     0.53s blip (script dropped); Spanish Latin text through a Kokoro
+//   * Japanese was accent-only until the 2026-12-18 Japanese native
+//     step (Step 5): Kokoro jf_*/jm_kumo voices now speak native
+//     kana/kanji text via kuromoji readings + kana→phoneme rules
+//     (lib/japanese-g2p.mjs; dictionary pronunciation, flat pitch
+//     accent); English text on the same voices stays accent-English.
+//     (Hindi was accent-only too until the
+//     2026-12-18 Hindi native step added Indic Tiny Hindi female+male
+//     Devanagari voices; the Kokoro hf/hm voices remain as Hindi-
+//     accent English.) Verified 2026-12-17: Hindi Devanagari text
+//     through the English phonemizer collapsed to a 0.53s blip (script
+//     dropped); Spanish Latin text through a Kokoro
 //     Spanish voice produced audio but English-phonemized (mispronounced)
 //     — for native Spanish use the Piper voices, which this registry
 //     routes to automatically.
 // A language preset = language + a real native base voice + delivery
 // shaping (pitch/speed/volume/EQ/FX/pause), like the accent presets.
-// Not offered (no base voice): Bengali, Tamil, Turkish, Indonesian,
-// Korean, Thai, and native-text Hindi/Japanese.
+// Missing-languages step (2026-12-18): Bengali, Tamil, Marathi,
+// Gujarati, Punjabi, Malayalam, Kannada, Odia, Assamese (Indic Tiny
+// TTS), Turkish (Enpe AI) and Galician (Proxecto Nos Brais) added as
+// native-text languages — 49 languages, 47 native. Audit:
+// demo/languages-missing/audit.md. Hindi native step (2026-12-18):
+// Hindi became native-text (Indic Tiny Hindi, Rasa CC-BY-4.0) —
+// 49 languages, 48 native. Japanese native step (2026-12-18, Step 5):
+// Japanese became native-text — 49 languages, 49 native. Still not
+// offered (no license-safe small native voice): Indonesian, Korean,
+// Thai, Malay, Filipino, Pashto, Sindhi, Sinhala.
 import { VOICES, getVoice } from "./voice.mjs";
 import { EQ_PROFILES, FX_CHAINS } from "./audio-fx.mjs";
 import { PAUSE_PROFILES } from "./voice-tone.mjs";
@@ -34,8 +49,8 @@ const LANG_DEFS = [
   ["pl", "Polish", "Polski", "Latin", "ltr", "Cześć wszystkim, dziś posłuchamy pięknej historii.", 40],
   ["hu", "Hungarian", "Magyar", "Latin", "ltr", "Sziasztok mindenkinek, ma egy szép történetet hallgatunk.", 40],
   ["kk", "Kazakh", "Қазақша", "Cyrillic", "ltr", "Сәлем барлығына, бүгін біз әдемі әңгіме тыңдаймыз.", 40],
-  ["hi", "Hindi (accent English)", "हिन्दी", "Devanagari", "ltr", "नमस्ते दोस्तों, आज हम एक सुंदर कहानी सुनेंगे।", 40],
-  ["ja", "Japanese (accent English)", "日本語", "Japanese", "ltr", "こんにちは、今日は美しい物語を聞きましょう。", 40],
+  ["hi", "Hindi", "हिन्दी", "Devanagari", "ltr", "नमस्ते दोस्तों, आज हम एक सुंदर कहानी सुनेंगे।", 64],
+  ["ja", "Japanese", "日本語", "Japanese", "ltr", "こんにちは、今日は美しい物語を聞きましょう。", 40],
   ["it", "Italian", "Italiano", "Latin", "ltr", "Ciao a tutti, oggi ascoltiamo una bella storia.", 40],
   ["ar", "Arabic", "العربية", "Arabic", "rtl", "مرحباً بالجميع، اليوم سنستمع إلى قصة جميلة.", 32],
   ["ru", "Russian", "Русский", "Cyrillic", "ltr", "Всем привет, сегодня мы послушаем красивую историю.", 32],
@@ -59,6 +74,17 @@ const LANG_DEFS = [
   ["sq", "Albanian", "Shqip", "Latin", "ltr", "Përshëndetje të gjithëve, sot do të dëgjojmë një histori të bukur.", 24],
   ["uz", "Uzbek", "Oʻzbek", "Latin", "ltr", "Hammaga salom, bugun biz chiroyli hikoya tinglaymiz.", 24],
   ["vi", "Vietnamese", "Tiếng Việt", "Latin", "ltr", "Xin chào mọi người, hôm nay chúng ta sẽ nghe một câu chuyện hay.", 24],
+  ["bn", "Bengali", "বাংলা", "Bengali", "ltr", "সবাইকে শুভেচ্ছা, আজ আমরা একটি সুন্দর গল্প শুনব।", 40],
+  ["ta", "Tamil", "தமிழ்", "Tamil", "ltr", "அனைவருக்கும் வணக்கம், இன்று நாம் ஒரு அழகான கதையைக் கேட்போம்.", 40],
+  ["tr", "Turkish", "Türkçe", "Latin", "ltr", "Herkese merhaba, bugün güzel bir hikaye dinleyeceğiz.", 48],
+  ["mr", "Marathi", "मराठी", "Devanagari", "ltr", "सर्वांना नमस्कार, आज आपण एक सुंदर कथा ऐकणार आहोत.", 32],
+  ["gu", "Gujarati", "ગુજરાતી", "Gujarati", "ltr", "બધાને નમસ્કાર, આજે આપણે એક સુંદર વાર્તા સાંભળીશું.", 32],
+  ["pa", "Punjabi", "ਪੰਜਾਬੀ", "Gurmukhi", "ltr", "ਸਾਰਿਆਂ ਨੂੰ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਅੱਜ ਅਸੀਂ ਇੱਕ ਸੋਹਣੀ ਕਹਾਣੀ ਸੁਣਾਂਗੇ.", 32],
+  ["ml", "Malayalam", "മലയാളം", "Malayalam", "ltr", "എല്ലാവർക്കും നമസ്കാരം, ഇന്ന് നമ്മൾ ഒരു മനോഹരമായ കഥ കേൾക്കും.", 32],
+  ["kn", "Kannada", "ಕನ್ನಡ", "Kannada", "ltr", "ಎಲ್ಲರಿಗೂ ನಮಸ್ಕಾರ, ಇಂದು ನಾವು ಒಂದು ಸುಂದರವಾದ ಕಥೆಯನ್ನು ಕೇಳುತ್ತೇವೆ.", 32],
+  ["or", "Odia", "ଓଡ଼ିଆ", "Odia", "ltr", "ସମସ୍ତଙ୍କୁ ନମସ୍କାର, ଆଜି ଆମେ ଏକ ସୁନ୍ଦର କାହାଣୀ ଶୁଣିବା।", 32],
+  ["as", "Assamese", "অসমীয়া", "Bengali", "ltr", "সকলোকে নমস্কাৰ, আজি আমি এটা ধুনীয়া কাহিনী শুনিম।", 32],
+  ["gl", "Galician", "Galego", "Latin", "ltr", "Ola a todos, hoxe imos escoitar unha historia moi bonita.", 24],
 ];
 
 // Caption font stacks per script (system Noto where available).
@@ -66,15 +92,30 @@ const SCRIPT_FONTS = {
   Arabic: '"Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic",sans-serif',
   Devanagari: '"Noto Sans Devanagari","Noto Sans",sans-serif',
   Telugu: '"Noto Sans Telugu","Noto Sans",sans-serif',
+  Bengali: '"Noto Sans Bengali","Noto Sans",sans-serif',
+  Tamil: '"Noto Sans Tamil","Noto Sans",sans-serif',
+  Gujarati: '"Noto Sans Gujarati","Noto Sans",sans-serif',
+  Gurmukhi: '"Noto Sans Gurmukhi","Noto Sans",sans-serif',
+  Malayalam: '"Noto Sans Malayalam","Noto Sans",sans-serif',
+  Kannada: '"Noto Sans Kannada","Noto Sans",sans-serif',
+  Odia: '"Noto Sans Oriya","Noto Sans",sans-serif',
   Han: '"Noto Sans CJK SC","Noto Serif CJK SC","Noto Sans",sans-serif',
   Japanese: '"Noto Sans CJK JP","Noto Serif CJK JP","Noto Sans",sans-serif',
   Greek: '"Noto Sans",sans-serif', Cyrillic: '"Noto Sans",sans-serif',
   Latin: '"Poppins","Inter","Noto Sans",sans-serif',
 };
 
+// A voice is native-capable for its language if its engine phonemizes
+// native text (Piper/Indic/Enpe/VITS), or it is Kokoro English, or
+// Kokoro Japanese (native G2P front-end, Step 5). Kokoro Hindi stays
+// accent-English only — the ja condition must not widen to hi.
+const isNativeVoice = (code, v) =>
+  ["piper", "indic-tiny", "enpe-tr", "vits-grapheme"].includes(v.engine) ||
+  code === "en" || (code === "ja" && v.engine === "kokoro");
+
 export const LANGUAGES = LANG_DEFS.map(([code, name, nativeName, script, direction, sample, presetCount]) => {
   const voices = VOICES.filter((v) => v.languageCode === code || v.languageCode.startsWith(code + "-"));
-  const nativeVoices = voices.filter((v) => v.engine === "piper" || code === "en");
+  const nativeVoices = voices.filter((v) => isNativeVoice(code, v));
   return {
     id: code, code, name, nativeName, script, direction, sample, presetCount,
     variants: [...new Set(voices.map((v) => v.languageCode))],
@@ -95,9 +136,8 @@ export function getLanguage(code) {
 }
 
 export const UNSUPPORTED_LANGUAGES = [
-  "Bengali (bn)", "Tamil (ta)", "Turkish (tr)", "Indonesian (id)",
-  "Korean (ko)", "Thai (th)", "Hindi native text (accent English only)",
-  "Japanese native text (accent English only)",
+  "Indonesian (id)", "Korean (ko)", "Thai (th)", "Malay (ms)",
+  "Filipino/Tagalog (tl)", "Pashto (ps)", "Sindhi (sd)", "Sinhala (si)",
 ];
 
 // --- Language presets -------------------------------------------------------
@@ -119,7 +159,9 @@ const VARIANTS = ["Classic", "Warm", "Bright", "Deep", "Soft", "Clear",
   "Golden", "Velvet", "Crisp", "Gentle", "Bold", "Smooth", "Rich",
   "Light", "Grand", "Cozy", "Prime", "Pure", "Fresh", "Noble"];
 
-// Signature presets: [id, languageCode, baseVoice, delivery]
+// Signature presets: [id, languageCode, baseVoice, delivery,
+// narrationOverride?] — "en" keeps an accent-English signature on a
+// native-capable voice (japanese-english-narrator).
 const SIGNATURES = [
   ["urdu", "ur", "piper-ur_PK-fasih", "story"],
   ["urdu-male", "ur", "piper-ur_PK-fasih", "friendly"],
@@ -133,7 +175,27 @@ const SIGNATURES = [
   ["french-narrator", "fr", "piper-fr_FR-siwis", "story"],
   ["german-narrator", "de", "piper-de_DE-thorsten", "documentary"],
   ["hindi-english-narrator", "hi", "hf_alpha", "friendly"],
-  ["japanese-english-narrator", "ja", "jf_alpha", "friendly"],
+  ["japanese-english-narrator", "ja", "jf_alpha", "friendly", "en"],
+  ["bengali", "bn", "indic-bn-female", "story"],
+  ["bengali-male", "bn", "indic-bn-male", "friendly"],
+  ["tamil", "ta", "indic-ta-female", "story"],
+  ["tamil-male", "ta", "indic-ta-male", "friendly"],
+  ["turkish", "tr", "enpe-tr-kadin_1", "story"],
+  ["turkish-male", "tr", "enpe-tr-erkek_1", "friendly"],
+  ["marathi", "mr", "indic-mr-female", "story"],
+  ["gujarati", "gu", "indic-gu-female", "story"],
+  ["punjabi", "pa", "indic-pa-female", "story"],
+  ["malayalam", "ml", "indic-ml-female", "story"],
+  ["kannada", "kn", "indic-kn-male", "story"],
+  ["odia", "or", "indic-or-female", "story"],
+  ["assamese", "as", "indic-as-female", "story"],
+  ["galician", "gl", "nos-gl-brais", "story"],
+  // Hindi native step (2026-12-18), appended to keep earlier shaping.
+  ["hindi", "hi", "indic-hi-female", "story"],
+  ["hindi-male", "hi", "indic-hi-male", "friendly"],
+  // Japanese native step (2026-12-18, Step 5), appended likewise.
+  ["japanese", "ja", "jf_alpha", "story"],
+  ["japanese-male", "ja", "jm_kumo", "documentary"],
 ];
 
 function mulberry32(seed) {
@@ -148,32 +210,39 @@ const slug = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,
   .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const round = (x, step) => Number((Math.round(x / step) * step).toFixed(2));
 
-// Native languages route ONLY to native-capable voices (Piper; English
-// also Kokoro). Accent-only languages (hi/ja) use their Kokoro voices
-// with English narration text.
+// Native languages route ONLY to native-capable voices (see
+// isNativeVoice). Hindi generated presets use only the Indic Tiny
+// voices; its one Kokoro signature (hindi-english-narrator) stays
+// English narration — see makePreset.
 function presetVoices(lang) {
   const all = VOICES.filter((v) => v.languageCode === lang.code || v.languageCode.startsWith(lang.code + "-"));
   return lang.nativeTextSupport
-    ? all.filter((v) => v.engine === "piper" || lang.code === "en")
+    ? all.filter((v) => isNativeVoice(lang.code, v))
     : all;
 }
 
 function makePreset(lang, name, baseVoice, delivery, pitchDelta, speedFactor,
-  volumeDb, eq, fx, pauseProfile, idOverride) {
+  volumeDb, eq, fx, pauseProfile, idOverride, narrationOverride) {
   const voice = getVoice(baseVoice);
+  // A preset is native-text only if its BASE voice can speak native
+  // text (Hindi's Kokoro signature speaks English in a Hindi accent),
+  // unless the signature explicitly overrides to English narration
+  // (japanese-english-narrator on a native-capable Kokoro ja voice).
+  const nativeText = narrationOverride !== "en" && lang.nativeTextSupport &&
+    isNativeVoice(lang.code, voice);
   return {
     id: idOverride || slug(name), name,
     family: lang.code, language: lang.code, languageName: lang.name,
     nativeName: lang.nativeName, script: lang.script, direction: lang.direction,
-    narrationLanguage: lang.nativeTextSupport ? voice.languageCode : "en",
-    nativeText: lang.nativeTextSupport,
+    narrationLanguage: nativeText ? voice.languageCode : "en",
+    nativeText,
     baseVoice, engine: voice.engine, gender: voice.gender || null,
     delivery: delivery.id,
     pitchDelta: round(pitchDelta, 0.5), speedFactor: round(speedFactor, 0.02),
     volumeDb: round(volumeDb, 0.5), eq, fx, pauseProfile,
-    description: lang.nativeTextSupport
+    description: nativeText
       ? `${lang.name} narration in native text (${voice.id} base voice), ${delivery.label.toLowerCase()} delivery.`
-      : `${lang.name}: English narration in a ${lang.name.split(" ")[0]} accent (${voice.id} base voice), ${delivery.label.toLowerCase()} delivery. Native-script text is NOT supported.`,
+      : `${lang.name}: English narration in a ${lang.name.split(" ")[0]} accent (${voice.id} base voice), ${delivery.label.toLowerCase()} delivery.${lang.nativeTextSupport ? "" : " Native-script text is NOT supported."}`,
     recommendedFor: `${lang.name} videos, ${delivery.label.toLowerCase()} scenes`,
   };
 }
@@ -189,14 +258,14 @@ function generate() {
     usedTuples.add([p.baseVoice, p.delivery, p.pitchDelta, p.speedFactor,
       p.volumeDb, p.eq, p.fx, p.pauseProfile].join("|"));
   };
-  SIGNATURES.forEach(([id, code, base, delId], si) => {
+  SIGNATURES.forEach(([id, code, base, delId, narrationOverride], si) => {
     const lang = langByCode.get(code), del = delById.get(delId);
     const name = id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" ");
     const f = [0.3, 0.7, 0.5, 0.9][si % 4];
     const lerp = ([a, b]) => a + (b - a) * f;
     push(makePreset(lang, name, base, del, lerp(del.pitch), lerp(del.speed),
       lerp(del.vol), del.eqs[si % del.eqs.length], del.fxs[si % del.fxs.length],
-      del.pauses[si % del.pauses.length], id));
+      del.pauses[si % del.pauses.length], id, narrationOverride));
   });
   LANGUAGES.forEach((lang, li) => {
     const voices = presetVoices(lang);
@@ -251,6 +320,11 @@ const SCRIPT_RANGES = [
   ["Bengali", /[\u0980-\u09FF]/g],
   ["Tamil", /[\u0B80-\u0BFF]/g],
   ["Thai", /[\u0E00-\u0E7F]/g],
+  ["Gujarati", /[\u0A80-\u0AFF]/g],
+  ["Gurmukhi", /[\u0A00-\u0A7F]/g],
+  ["Malayalam", /[\u0D00-\u0D7F]/g],
+  ["Kannada", /[\u0C80-\u0CFF]/g],
+  ["Odia", /[\u0B00-\u0B7F]/g],
   ["Latin", /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/g],
 ];
 export function detectScript(text) {
@@ -286,17 +360,28 @@ export function detectLanguage(text) {
     return result("ar", "medium", "Arabic script without Urdu/Persian markers");
   }
   if (script === "Devanagari") {
+    if (stopScore(ws, ["सर्वांना", "आपण", "ऐकणार", "आहोत", "मराठी", "आणि"]) >= 1)
+      return result("mr", "medium", "Marathi stopwords in Devanagari");
     if (stopScore(ws, ["हामी", "सबैलाई", "छौं", "तपाईं", "छन्", "एउटा"]) >= 1)
       return result("ne", "medium", "Nepali stopwords in Devanagari");
-    return result("hi", "medium", "Devanagari (Hindi/Nepali share the script; Hindi accent-English only)");
+    return result("hi", "medium", "Devanagari defaulting to Hindi (Hindi/Marathi/Nepali share the script)");
   }
   if (script === "Telugu") return result("te", "high", "Telugu script");
   if (script === "Greek") return result("el", "high", "Greek script");
-  if (script === "Kana") return result("ja", "high", "Japanese kana (accent English only)");
+  if (script === "Kana") return result("ja", "high", "Japanese kana");
   if (script === "Han") return result("zh", "high", "Han characters");
   if (script === "Hangul") return result("ko", "high", "Korean script — not supported (no base voice)");
-  if (script === "Bengali") return result("bn", "high", "Bengali script — not supported (no base voice)");
-  if (script === "Tamil") return result("ta", "high", "Tamil script — not supported (no base voice)");
+  if (script === "Bengali") {
+    if (has(t, "ৰৱ") || stopScore(ws, ["সকলোকে", "আজি", "আমি", "এটা", "ধুনীয়া", "কাহিনী"]) >= 2)
+      return result("as", "high", "Assamese letters/stopwords in Bengali script");
+    return result("bn", "high", "Bengali script");
+  }
+  if (script === "Tamil") return result("ta", "high", "Tamil script");
+  if (script === "Gujarati") return result("gu", "high", "Gujarati script");
+  if (script === "Gurmukhi") return result("pa", "high", "Gurmukhi script (Punjabi)");
+  if (script === "Malayalam") return result("ml", "high", "Malayalam script");
+  if (script === "Kannada") return result("kn", "high", "Kannada script");
+  if (script === "Odia") return result("or", "high", "Odia script");
   if (script === "Thai") return result("th", "high", "Thai script — not supported (no base voice)");
   if (script === "Cyrillic") {
     if (has(t, "әғқңөұүһӘҒҚҢӨҰҮҺ")) return result("kk", "high", "Kazakh-specific letters");
@@ -321,6 +406,8 @@ export function detectLanguage(text) {
     ["cy", /[ŵŷ]/i, ["helo", "bawb", "heddiw", "stori"]],
     ["eu", null, ["kaixo", "guztioi", "istorio", "eder"]],
     ["uz", null, ["hammaga", "bugun", "chiroyli", "hikoya"]],
+    ["tr", /[ğşıİ]/, ["herkese", "merhaba", "bugün", "güzel", "hikaye", "dinleyeceğiz"]],
+    ["gl", null, ["ola", "hoxe", "imos", "escoitar", "unha", "moi", "galego"]],
     ["es", /[ñ¡¿]/, ["hola", "hoy", "vamos", "historia", "bonita"]],
     ["pt", /[ãõ]/i, ["olá", "hoje", "vamos", "história"]],
     ["fr", /[àâçéèêëîïôùûüÿœæ]/i, ["bonjour", "aujourd", "nous", "belle", "histoire"]],

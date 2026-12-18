@@ -1,0 +1,15 @@
+{
+  "title": "Hindi + Japanese Native",
+  "template": "story",
+  "theme": "midnight-gold",
+  "design": "title-card",
+  "background": "city-day",
+  "character": "pip",
+  "scenes": [
+    {"background": "society", "character": "pip", "expression": "grin", "headline": "Urdu reference", "language": "ur", "narration": "السلام علیکم دوستو! آج ہندی اور جاپانی زبانیں شامل ہو گئی ہیں۔", "pose": "wave"},
+    {"background": "downtown", "character": "pip", "expression": "smile", "headline": "Hindi native", "language": "hi", "narration": "नमस्ते दोस्तों, आज हम एक सुंदर कहानी सुनेंगे।", "pose": "point"},
+    {"background": "old-town", "character": "pip", "expression": "happy-eyes", "headline": "Japanese native", "language": "ja", "narration": "こんにちは、今日は美しい物語を聞きましょう。", "pose": "wave"},
+    {"background": "coastal-city", "character": "pip", "expression": "wow", "headline": "Hindi-accent English", "language": "hindi-english-narrator", "narration": "Hello everyone, this is English in a Hindi accent.", "pose": "celebrate"},
+    {"background": "harbour", "character": "pip", "expression": "smile", "headline": "Japanese-accent English", "language": "japanese-english-narrator", "narration": "Hello everyone, this is English in a Japanese accent.", "pose": "point"}
+  ]
+}

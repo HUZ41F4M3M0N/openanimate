@@ -1,0 +1,35 @@
+1
+00:00:00,000 --> 00:00:01,883
+Hello from Scotland!
+
+2
+00:00:01,883 --> 00:00:08,009
+The hills are green, the stories are old, and the welcome is warm.
+
+3
+00:00:08,359 --> 00:00:13,987
+Welcome to Ireland, where every road leads to a song and every song tells a story.
+
+4
+00:00:14,337 --> 00:00:15,972
+G'day from Australia!
+
+5
+00:00:15,972 --> 00:00:20,722
+The sun is shining, the beach is calling, and the day is beautiful.
+
+6
+00:00:21,072 --> 00:00:22,662
+Hello from Canada!
+
+7
+00:00:22,662 --> 00:00:27,740
+The lakes are calm, the mountains are tall, and the people are kind.
+
+8
+00:00:28,090 --> 00:00:32,879
+Welcome to South Africa, where the rainbow nation shines with colour and music.
+
+9
+00:00:33,229 --> 00:00:39,411
+One thousand eight hundred forty accents, from real voices, free forever!

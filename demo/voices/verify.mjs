@@ -14,7 +14,8 @@ const ids = VOICES.map((v) => v.id);
 if (new Set(ids).size !== ids.length) fail("duplicate voice ids");
 if (KOKORO_VOICES.length !== bins.length) fail(`kokoro registry ${KOKORO_VOICES.length} != package voice files ${bins.length}`);
 for (const b of bins) if (!KOKORO_VOICES.some((v) => v.id === b)) fail(`package voice ${b} missing from registry`);
-const SAFE = ["CC0", "Public domain", "Unlicense", "MIT", "Apache-2.0", "CC BY 3.0", "CC BY 4.0"];
+const SAFE = ["CC0", "Public domain", "Unlicense", "MIT", "Apache-2.0", "CC BY 3.0", "CC BY 4.0",
+  "Jenny (Dioco) attribution license"]; // commercial use + attribution, see demo/accents-missing/audit.md
 for (const v of PIPER_VOICES) {
   if (!SAFE.includes(v.license)) fail(`piper voice ${v.id} unsafe license ${v.license}`);
   if (!v.modelPath?.endsWith(".onnx") || !v.configPath?.endsWith(".onnx.json") || !v.espeakVoice)

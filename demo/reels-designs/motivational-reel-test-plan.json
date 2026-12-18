@@ -1,0 +1,22 @@
+{
+  "title": "motivational-reel-test",
+  "brand": "OpenAnimate",
+  "template": "motivational",
+  "reelsDesign": "motivational-reel",
+  "character": "pip",
+  "hookText": "Start before you feel ready",
+  "scenes": [
+    {
+      "narration": "Start before you feel ready."
+    },
+    {
+      "narration": "You need one small honest step today."
+    },
+    {
+      "narration": "Small steps quietly change a whole life."
+    },
+    {
+      "narration": "Begin badly, begin quietly. Start before you feel ready."
+    }
+  ]
+}

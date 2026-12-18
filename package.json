@@ -1,6 +1,6 @@
 {
   "name": "openanimate",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "description": "OpenAnimate — free, open-source animation-video skill for AI coding tools. Topic in, vertical animated MP4 out.",
   "type": "module",
   "license": "MIT",
@@ -10,16 +10,34 @@
   "scripts": {
     "doctor": "node scripts/doctor.mjs",
     "make": "node scripts/make.mjs",
-    "qa": "node scripts/qa.mjs"
+    "qa": "node scripts/qa.mjs",
+    "mcp": "node mcp/server.mjs",
+    "test:mcp": "node demo/mcp/test-mcp.mjs"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "hyperframes": "^0.10.36",
     "kokoro-js": "^1.2.1",
+    "kuromoji": "^0.1.2",
     "onnxruntime-node": "^1.21.0",
     "phonemizer": "^1.2.1",
-    "puppeteer": "^24.0.0"
+    "puppeteer": "^24.0.0",
+    "zod": "^3.25.76"
   },
   "optionalDependencies": {
     "piper-phonemize-node": "^1.6.1"
-  }
+  },
+  "bin": {
+    "openanimate-mcp": "mcp/server.mjs"
+  },
+  "files": [
+    "mcp",
+    "scripts",
+    "examples",
+    "references",
+    "agents",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ]
 }

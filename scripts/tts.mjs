@@ -55,13 +55,25 @@ function writeWav(file, float32, sampleRate) {
 // validator, so for those we phonemize the (English) narration ourselves
 // with the same eSpeak phonemizer kokoro-js bundles, tokenize with the
 // model's tokenizer, and call generate_from_ids with the chosen voice.
-// Native-language text needs a per-language G2P front-end (Languages
-// step); until then non-English voices speak English narration in their
-// own voice/accent.
+// Native-language text needs a per-language G2P front-end: Japanese has
+// one (lib/japanese-g2p.mjs — kuromoji readings + kana→phoneme rules,
+// flat pitch accent); other non-English Kokoro voices speak English
+// narration in their own voice/accent.
 async function generateAnyVoice(tts, text, voice) {
   const meta = getVoice(voice);
   if (meta && (meta.languageCode === "en-US" || meta.languageCode === "en-GB")) {
     return tts.generate(text, { voice });
+  }
+  // Japanese native text (kana/kanji) on a Kokoro ja voice → native
+  // G2P path. English text on the same voices keeps the accent-English
+  // phonemizer path below. kuromoji lazy-loads inside the G2P module.
+  if (meta && meta.languageCode === "ja") {
+    const { hasJapaneseText, japanesePhonemes } = await import("./lib/japanese-g2p.mjs");
+    if (hasJapaneseText(text)) {
+      const { phonemes } = await japanesePhonemes(text);
+      const { input_ids } = tts.tokenizer(phonemes, { truncation: true });
+      return tts.generate_from_ids(input_ids, { voice });
+    }
   }
   let phonemize;
   try {
@@ -120,6 +132,9 @@ export async function synthesizeChunk(text, voice, outFile, preset = null) {
   }
   const meta = getVoice(voice);
   if (meta.engine === "piper") return synthesizePiper(text, meta, outFile);
+  if (meta.engine === "indic-tiny") return synthesizeIndicTiny(text, meta, outFile);
+  if (meta.engine === "enpe-tr") return synthesizeEnpeTr(text, meta, outFile);
+  if (meta.engine === "vits-grapheme") return synthesizeVitsGrapheme(text, meta, outFile);
   const tts = await loadTTS();
   const audio = await generateAnyVoice(tts, text, voice);
   ensureDir(path.dirname(outFile));
@@ -167,20 +182,34 @@ function voiceCacheDir() {
 async function download(url, file) {
   if (fs.existsSync(file) && fs.statSync(file).size > 0) return;
   ensureDir(path.dirname(file));
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`voice model download failed (${res.status}): ${url}`);
-  const tmp = file + ".part";
-  fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
-  fs.renameSync(tmp, file);
+  // Retry transient network failures (e.g. HF HeadersTimeoutError seen
+  // 2026-12-18 downloading the Hindi model); HTTP errors fail fast.
+  let lastErr;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`voice model download failed (${res.status}): ${url}`);
+      const tmp = file + ".part";
+      fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
+      fs.renameSync(tmp, file);
+      return;
+    } catch (err) {
+      if (/download failed \(\d+\)/.test(err.message)) throw err;
+      lastErr = err;
+      if (attempt < 3) await new Promise((r) => setTimeout(r, attempt * 2000));
+    }
+  }
+  throw lastErr;
 }
 
 async function loadPiper(meta) {
-  if (!piperSessions.has(meta.id)) {
-    piperSessions.set(meta.id, (async () => {
-      const dir = path.join(voiceCacheDir(), meta.id);
+  const sessionKey = meta.cacheKey || meta.id;
+  if (!piperSessions.has(sessionKey)) {
+    piperSessions.set(sessionKey, (async () => {
+      const dir = path.join(voiceCacheDir(), meta.cacheKey || meta.id);
       const modelFile = path.join(dir, path.basename(meta.modelPath));
       const configFile = path.join(dir, path.basename(meta.configPath));
-      const base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/";
+      const base = meta.downloadBase || "https://huggingface.co/rhasspy/piper-voices/resolve/main/";
       await download(base + meta.configPath, configFile);
       await download(base + meta.modelPath, modelFile);
       const config = JSON.parse(fs.readFileSync(configFile, "utf8"));
@@ -191,7 +220,7 @@ async function loadPiper(meta) {
       return { ort, session, config };
     })());
   }
-  return piperSessions.get(meta.id);
+  return piperSessions.get(sessionKey);
 }
 
 function loadPhonemizer() {
@@ -227,10 +256,381 @@ async function synthesizePiper(text, meta, outFile) {
       inf.noise_scale ?? 0.667, inf.length_scale ?? 1.0, inf.noise_w ?? 0.8]), [3]),
   };
   if (session.inputNames.includes("sid"))
-    feeds.sid = new ort.Tensor("int64", BigInt64Array.from([0n]), [1]);
+    feeds.sid = new ort.Tensor("int64", BigInt64Array.from([BigInt(meta.speakerId ?? 0)]), [1]);
   const out = await session.run(feeds);
   const audio = out[session.outputNames[0]];
   ensureDir(path.dirname(outFile));
   writeWav(outFile, audio.data, config.audio?.sample_rate || meta.sampleRate || 22050);
+  return probeDuration(outFile);
+}
+
+// ---- Missing-languages engines (Step 4, 2026-12-18) ---------------------
+// Indic Tiny TTS (CC-BY-4.0 acoustic + MIT Vocos), Enpe AI Turkish
+// (Apache-2.0), Galician Brais VITS (Apache-2.0/CC BY 4.0). Audit:
+// demo/languages-missing/audit.md. Models download on first use into
+// the voice cache. Frontend note (honest): these runtimes do minimal
+// normalization — native-script text as written; digits/Latin words in
+// Indic text are dropped (write numbers as words), Turkish numbers are
+// spelled out. The upstream Indic romanised-input tables (CC-BY-SA)
+// are deliberately NOT used.
+const extraSessions = new Map();
+async function loadOrt() {
+  try { return await import("onnxruntime-node"); }
+  catch { throw new Error("onnxruntime-node is not installed. Run `npm install` in the OpenAnimate skill folder first."); }
+}
+async function fetchToCache(url, file) { return download(url, file); }
+function gauss(len, scale = 1) {
+  const a = new Float32Array(len);
+  for (let i = 0; i < len; i += 2) {
+    const r = Math.sqrt(-2 * Math.log(Math.max(1e-7, Math.random()))) * scale;
+    const th = 2 * Math.PI * Math.random();
+    a[i] = r * Math.cos(th);
+    if (i + 1 < len) a[i + 1] = r * Math.sin(th);
+  }
+  return a;
+}
+// Periodic-Hann ISTFT for Vocos spectrum outputs (n_fft 1024, hop 256).
+function ifft1024(re, im) {
+  const N = 1024;
+  let j = 0;
+  for (let i = 1; i < N; i++) {
+    let b = N >> 1;
+    while (j & b) { j ^= b; b >>= 1; }
+    j ^= b;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= N; len <<= 1) {
+    const h = len >> 1, a = 2 * Math.PI / len;
+    const wr = Math.cos(a), wi = Math.sin(a);
+    for (let i = 0; i < N; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < h; k++) {
+        const ur = re[i + k], ui = im[i + k];
+        const vr = re[i + k + h], vi = im[i + k + h];
+        const tr = vr * cr - vi * ci, ti = vr * ci + vi * cr;
+        re[i + k] = ur + tr; im[i + k] = ui + ti;
+        re[i + k + h] = ur - tr; im[i + k + h] = ui - ti;
+        const nr = cr * wr - ci * wi;
+        ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+  for (let i = 0; i < N; i++) re[i] /= N;
+}
+const HANN1024 = Float64Array.from({ length: 1024 },
+  (_, n) => 0.5 - 0.5 * Math.cos(2 * Math.PI * n / 1024));
+// real/imag: [513, T] row-major spectrum -> waveform (center padding).
+function istftRealImag(real, imag, T) {
+  const N = 1024, HOP = 256, BINS = 513;
+  const L = N + (T - 1) * HOP;
+  const y = new Float64Array(L), env = new Float64Array(L);
+  const re = new Float64Array(N), im = new Float64Array(N);
+  for (let t = 0; t < T; t++) {
+    for (let k = 0; k < BINS; k++) { re[k] = real[k * T + t]; im[k] = imag[k * T + t]; }
+    for (let k = 1; k < BINS - 1; k++) { re[N - k] = re[k]; im[N - k] = -im[k]; }
+    ifft1024(re, im);
+    const off = t * HOP;
+    for (let n = 0; n < N; n++) {
+      y[off + n] += re[n] * HANN1024[n];
+      env[off + n] += HANN1024[n] * HANN1024[n];
+    }
+  }
+  const pad = N >> 1, fl = Math.max(L - 2 * pad, 0);
+  const wav = new Float32Array(fl);
+  for (let i = 0; i < fl; i++) {
+    const d = env[i + pad];
+    wav[i] = d > 1e-11 ? y[i + pad] / d : 0;
+  }
+  return wav;
+}
+// Matcha-style duration expansion: logw -> mu_y [100, yPad], mask.
+function expandMu(muX, logw, lengthScale, frameMultiple, channelsFirst) {
+  const Tx = logw.length;
+  const wCeil = new Float64Array(Tx);
+  let sum = 0;
+  for (let i = 0; i < Tx; i++) {
+    wCeil[i] = Math.ceil(Math.exp(logw[i])) * lengthScale;
+    sum += wCeil[i];
+  }
+  const yLen = Math.max(1, Math.trunc(sum));
+  const yPad = Math.ceil(yLen / frameMultiple) * frameMultiple;
+  const C = 100;
+  const muY = new Float32Array(C * yPad);
+  const mask = new Float32Array(yPad);
+  const cum = new Float64Array(Tx);
+  let acc = 0;
+  for (let i = 0; i < Tx; i++) { acc += wCeil[i]; cum[i] = acc; }
+  let tok = 0;
+  for (let jj = 0; jj < yPad; jj++) {
+    while (tok < Tx && cum[tok] <= jj) tok++;
+    if (tok >= Tx || jj >= yLen) break;
+    mask[jj] = 1;
+    for (let c = 0; c < C; c++)
+      muY[c * yPad + jj] = channelsFirst ? muX[c * Tx + tok] : muX[tok * C + c];
+  }
+  return { muY, mask, yLen, yPad };
+}
+function splitSentences(text, maxLen = 240) {
+  const parts = String(text).split(/(?<=[।॥?!.])\s+/).map((s) => s.trim()).filter(Boolean);
+  const out = [];
+  for (let p of parts.length ? parts : [String(text).trim()]) {
+    while (p.length > maxLen) {
+      let cut = p.lastIndexOf(", ", maxLen);
+      if (cut < 40) cut = p.lastIndexOf(" ", maxLen);
+      cut = cut >= 40 ? cut + 1 : maxLen;
+      out.push(p.slice(0, cut).trim());
+      p = p.slice(cut).trim();
+    }
+    if (p) out.push(p);
+  }
+  return out;
+}
+function joinWithPause(chunks, sampleRate, pauseS) {
+  const pause = Math.round(pauseS * sampleRate);
+  const total = chunks.reduce((a, c) => a + c.length, 0) + pause * Math.max(0, chunks.length - 1);
+  const out = new Float32Array(total);
+  let off = 0;
+  chunks.forEach((c, i) => {
+    out.set(c, off); off += c.length;
+    if (i < chunks.length - 1) off += pause;
+  });
+  // Some packs render quiet (Bengali female peak ~-11 dB); peak-normalize.
+  let peak = 0;
+  for (const v of out) peak = Math.max(peak, Math.abs(v));
+  if (peak > 0.02 && peak < 0.89) {
+    const g = 0.89 / peak;
+    for (let i = 0; i < out.length; i++) out[i] *= g;
+  }
+  return out;
+}
+
+// -- Indic Tiny TTS -------------------------------------------------------
+async function loadIndicTiny(meta) {
+  const key = meta.cacheKey;
+  if (!extraSessions.has(key)) {
+    extraSessions.set(key, (async () => {
+      const ort = await loadOrt();
+      const dir = path.join(voiceCacheDir(), key);
+      const base = `https://huggingface.co/${meta.repo}/resolve/main/`;
+      const vocDir = path.join(voiceCacheDir(), "indic-tiny-vocoder");
+      await fetchToCache(base + "config.json", path.join(dir, "config.json"));
+      await fetchToCache(base + "onnx/text_encoder.onnx", path.join(dir, "text_encoder.onnx"));
+      await fetchToCache(base + "onnx/flow_decoder.onnx", path.join(dir, "flow_decoder.onnx"));
+      await fetchToCache(base + "onnx/vocoder.onnx", path.join(vocDir, "vocoder.onnx"));
+      const config = JSON.parse(fs.readFileSync(path.join(dir, "config.json"), "utf8"));
+      const [enc, dec, voc] = await Promise.all([
+        ort.InferenceSession.create(path.join(dir, "text_encoder.onnx")),
+        ort.InferenceSession.create(path.join(dir, "flow_decoder.onnx")),
+        ort.InferenceSession.create(path.join(vocDir, "vocoder.onnx")),
+      ]);
+      return { ort, enc, dec, voc, config };
+    })());
+  }
+  return extraSessions.get(key);
+}
+async function synthesizeIndicTiny(text, meta, outFile) {
+  const { ort, enc, dec, voc, config } = await loadIndicTiny(meta);
+  const vocab = new Map(config.vocab.symbols.map((s, i) => [s, i]));
+  const spk = config.voices[meta.speaker];
+  const syn = config.synthesis || {};
+  const steps = syn.n_timesteps ?? 4, temperature = syn.temperature ?? 0.667;
+  const lengthScale = (syn.length_scale || {})[spk] ?? 1.0;
+  const [melMean, melStd] = config.mel_stats;
+  const chunks = [];
+  for (const sent of splitSentences(text.normalize("NFC"))) {
+    const clean = [...sent].filter((ch) => vocab.has("c:" + ch)).join("")
+      .replace(/\s+/g, " ").trim();
+    if (![...clean].some((ch) => /\p{L}/u.test(ch))) continue;
+    const charIds = [...clean].map((ch) => vocab.get("c:" + ch));
+    const ids = [0];
+    for (const id of charIds) ids.push(id, 0);
+    const i64 = (arr) => new ort.Tensor("int64", BigInt64Array.from(arr.map(BigInt)), [1, arr.length]);
+    const encOut = await enc.run({
+      tokens: i64(ids),
+      token_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
+      language: new ort.Tensor("int64", BigInt64Array.from([BigInt(config.ids.language)]), [1]),
+      speaker: new ort.Tensor("int64", BigInt64Array.from([BigInt(config.ids.speakers[spk])]), [1]),
+      style: new ort.Tensor("int64", BigInt64Array.from([BigInt(config.ids.styles[syn.style || "read"] ?? 0)]), [1]),
+    });
+    const { muY, mask, yLen, yPad } = expandMu(
+      encOut.mu_x.data, encOut.logw.data, lengthScale, 2, true);
+    let x = gauss(100 * yPad, temperature);
+    const muT = new ort.Tensor("float32", muY, [1, 100, yPad]);
+    const maskT = new ort.Tensor("float32", mask, [1, 1, yPad]);
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps, dt = 1 / steps;
+      const v = (await dec.run({
+        x: new ort.Tensor("float32", x, [1, 100, yPad]), mask: maskT, mu: muT,
+        t: new ort.Tensor("float32", Float32Array.from([t]), [1]), cond: encOut.cond,
+      })).v.data;
+      for (let i = 0; i < x.length; i++) x[i] += dt * v[i];
+    }
+    const mel = new Float32Array(100 * yLen);
+    for (let c = 0; c < 100; c++)
+      for (let t = 0; t < yLen; t++)
+        mel[c * yLen + t] = x[c * yPad + t] * melStd + melMean;
+    const vo = await voc.run({ mel: new ort.Tensor("float32", mel, [1, 100, yLen]) });
+    chunks.push(istftRealImag(vo.real.data, vo.imag.data, yLen));
+  }
+  if (!chunks.length) throw new Error(`Indic Tiny (${meta.language}): no native-script text to speak — write narration in ${meta.language} script`);
+  ensureDir(path.dirname(outFile));
+  writeWav(outFile, joinWithPause(chunks, 24000, syn.sentence_pause_s ?? 0.15), 24000);
+  return probeDuration(outFile);
+}
+
+// -- Enpe AI Turkish ------------------------------------------------------
+// Normalization adapted from the Enpe demo (Apache-2.0): numbers spelled
+// out, Turkish casing, circumflex dictionary subset.
+const TR_ONES = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"];
+const TR_TENS = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
+function trU1000(n) {
+  const p = [], h = Math.floor(n / 100), r = n % 100;
+  if (h === 1) p.push("yüz"); else if (h > 1) p.push(TR_ONES[h] + " yüz");
+  if (Math.floor(r / 10)) p.push(TR_TENS[Math.floor(r / 10)]);
+  if (r % 10) p.push(TR_ONES[r % 10]);
+  return p.join(" ");
+}
+function trN2w(n) {
+  if (!Number.isFinite(n) || n === 0) return "sıfır";
+  const p = []; let rem = Math.floor(Math.abs(n));
+  for (const [s, nm] of [[1e9, "milyar"], [1e6, "milyon"], [1e3, "bin"], [1, ""]]) {
+    const q = Math.floor(rem / s); rem %= s;
+    if (q) p.push(s === 1000 && q === 1 ? "bin" : (trU1000(q) + (nm ? " " + nm : "")).trim());
+  }
+  return p.join(" ");
+}
+function normTr(text) {
+  let s = String(text || "").trim().replace(/’/g, "'").replace(/[–—]/g, "-").replace(/…/g, "...");
+  s = s.replace(/\b(\d{1,3})(?:\.(\d{3}))+\b/g, (m) => m.replace(/\./g, ""));
+  s = s.replace(/%\s*(\d+)(?:[.,](\d+))?/g, (_, a, b) => "yüzde " + trN2w(+a) + (b ? " virgül " + trN2w(+b) : ""));
+  s = s.replace(/\b(\d+)[,.](\d+)\b/g, (_, a, b) => trN2w(+a) + " virgül " + trN2w(+b));
+  s = s.replace(/\b\d{1,12}\b/g, (m) => trN2w(+m));
+  s = s.replace(/İ/g, "i").replace(/I/g, "ı").replace(/Â/g, "â").replace(/Î/g, "î").replace(/Û/g, "û").toLowerCase();
+  const hat = { harika: "hârika", hikaye: "hikâye", rüzgar: "rüzgâr", kağıt: "kâğıt", mekan: "mekân", imkan: "imkân", lazım: "lâzım", dükkan: "dükkân", zeka: "zekâ" };
+  s = s.replace(new RegExp(`(^|[^a-zçğıöşüâîû])(${Object.keys(hat).join("|")})(?=[^a-zçğıöşüâîû]|$)`, "g"),
+    (_, p, w) => p + hat[w]);
+  return s.replace(/[^a-zçğıöşüâîû .,!?;:\-']/g, " ").replace(/\s+/g, " ").trim();
+}
+async function loadEnpeTr(meta) {
+  const key = meta.cacheKey;
+  if (!extraSessions.has(key)) {
+    extraSessions.set(key, (async () => {
+      const ort = await loadOrt();
+      const dir = path.join(voiceCacheDir(), key);
+      const base = `https://huggingface.co/${meta.repo}/resolve/main/onnx_turbo_6adim/`;
+      for (const f of ["config.json", "encoder.onnx", "decoder_step.onnx", "vocos_spec.onnx"])
+        await fetchToCache(base + f, path.join(dir, f));
+      const config = JSON.parse(fs.readFileSync(path.join(dir, "config.json"), "utf8"));
+      const [enc, dec, voc] = await Promise.all([
+        ort.InferenceSession.create(path.join(dir, "encoder.onnx")),
+        ort.InferenceSession.create(path.join(dir, "decoder_step.onnx")),
+        ort.InferenceSession.create(path.join(dir, "vocos_spec.onnx")),
+      ]);
+      return { ort, enc, dec, voc, config };
+    })());
+  }
+  return extraSessions.get(key);
+}
+async function synthesizeEnpeTr(text, meta, outFile) {
+  const { ort, enc, dec, voc, config } = await loadEnpeTr(meta);
+  const stoi = new Map(config.vocab.map((c, i) => [c, i]));
+  const steps = config.recommended_steps ?? 6;
+  const swayS = config.sway_s ?? -0.7;
+  const chunks = [];
+  for (const sent of splitSentences(text, 165)) {
+    let norm = normTr(sent);
+    if (!norm) continue;
+    if (!/[.!?]$/.test(norm)) norm += ".";
+    const ids = [...norm].filter((ch) => stoi.has(ch)).map((ch) => stoi.get(ch));
+    if (!ids.length) continue;
+    const encOut = await enc.run({
+      tokens: new ort.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+      spk_id: new ort.Tensor("int64", BigInt64Array.from([BigInt(meta.speakerId)]), [1]),
+    });
+    // mu_x is [1, tokens, 100]; durations from log_dur.
+    const durs = ids.map((_, i) => Math.max(1, Math.round(Math.exp(encOut.log_dur.data[i]))));
+    const Ty = durs.reduce((a, b) => a + b, 0);
+    const muY = new Float32Array(100 * Ty);
+    let tp = 0;
+    durs.forEach((d, i) => {
+      for (let r = 0; r < d; r++, tp++)
+        for (let c = 0; c < 100; c++) muY[c * Ty + tp] = encOut.mu_x.data[i * 100 + c];
+    });
+    const muT = new ort.Tensor("float32", muY, [1, 100, Ty]);
+    const ts = Array.from({ length: steps + 1 }, (_, i) => {
+      const u = i / steps;
+      return u + swayS * (Math.cos(0.5 * Math.PI * u) - 1 + u);
+    });
+    ts[0] = 0; ts[steps] = 1;
+    let x = gauss(100 * Ty, 0.667);
+    for (let s = 0; s < steps; s++) {
+      const dt = ts[s + 1] - ts[s];
+      const v = (await dec.run({
+        x_t: new ort.Tensor("float32", x, [1, 100, Ty]), mu_y: muT,
+        t: new ort.Tensor("float32", Float32Array.from([ts[s]]), [1]),
+        spk_dec: encOut.spk_dec,
+      })).vel.data;
+      for (let i = 0; i < x.length; i++) x[i] += dt * v[i];
+    }
+    const mel = new Float32Array(100 * Ty);
+    for (let c = 0; c < 100; c++)
+      for (let t = 0; t < Ty; t++) {
+        const v = Math.max(-4.5, Math.min(4.5, x[c * Ty + t]));
+        mel[c * Ty + t] = v * config.mel_std[c] + config.mel_mean[c];
+      }
+    const vo = await voc.run({ mel: new ort.Tensor("float32", mel, [1, 100, Ty]) });
+    const mag = vo.mag.data, cp = vo.cos_p.data, sp = vo.sin_p.data;
+    const real = new Float32Array(mag.length), imag = new Float32Array(mag.length);
+    for (let i = 0; i < mag.length; i++) { real[i] = mag[i] * cp[i]; imag[i] = mag[i] * sp[i]; }
+    let wav = istftRealImag(real, imag, Ty);
+    let peak = 0;
+    for (const v of wav) peak = Math.max(peak, Math.abs(v));
+    if (peak > 0.92) wav = wav.map((v) => v * 0.92 / peak);
+    chunks.push(wav);
+  }
+  if (!chunks.length) throw new Error("Enpe Turkish: no speakable Turkish text");
+  ensureDir(path.dirname(outFile));
+  writeWav(outFile, joinWithPause(chunks, 24000, 0.22), 24000);
+  return probeDuration(outFile);
+}
+
+// -- Galician Brais (Coqui VITS graphemes) --------------------------------
+const GL_SYMBOLS = ["<PAD>", "<EOS>", "<BOS>", "<BLNK>",
+  ..."ABCDEFGHIJKLMNOPQRSTUVWXYZÇÁÉÍÏÓÚÜabcdefghijklmnopqrstuvwxyzñáéíïóúü",
+  ..."!¡'(),-.:;¿? \n"];
+async function synthesizeVitsGrapheme(text, meta, outFile) {
+  const key = meta.cacheKey;
+  if (!extraSessions.has(key)) {
+    extraSessions.set(key, (async () => {
+      const ort = await loadOrt();
+      const dir = path.join(voiceCacheDir(), key);
+      await fetchToCache(`https://huggingface.co/${meta.repo}/resolve/main/model.onnx`,
+        path.join(dir, "model.onnx"));
+      const session = await ort.InferenceSession.create(path.join(dir, "model.onnx"));
+      return { ort, session };
+    })());
+  }
+  const { ort, session } = await extraSessions.get(key);
+  const stoi = new Map(GL_SYMBOLS.map((c, i) => [c, i]));
+  const blank = stoi.get("<BLNK>");
+  const chunks = [];
+  for (const sent of splitSentences(text.normalize("NFC"), 200)) {
+    const clean = [...sent].filter((ch) => stoi.has(ch)).join("").replace(/\s+/g, " ").trim();
+    if (!clean) continue;
+    const ids = [blank];
+    for (const ch of clean) ids.push(stoi.get(ch), blank);
+    const out = await session.run({
+      input: new ort.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+      input_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(ids.length)]), [1]),
+      scales: new ort.Tensor("float32", Float32Array.from([0.667, 1.0, 0.8]), [3]),
+    });
+    chunks.push(Float32Array.from(out.output.data));
+  }
+  if (!chunks.length) throw new Error("Galician Brais: no speakable Galician text");
+  ensureDir(path.dirname(outFile));
+  writeWav(outFile, joinWithPause(chunks, meta.sampleRate, 0.2), meta.sampleRate);
   return probeDuration(outFile);
 }

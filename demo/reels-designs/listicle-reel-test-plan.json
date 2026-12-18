@@ -1,0 +1,33 @@
+{
+  "title": "listicle-reel-test",
+  "brand": "OpenAnimate",
+  "template": "listicle",
+  "reelsDesign": "listicle-viral",
+  "character": "pip",
+  "progressStyle": "bar",
+  "ctaStyle": "comment-keyword",
+  "ctaKeyword": "SHOP",
+  "hookText": "3 mistakes small shops make online",
+  "scenes": [
+    {
+      "headline": "3 mistakes *small shops* make",
+      "narration": "Three mistakes small shops make online."
+    },
+    {
+      "headline": "No *prices* anywhere",
+      "narration": "One, no prices. People leave instead of asking."
+    },
+    {
+      "headline": "Replies after *two days*",
+      "narration": "Two, slow replies. Customers buy elsewhere."
+    },
+    {
+      "headline": "No clear *next step*",
+      "narration": "Three, no next step. Say exactly how to order."
+    },
+    {
+      "headline": "Fix *one* this week",
+      "narration": "Fix one this week. Comment shop for the checklist."
+    }
+  ]
+}

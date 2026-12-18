@@ -8,6 +8,8 @@
 //   node scripts/list.mjs voice-characters|tones|controls|accents [family]
 //   node scripts/list.mjs languages [code]   code, name, native name, voices, native-text, direction
 //   node scripts/list.mjs language-presets [code]
+//   node scripts/list.mjs templates [family] video template recipes
+//   node scripts/list.mjs reels-designs [family] short-form design recipes
 import { CHARACTERS } from "./lib/character.mjs";
 import { BACKGROUNDS } from "./lib/background.mjs";
 import { DESIGNS } from "./lib/design.mjs";
@@ -21,12 +23,15 @@ import { TONES } from "./lib/voice-tone.mjs";
 import { CONTROL_PRESETS } from "./lib/voice-control.mjs";
 import { ACCENTS } from "./lib/voice-accent.mjs";
 import { LANGUAGES, LANGUAGE_PRESETS } from "./lib/language.mjs";
+import { VIDEO_TEMPLATES } from "./lib/video-template.mjs";
+import { REELS_DESIGNS } from "./lib/reels-design.mjs";
 
 const CATS = {
   characters: CHARACTERS, backgrounds: BACKGROUNDS, designs: DESIGNS,
   themes: THEMES, styles: STYLES, shapes: SHAPES, animations: ANIMATIONS, voices: VOICES,
   "voice-characters": VOICE_CHARACTERS, tones: TONES, controls: CONTROL_PRESETS, accents: ACCENTS,
-  languages: LANGUAGES, "language-presets": LANGUAGE_PRESETS,
+  languages: LANGUAGES, "language-presets": LANGUAGE_PRESETS, templates: VIDEO_TEMPLATES,
+  "reels-designs": REELS_DESIGNS,
 };
 const [cat, family] = process.argv.slice(2);
 if (!cat) {
@@ -40,6 +45,10 @@ if (!cat) {
   for (const x of rows) {
     if (cat === "languages")
       console.log(`${x.code}\t${x.name}\t${x.nativeName}\tvoices ${x.voiceCount}\tnative-text ${x.nativeTextSupport ? "yes" : "no (accent English)"}\t${x.direction}\t${x.script}`);
+    else if (cat === "reels-designs")
+      console.log(`${x.id}\t${x.name}\t${x.family}\thook ${x.hookStyle}\tcaptions ${x.captionStyle}\t${x.layout}\tprogress ${x.progressStyle}\tCTA ${x.ctaStyle}\tsafe ${x.safeZone}`);
+    else if (cat === "templates")
+      console.log(`${x.id}\t${x.name}\t${x.family}\t${x.layout}\t${x.durationTarget}s\t${x.sceneStructure.map((s) => s.role).join(">")}`);
     else console.log(`${x.id}\t${x.name || ""}\t${x.family || x.category || ""}`);
   }
   console.error(`${rows.length} ${cat}${family ? " in family " + family : ""}`);

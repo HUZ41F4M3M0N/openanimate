@@ -18,6 +18,8 @@ import { isValidTone, mergeTone, resolveTone, toneError } from "./lib/voice-tone
 import { applyControls, controlErrors, isValidControlPreset, controlPresetError, resolveControls } from "./lib/voice-control.mjs";
 import { isValidAccent, accentError, resolveAccent, mergeAccent } from "./lib/voice-accent.mjs";
 import { isValidLanguage, languageError, resolveLanguage, mergeLanguage } from "./lib/language.mjs";
+import { isValidVideoTemplate, videoTemplateError } from "./lib/video-template.mjs";
+import { isValidReelsDesign, reelsDesignError } from "./lib/reels-design.mjs";
 import { captureStills, muxAudio, renderVideo } from "./render.mjs";
 
 const args = process.argv.slice(2);
@@ -31,11 +33,19 @@ const engine = opt("--engine", "auto");
 const userAudio = opt("--audio", null);
 
 if (!planFile) {
-  console.error("Usage: node scripts/make.mjs plan.json [--stills] [--out dir] [--engine auto|hyperframes|chrome] [--audio file.wav] [--voice af_heart] [--voice-character pip-voice] [--tone happy] [--controls cinema] [--accent british] [--language ur] [--volume 80] [--speed 1.1] [--pitch 2]");
+  console.error("Usage: node scripts/make.mjs plan.json [--template urdu-kahani] [--reels-design listicle-viral] [--stills] [--out dir] [--engine auto|hyperframes|chrome] [--audio file.wav] [--voice af_heart] [--voice-character pip-voice] [--tone happy] [--controls cinema] [--accent british] [--language ur] [--volume 80] [--speed 1.1] [--pitch 2]");
   process.exit(2);
 }
 
-const plan = validatePlan(readJSON(planFile));
+const cliTemplate = opt("--template", null);
+if (cliTemplate && !isValidVideoTemplate(cliTemplate)) {
+  console.error(videoTemplateError(cliTemplate)); process.exit(2);
+}
+const cliReelsDesign = opt("--reels-design", null);
+if (cliReelsDesign && !isValidReelsDesign(cliReelsDesign)) {
+  console.error(reelsDesignError(cliReelsDesign)); process.exit(2);
+}
+const plan = validatePlan(readJSON(planFile), { cliTemplate, cliReelsDesign });
 const cliVoice = opt("--voice", null);
 const voice = cliVoice || plan.voice || "af_heart";
 if (!isValidVoice(voice)) { console.error(voiceError(voice)); process.exit(2); }
@@ -70,7 +80,8 @@ const slug = (plan.title || "openanimate-video").toLowerCase()
 const outDir = ensureDir(path.resolve(opt("--out", "openanimate-out")));
 const workDir = ensureDir(path.join(outDir, "work", slug));
 
-console.log(`[openanimate] "${plan.title || slug}" · template=${plan.template || (['explainer','story'].includes(plan.style) ? plan.style : 'explainer')} · look=${plan.look || (['explainer','story'].includes(plan.style) ? 'default' : plan.style || 'default')} · scenes=${plan.scenes.length} · voice=${voice}`);
+console.log(`[openanimate] "${plan.title || slug}" · template=${plan.templateId || plan.template || (['explainer','story'].includes(plan.style) ? plan.style : 'explainer')} · layout=${plan.template || (['explainer','story'].includes(plan.style) ? plan.style : 'explainer')} · look=${plan.look || (['explainer','story'].includes(plan.style) ? 'default' : plan.style || 'default')} · scenes=${plan.scenes.length} · voice=${voice}`);
+if (plan.reelsConfig) console.log(`[openanimate] reels design: ${plan.reelsConfig.id} (${plan.reelsConfig.family}, hook ${plan.reelsConfig.hookStyle}, captions ${plan.reelsConfig.captionStyle}, layout ${plan.reelsConfig.layout}, progress ${plan.reelsConfig.progressStyle}, CTA ${plan.reelsConfig.ctaStyle}, safe zone ${plan.reelsConfig.safeZone})`);
 
 // 1) Voice: synthesize narration in chunks, measure real durations.
 let sceneChunks;

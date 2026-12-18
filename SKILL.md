@@ -4,9 +4,11 @@ description: Make a finished vertical animated video (MP4, 1080x1920) from a top
 license: MIT
 compatibility: Requires Node.js 20+, FFmpeg, and internet on first run (downloads free voice model + headless Chrome). Works in Claude Code, Antigravity, Codex, Cursor and other Agent Skills tools.
 metadata:
-  version: "0.1.0"
+  version: "3.0.0"
   author: OpenAnimate contributors
 ---
+
+> Human-readable guide: `OpenAnimate-Guide-v3.pdf` in this folder (beginner setup, all libraries, MCP configs).
 
 # OpenAnimate — free animation videos from a topic
 
@@ -124,6 +126,97 @@ Scene fields:
   `language`, `voiceGender` and the same direct control numbers
   (see Voice characters, Tones, Volumes/Controls, Accents and
   Languages below).
+
+## Templates (start here when the user names a format)
+
+1,148 ready-made video recipes in 41 families × 28 moods: story/kahani,
+listicle, explainer, ads-product, news, motivational, educational,
+comedy, horror, romantic, sports, business, urdu-kahani,
+urdu-motivational, reminder (calm reflective design, general human
+themes only), kids, quiz, facts, comparison, before-after, biography,
+history, science, tech-review, finance-tips, health-tips (general
+wellness only, no medical claims), travel, food, gaming, movie-review,
+book-summary, quote, riddle, dialogue-duo, interview, tutorial-howto,
+myth-busting, countdown, ranking, timeline, case-study. Signature ids
+are the plain family names (`urdu-kahani`, `listicle`, `ads-product`,
+`motivational`, `news`, `kids`, `quiz`, …; story/explainer signatures
+are `story-classic` / `explainer-classic` because the plain words mean
+layout), moods append a suffix (`urdu-kahani-bold`, `listicle-neon`).
+
+A template = character + character2 + background + design + theme +
+style + per-scene animations/poses/expressions/caption style + voice
+character + tone + controls + accent + language + scene structure
+(hook → … → CTA) + duration target (30/45/60s) + narration guidance
+(hook formula, words per scene). Templates are recipes composed from
+the registries below — not hand-drawn designs — and you still write
+the narration.
+
+Use it three ways:
+
+```bash
+node scripts/list.mjs templates [family]                 # browse
+node scripts/template.mjs urdu-kahani --topic "ایک چھوٹی چڑیا" --out plan.json
+node scripts/make.mjs plan.json --template listicle      # or "template" in the plan
+```
+
+The scaffold plan carries `_guidance` (structure, hook formula, words
+per scene) and `[placeholder]` narration per scene role — replace
+every placeholder with real script before rendering. Urdu templates
+default to Urdu language/accent/voice characters with RTL captions;
+write their narration in Urdu script, not Roman Urdu. Precedence:
+**scene field > plan field > template default**, and CLI `--template`
+beats the plan's `template`. Legacy `"template": "explainer"|"story"`
+still means layout only. Any template default can be overridden per
+plan/scene, so the same template never has to look identical twice.
+
+## Reels Designs (short-form design layer)
+
+1,120 original design recipes in 20 families × 56 variants: hook-heavy,
+listicle-viral, story-reel, facts-reel, quiz-reel, motivational-reel,
+comedy-reel, horror-reel, educational-reel, ads-reel, news-reel,
+urdu-reel, kids-reel, sports-reel, business-reel, comparison-reel,
+countdown-reel, quote-reel, tutorial-reel, dialogue-reel. Signature ids
+are the plain family names; variants append a suffix
+(`urdu-reel-bold`, `listicle-viral-neon`).
+
+A reels design layers over a template (or a plain plan) and renders:
+a hook title card on scene 1 (big-title, question, number-list, myth,
+before-after, warning, secret, ranking, confession, challenge,
+result-first, story-open), word-timed captions in the preset style
+(karaoke-highlight, pop-word, bold-center, bottom-bar, typewriter,
+bounce, outline, shadow-box, sticker, minimal-lower), a layout
+(full-character, split-top-bottom, character-corner, text-hero,
+comparison-split with BEFORE/AFTER labels, list-reveal, quote-center,
+dialogue-split), a progress indicator (bar, segments, dots, numbers,
+ring, none), number badges on list/facts/quiz/countdown families, a
+CTA end card in the last scene (follow, comment-keyword, save, share,
+part-2, loop, question), safe-zone padding
+(universal/tiktok/reels/shorts) keeping captions/hook/CTA away from
+common platform UI areas, and deterministic punch-in beats.
+
+```bash
+node scripts/list.mjs reels-designs [family]            # browse
+node scripts/make.mjs plan.json --reels-design listicle-viral
+node scripts/template.mjs urdu-kahani --topic "ایک چھوٹی چڑیا" --reels-design urdu-reel --out plan.json
+```
+
+Or set `"reelsDesign": "urdu-reel"` in the plan. Precedence:
+**scene field > plan field > reels design > template default**; CLI
+`--reels-design` beats the plan value. Explicit overrides:
+`hookText`, `hookStyle`, `captionStyle`, `reelsLayout`,
+`progressStyle`, `ctaStyle`, `ctaText`, `ctaKeyword` (comment-keyword
+CTA text), `safeZone` — plan-level, plus per-scene `captionStyle`,
+`reelsLayout`, `hookStyle`. Write `hookText` short enough to read
+muted in two seconds; the CTA card shows in the final seconds, so the
+last scene's narration should say the same ask. Urdu reels: narration
+in Urdu script, captions stay RTL inside the safe zone.
+
+Honest limits: presets are recipes composed from the registries, not
+1,120 hand-drawn designs. They do not guarantee views, reach or any
+algorithm result — never promise virality. Safe zones are conservative
+design approximations, not official platform specifications; platform
+interfaces change. Caption word timing inside a sentence is
+interpolated as elsewhere.
 
 ## Characters
 
@@ -567,27 +660,47 @@ the MP4.
 
 ## Voices
 
-**151 free voices**, two engines, all local, no pitch-shifted variants
+**218 free voices**, several engines, all local, no pitch-shifted variants
 counted:
 
 - **Kokoro-82M (54, Apache-2.0):** American English 20, British
   English 8, Mandarin Chinese 8, Japanese 5, Hindi 4, Spanish 3,
   Brazilian Portuguese 3, Italian 2, French 1; 29 female, 25 male.
-- **Piper (97, license-audited):** Urdu 2 (Fasih male, Aegis female,
-  MIT), English 17, Dutch 9, Spanish 7, Ukrainian 5, German/
+- **Piper (134, license-audited):** Urdu 2 (Fasih male, Aegis female,
+  MIT), English 54 (incl. 37 documented regional-accent speakers:
+  VCTK Scottish/Irish/Northern Irish/Welsh/Canadian/South African/
+  Australian/New Zealand/Indian/New York/Southern US/Northern &
+  Southern English, Jenny (Dioco) Irish, Australian LibriVox),
+  Dutch 9, Spanish 7, Ukrainian 5, German/
   French/Polish/Portuguese/Persian 4 each, and 25 more languages. Only voices
   whose license clearly permits free redistribution and commercial use
-  are included (CC0 47, CC BY 4.0 33, public domain 7, Apache-2.0 6,
-  MIT 2, CC BY 3.0 1, Unlicense 1; CC BY attribution is recorded per
-  voice in the registry). 95 catalog models were excluded —
+  are included (CC0, CC BY, public domain, Apache-2.0, MIT,
+  Unlicense, plus Jenny (Dioco) under her attribution license —
+  commercial use permitted, voice credited as "Jenny (Dioco)";
+  attribution is recorded per voice in the registry). 95 catalog
+  models were excluded —
   non-commercial, ShareAlike, copyleft, or unclear licenses; full audit
-  in `demo/voices/piper-license-audit.md`. Hindi/Turkish/Indonesian
-  Piper voices are non-commercial, so they are NOT included (Kokoro
-  Hindi voices remain).
+  in `demo/voices/piper-license-audit.md`. Hindi/Indonesian Piper
+  voices are non-commercial, so they are NOT included (native Hindi
+  comes from Indic Tiny Devanagari voices below; Kokoro Hindi voices
+  remain for Hindi-accent English).
+- **Missing-languages voices (30, audits
+  `demo/languages-missing/audit.md`,
+  `demo/hindi-japanese-native/audit.md`):** Hindi, Bengali, Tamil, Marathi,
+  Gujarati, Punjabi, Malayalam, Kannada, Odia, Assamese female+male
+  (Indic Tiny TTS `indic-<code>-female/male`, CC-BY-4.0 acoustic
+  weights trained on AI4Bharat Rasa / LIMMITS-SYSPIN + MIT Vocos
+  vocoder; native script only — digits/Latin words are dropped, write
+  numbers as words; the repos' CC-BY-SA romanised tables are NOT
+  used), Turkish 9 (Enpe AI TTS `enpe-tr-kadin_1..4/erkek_1..5`,
+  Apache-2.0, numbers spelled out), Galician male Brais
+  (`nos-gl-brais`, Proxecto Nós, Apache-2.0/CC BY 4.0). Models
+  download on first use (~37–132 MB).
 
 Browse: `node scripts/list.mjs voices` (filter by language prefix, e.g.
 `voices ur`, or by engine `voices piper`). Registry:
-`scripts/lib/voice.mjs` + `scripts/lib/voice-piper.mjs`. Samples:
+`scripts/lib/voice.mjs` + `scripts/lib/voice-piper.mjs` +
+`scripts/lib/voice-languages-extra.mjs`. Samples:
 `demo/voices/samples/`; test videos `demo/voices/voices-test.mp4` and
 `demo/voices/piper-test.mp4`.
 
@@ -616,7 +729,7 @@ recorded narration is supported via `--audio file.wav` on `make.mjs`
 
 ## Voice characters
 
-**1,216 voice characters** — original presets over the 151 base
+**1,216 voice characters** — original presets over the base
 voices: base voice + pitch (semitones) + speed + formant mode + EQ
 profile + effect chain + volume trim, applied as FFmpeg
 post-processing (`scripts/lib/audio-fx.mjs`; rubberband pitch when
@@ -646,7 +759,7 @@ How to use:
 - Urdu characters (48, family `urdu`) are built on the Fasih/Aegis
   Piper bases: write narration in Urdu script.
 
-Honest limits: parametric presets over 151 base voices, not 1,216
+Honest limits: parametric presets over the base voices, not 1,216
 real people, and no real person is imitated. Heavy pitch shifts
 (cartoon/monster/young-cartoon) sound artificial by design.
 Young-cartoon voices are pitched adult voices, never real children.
@@ -655,7 +768,7 @@ main narration if the family is extreme (monster, whisper, radio).
 
 ## Tones
 
-**1,144 tones** — a modifier layer on ANY of the 151 base voices or
+**1,144 tones** — a modifier layer on ANY base voice or
 1,216 voice characters: pitch/speed deltas + post-loudnorm volume
 trim + a second EQ profile + a second effect chain + a pause profile
 (real silence inserted at commas/periods, incl. Urdu ، ۔), merged
@@ -751,11 +864,11 @@ approximations, not true convolution reverb of a real room.
 
 ## Accents
 
-**1,376 accent presets** — a real base voice (the accent identity
+**2,216 accent presets** — a real base voice (the accent identity
 comes from that voice) + prosody/EQ shaping + a delivery style
 (news, story, teacher, ads, friendly, formal, energetic, calm,
-documentary, podcast, greeting, kids-story). 41 families built ONLY
-from accents/languages actually present in the 151 voices: american
+documentary, podcast, greeting, kids-story). 67 families built ONLY
+from accents/languages actually present in the voice registry: american
 112, british 80, urdu-pakistani 64, spanish-spain/chinese-english/
 portuguese-brazil/german 56 each, french/dutch/ukrainian/persian 48
 each, indian-english/japanese-english/italian/polish 40 each,
@@ -763,14 +876,24 @@ spanish-mexico/flemish/russian/hungarian/kazakh 32 each,
 arabic-jordan/czech/norwegian/swedish/telugu/basque 24 each, and
 bulgarian/welsh/danish/greek/estonian/finnish/lithuanian/latvian/
 nepali/romanian/slovak/slovenian/albanian/uzbek/vietnamese 16 each.
+Missing-accents families (documented speakers only, audit in
+`demo/accents-missing/audit.md`): australian 64, scottish/irish/
+canadian 48 each, south-african/southern-us 40 each,
+northern-irish/indian-native/new-york/northern-english 32 each,
+welsh-english/new-zealand/southern-english 16 each.
+Native-text families: hindi-native 40 (Devanagari), japanese-native
+40 (kana/kanji, flat pitch accent) — distinct from indian-english /
+japanese-english (same Kokoro voices, English text).
 Signature ids: `american`, `american-narrator`, `american-news`,
-`british`, `british-narrator`, `british-news`, `pakistani-urdu`,
-`pakistani-urdu-female`, `urdu-news`, `urdu-teacher`,
-`indian-english`, `spanish-accent`, `french-accent`, `german-accent`,
-`japanese-accent`, `arabic-accent`, `persian`. Browse:
-`node scripts/list.mjs accents [family]`. Registry:
-`scripts/lib/voice-accent.mjs`. Sampler, sheet and test video:
-`demo/accents/`.
+`british`, `british-narrator`, `british-news`, `scottish`, `irish`,
+`australian`, `canadian`, `south-african`, `new-york`,
+`southern-us`, `northern-irish`, `welsh-english`, `new-zealand`,
+`pakistani-urdu`, `pakistani-urdu-female`, `urdu-news`,
+`urdu-teacher`, `indian-english`, `spanish-accent`, `french-accent`,
+`german-accent`, `japanese-accent`, `arabic-accent`, `persian`.
+Browse: `node scripts/list.mjs accents [family]`. Registry:
+`scripts/lib/voice-accent.mjs`. Samplers, sheets and test videos:
+`demo/accents/` and `demo/accents-missing/`.
 
 How to use: `"accent": "<id>"` at plan level, override per scene
 (`accent2` for `speaker: "character2"`), or `--accent <id>`.
@@ -788,29 +911,38 @@ Piper voice is only an accented attempt (the `german-accent` /
 `arabic-accent` signatures are labelled for it) — quality varies,
 test first.
 
-Honest limits: shaping cannot turn an American voice into a true
-Australian, Scottish, Irish, Canadian, South African, Texan/Southern
-US, New York or Cockney accent — no base voice in the registry has
-those accents, so they are NOT offered (nor native-text Hindi,
-Bengali, Tamil, Turkish, Indonesian, Korean or Thai). Accent
-presets are delivery/prosody variants over real voices, not new
-speakers.
+Honest limits: Australian, Scottish, Irish, Canadian, South
+African, New York and Southern US accents now come from real
+documented speakers (VCTK speaker table, Alba corpus, Jenny
+(Dioco), Australian LibriVox model whose accent was judged by ear
+by its maintainer). Still NOT offered: Texan (Southern US voices
+are North Carolina/Alabama/Tennessee, not Texas) and Cockney (no
+documented Cockney speaker in license-safe sources) — never fake
+them with shaping (nor native-text Indonesian, Korean or Thai). Bengali/Tamil/Turkish/Marathi/Gujarati/Punjabi/Malayalam/
+Kannada/Odia/Assamese/Galician accent families are native-text only. Accent presets are delivery/prosody
+variants over real voices, not new speakers.
 
 ## Languages
 
-**38 languages, 1,368 language presets** — derived only from the
-151 real voices. **36 languages speak native text** (Piper/espeak
-phonemization): English, Urdu, Spanish, German, French, Dutch,
+**49 languages, 1,768 language presets** — derived only from the
+218 real voices. **All 49 languages speak native text**: English, Urdu,
+Hindi, Japanese,
+Bengali, Tamil, Turkish, Marathi, Gujarati, Punjabi, Malayalam,
+Kannada, Odia, Assamese, Galician, Spanish, German, French, Dutch,
 Ukrainian, Portuguese, Chinese, Persian, Polish, Hungarian, Kazakh,
 Italian, Arabic, Russian, Czech, Swedish, Norwegian, Telugu, Basque,
 Bulgarian, Welsh, Danish, Greek, Estonian, Finnish, Lithuanian,
 Latvian, Nepali, Romanian, Slovak, Slovenian, Albanian, Uzbek,
 Vietnamese. Write the narration in that language and script and it is
-spoken natively. **Hindi and Japanese are accent-only**: their Kokoro
-voices speak English narration in that accent — native-script text
-does not work (verified: Devanagari through the English phonemizer
-collapses to a blip). Bengali, Tamil, Turkish, Indonesian, Korean and
-Thai are not supported (no base voice). Browse:
+spoken natively. Hindi uses Indic Tiny Devanagari voices; Japanese
+uses the Kokoro jf_*/jm_kumo voices with kuromoji dictionary readings
++ kana→phoneme rules (dictionary pronunciation, flat/approximate
+pitch accent; unknown kanji/Latin words are skipped with a warning —
+write them in kana). English text on the Hindi/Japanese Kokoro
+voices stays accent-English (`hindi-english-narrator`,
+`japanese-english-narrator` presets). Indonesian, Korean, Thai, Malay, Filipino,
+Pashto, Sindhi and Sinhala are not supported (no license-safe small
+native voice found; audit `demo/languages-missing/audit.md`). Browse:
 `node scripts/list.mjs languages` (code, name, native name, voice
 count, native-text yes/no, direction) and
 `node scripts/list.mjs language-presets [code]`. Registry:
@@ -836,7 +968,10 @@ after accent shaping and combines with `voiceCharacter`, `tone` and
 routes it to a native voice: Arabic script is split into Urdu /
 Persian / Arabic by distinctive letters (ے ھ ٹ ڈ ڑ vs پ چ گ ژ),
 Cyrillic into Kazakh / Ukrainian / Bulgarian / Russian, Devanagari
-Hindi/Nepali, plus Greek, Telugu, Han (Chinese) and kana (Japanese).
+Marathi/Nepali/Hindi, Bengali script Bengali/Assamese, plus Tamil,
+Gujarati, Gurmukhi (Punjabi), Malayalam, Kannada, Odia, Greek,
+Telugu, Han (Chinese) and kana (Japanese). Turkish/Galician are
+Latin-script heuristics (ğ/ş/ı + stopwords).
 Latin-script languages are only a diacritic/stopword heuristic and
 default to English — set the code explicitly for Spanish/French/etc.
 If the narration script clearly mismatches the chosen language, the
@@ -846,8 +981,31 @@ highlighting follows the spoken order.
 
 Honest limits: Piper native quality varies by voice (some are quiet
 or robotic; test before main narration); Kokoro non-English voices
-are accented English, never native; language presets are delivery
+are accented English except Japanese (native kana/kanji text via
+kuromoji/IPADIC dictionary readings, flat pitch accent, unknown
+kanji/Latin words skipped); Hindi native is Indic Tiny Devanagari
+(digits/Latin words dropped — write numbers as words; romanised
+Hindi unsupported, the CC-BY-SA romanised tables are not used);
+language presets are delivery
 variants over real voices, not new speakers.
+
+
+## MCP Version (OpenAnimate as tools)
+
+This skill also ships a local MCP server (`mcp/server.mjs`, stdio, no
+API keys/hosting) so MCP-capable tools can call OpenAnimate directly:
+`openanimate_list_categories`, `openanimate_search_presets`,
+`openanimate_get_preset`, `openanimate_scaffold_plan`,
+`openanimate_validate_plan`, `openanimate_create_video`,
+`openanimate_text_to_speech`, `openanimate_doctor`.
+
+If you are an AI tool with these MCP tools available, prefer them over
+shelling out: list categories → search presets for template/voice/
+language ids → scaffold a plan → write real narration (replace every
+[placeholder]) → validate → create_video. Rendering takes minutes;
+first use downloads the free voice model. Setup configs for Claude
+Code, Cursor, Claude Desktop, Antigravity, VS Code and Codex are in
+`mcp/README.md`; live test in `demo/mcp/test-mcp.mjs`.
 
 
 ## Troubleshooting

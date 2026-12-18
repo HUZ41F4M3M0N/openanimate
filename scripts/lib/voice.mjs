@@ -485,7 +485,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "ja",
-    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Japanese narration (kana/kanji text, flat pitch accent) or Japanese-accented English; test before main narration"
   },
   {
     "id": "jf_gongitsune",
@@ -497,7 +497,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "ja",
-    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Japanese narration (kana/kanji text, flat pitch accent) or Japanese-accented English; test before main narration"
   },
   {
     "id": "jf_nezumi",
@@ -509,7 +509,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "ja",
-    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Japanese narration (kana/kanji text, flat pitch accent) or Japanese-accented English; test before main narration"
   },
   {
     "id": "jf_tebukuro",
@@ -521,7 +521,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "ja",
-    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Japanese narration (kana/kanji text, flat pitch accent) or Japanese-accented English; test before main narration"
   },
   {
     "id": "jm_kumo",
@@ -533,7 +533,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "ja",
-    "recommendedUse": "Japanese-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Japanese narration (kana/kanji text, flat pitch accent) or Japanese-accented English; test before main narration"
   },
   {
     "id": "pf_dora",
@@ -669,11 +669,19 @@ export const KOKORO_VOICES = [
   }
 ];
 
-import { PIPER_VOICES } from "./voice-piper.mjs";
-export { PIPER_VOICES };
+import { PIPER_VOICES as PIPER_BASE_VOICES } from "./voice-piper.mjs";
+import { ACCENT_EXTRA_VOICES } from "./voice-accents-extra.mjs";
+import { LANGUAGE_EXTRA_VOICES } from "./voice-languages-extra.mjs";
+export const PIPER_VOICES = [...PIPER_BASE_VOICES, ...ACCENT_EXTRA_VOICES];
 // Kokoro entries predate the engine field; stamp it here.
 for (const v of KOKORO_VOICES) { v.engine = "kokoro"; v.license = "Apache-2.0"; }
-export const VOICES = [...KOKORO_VOICES, ...PIPER_VOICES];
+// Japanese voice data credits (Step 5 audit, 2026-12-18): jf_gongitsune,
+// jf_nezumi, jf_tebukuro and jm_kumo derive from Koniwa "tnc" data,
+// CC BY 3.0 — attribution required (recorded here and in README/SKILL
+// credits). jf_alpha carries no such credit. Native Japanese text runs
+// through kuromoji (Apache-2.0) + IPADIC dictionary data (NAIST/ICOT
+// notice) — see lib/japanese-g2p.mjs.
+export const VOICES = [...KOKORO_VOICES, ...PIPER_VOICES, ...LANGUAGE_EXTRA_VOICES];
 
 export const DEFAULT_VOICE = "af_heart";
 

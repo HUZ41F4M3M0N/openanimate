@@ -1,0 +1,272 @@
+[
+  {
+    "label": "english-ref",
+    "code": "en",
+    "voice": "af_heart",
+    "text": "Hello everyone, today we will listen to a beautiful story.",
+    "duration": 4.025,
+    "meanDb": -23.2,
+    "maxDb": 0
+  },
+  {
+    "label": "urdu-ref",
+    "code": "ur",
+    "voice": "piper-ur_PK-fasih",
+    "text": "السلام علیکم! آج ہم ایک خوبصورت کہانی سنیں گے۔",
+    "duration": 2.879274,
+    "meanDb": -15.5,
+    "maxDb": -0.6
+  },
+  {
+    "label": "bengali-female",
+    "code": "bn",
+    "voice": "indic-bn-female",
+    "text": "সবাইকে শুভেচ্ছা, আজ আমরা একটি সুন্দর গল্প শুনব।",
+    "duration": 4.064,
+    "meanDb": -19.2,
+    "maxDb": -1
+  },
+  {
+    "label": "bengali-male",
+    "code": "bn",
+    "voice": "indic-bn-male",
+    "text": "সবাইকে শুভেচ্ছা, আজ আমরা একটি সুন্দর গল্প শুনব।",
+    "duration": 3.786667,
+    "meanDb": -18.6,
+    "maxDb": -1
+  },
+  {
+    "label": "tamil-female",
+    "code": "ta",
+    "voice": "indic-ta-female",
+    "text": "அனைவருக்கும் வணக்கம், இன்று நாம் ஒரு அழகான கதையைக் கேட்போம்.",
+    "duration": 3.872,
+    "meanDb": -15.8,
+    "maxDb": -1
+  },
+  {
+    "label": "tamil-male",
+    "code": "ta",
+    "voice": "indic-ta-male",
+    "text": "அனைவருக்கும் வணக்கம், இன்று நாம் ஒரு அழகான கதையைக் கேட்போம்.",
+    "duration": 3.626667,
+    "meanDb": -18.5,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-female",
+    "code": "tr",
+    "voice": "enpe-tr-kadin_1",
+    "text": "Herkese merhaba, bugün güzel bir hikaye dinleyeceğiz.",
+    "duration": 3.925333,
+    "meanDb": -15.7,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-male",
+    "code": "tr",
+    "voice": "enpe-tr-erkek_1",
+    "text": "Herkese merhaba, bugün güzel bir hikaye dinleyeceğiz.",
+    "duration": 3.392,
+    "meanDb": -16,
+    "maxDb": -1
+  },
+  {
+    "label": "marathi-female",
+    "code": "mr",
+    "voice": "indic-mr-female",
+    "text": "सर्वांना नमस्कार, आज आपण एक सुंदर कथा ऐकणार आहोत.",
+    "duration": 5.098667,
+    "meanDb": -17.5,
+    "maxDb": -1
+  },
+  {
+    "label": "marathi-male",
+    "code": "mr",
+    "voice": "indic-mr-male",
+    "text": "सर्वांना नमस्कार, आज आपण एक सुंदर कथा ऐकणार आहोत.",
+    "duration": 4.384,
+    "meanDb": -22,
+    "maxDb": -1
+  },
+  {
+    "label": "gujarati-female",
+    "code": "gu",
+    "voice": "indic-gu-female",
+    "text": "બધાને નમસ્કાર, આજે આપણે એક સુંદર વાર્તા સાંભળીશું.",
+    "duration": 4.597333,
+    "meanDb": -21.1,
+    "maxDb": -1
+  },
+  {
+    "label": "gujarati-male",
+    "code": "gu",
+    "voice": "indic-gu-male",
+    "text": "બધાને નમસ્કાર, આજે આપણે એક સુંદર વાર્તા સાંભળીશું.",
+    "duration": 4.096,
+    "meanDb": -17.3,
+    "maxDb": -1
+  },
+  {
+    "label": "punjabi-female",
+    "code": "pa",
+    "voice": "indic-pa-female",
+    "text": "ਸਾਰਿਆਂ ਨੂੰ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਅੱਜ ਅਸੀਂ ਇੱਕ ਸੋਹਣੀ ਕਹਾਣੀ ਸੁਣਾਂਗੇ.",
+    "duration": 5.536,
+    "meanDb": -22.1,
+    "maxDb": -1
+  },
+  {
+    "label": "punjabi-male",
+    "code": "pa",
+    "voice": "indic-pa-male",
+    "text": "ਸਾਰਿਆਂ ਨੂੰ ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ, ਅੱਜ ਅਸੀਂ ਇੱਕ ਸੋਹਣੀ ਕਹਾਣੀ ਸੁਣਾਂਗੇ.",
+    "duration": 5.813333,
+    "meanDb": -22.9,
+    "maxDb": -1
+  },
+  {
+    "label": "malayalam-female",
+    "code": "ml",
+    "voice": "indic-ml-female",
+    "text": "എല്ലാവർക്കും നമസ്കാരം, ഇന്ന് നമ്മൾ ഒരു മനോഹരമായ കഥ കേൾക്കും.",
+    "duration": 4.458667,
+    "meanDb": -18.8,
+    "maxDb": -1
+  },
+  {
+    "label": "malayalam-male",
+    "code": "ml",
+    "voice": "indic-ml-male",
+    "text": "എല്ലാവർക്കും നമസ്കാരം, ഇന്ന് നമ്മൾ ഒരു മനോഹരമായ കഥ കേൾക്കും.",
+    "duration": 3.744,
+    "meanDb": -19.2,
+    "maxDb": -1
+  },
+  {
+    "label": "kannada-female",
+    "code": "kn",
+    "voice": "indic-kn-female",
+    "text": "ಎಲ್ಲರಿಗೂ ನಮಸ್ಕಾರ, ಇಂದು ನಾವು ಒಂದು ಸುಂದರವಾದ ಕಥೆಯನ್ನು ಕೇಳುತ್ತೇವೆ.",
+    "duration": 6.346667,
+    "meanDb": -14,
+    "maxDb": -1
+  },
+  {
+    "label": "kannada-male",
+    "code": "kn",
+    "voice": "indic-kn-male",
+    "text": "ಎಲ್ಲರಿಗೂ ನಮಸ್ಕಾರ, ಇಂದು ನಾವು ಒಂದು ಸುಂದರವಾದ ಕಥೆಯನ್ನು ಕೇಳುತ್ತೇವೆ.",
+    "duration": 4.416,
+    "meanDb": -18,
+    "maxDb": -1
+  },
+  {
+    "label": "odia-female",
+    "code": "or",
+    "voice": "indic-or-female",
+    "text": "ସମସ୍ତଙ୍କୁ ନମସ୍କାର, ଆଜି ଆମେ ଏକ ସୁନ୍ଦର କାହାଣୀ ଶୁଣିବା।",
+    "duration": 4.213333,
+    "meanDb": -21.2,
+    "maxDb": -1
+  },
+  {
+    "label": "odia-male",
+    "code": "or",
+    "voice": "indic-or-male",
+    "text": "ସମସ୍ତଙ୍କୁ ନମସ୍କାର, ଆଜି ଆମେ ଏକ ସୁନ୍ଦର କାହାଣୀ ଶୁଣିବା।",
+    "duration": 4,
+    "meanDb": -19.6,
+    "maxDb": -1
+  },
+  {
+    "label": "assamese-female",
+    "code": "as",
+    "voice": "indic-as-female",
+    "text": "সকলোকে নমস্কাৰ, আজি আমি এটা ধুনীয়া কাহিনী শুনিম।",
+    "duration": 4.096,
+    "meanDb": -20.4,
+    "maxDb": -1
+  },
+  {
+    "label": "assamese-male",
+    "code": "as",
+    "voice": "indic-as-male",
+    "text": "সকলোকে নমস্কাৰ, আজি আমি এটা ধুনীয়া কাহিনী শুনিম।",
+    "duration": 4.064,
+    "meanDb": -20.2,
+    "maxDb": -1
+  },
+  {
+    "label": "galician-male",
+    "code": "gl",
+    "voice": "nos-gl-brais",
+    "text": "Ola a todos, hoxe imos escoitar unha historia moi bonita.",
+    "duration": 3.776,
+    "meanDb": -18.6,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-kadin_2",
+    "code": "tr",
+    "voice": "enpe-tr-kadin_2",
+    "text": "Merhaba, ben OpenAnimate ile konuşuyorum.",
+    "duration": 2.901333,
+    "meanDb": -20.1,
+    "maxDb": -0.7
+  },
+  {
+    "label": "turkish-kadin_3",
+    "code": "tr",
+    "voice": "enpe-tr-kadin_3",
+    "text": "Merhaba, ben OpenAnimate ile konuşuyorum.",
+    "duration": 2.965333,
+    "meanDb": -16.3,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-kadin_4",
+    "code": "tr",
+    "voice": "enpe-tr-kadin_4",
+    "text": "Merhaba, ben OpenAnimate ile konuşuyorum.",
+    "duration": 3.050667,
+    "meanDb": -16.3,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-erkek_2",
+    "code": "tr",
+    "voice": "enpe-tr-erkek_2",
+    "text": "Merhaba, ben OpenAnimate ile konuşuyorum.",
+    "duration": 3.114667,
+    "meanDb": -19.2,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-erkek_3",
+    "code": "tr",
+    "voice": "enpe-tr-erkek_3",
+    "text": "Merhaba, ben OpenAnimate ile konuşuyorum.",
+    "duration": 3.082667,
+    "meanDb": -20.4,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-erkek_4",
+    "code": "tr",
+    "voice": "enpe-tr-erkek_4",
+    "text": "Merhaba, ben OpenAnimate ile konuşuyorum.",
+    "duration": 3.146667,
+    "meanDb": -18.2,
+    "maxDb": -1
+  },
+  {
+    "label": "turkish-erkek_5",
+    "code": "tr",
+    "voice": "enpe-tr-erkek_5",
+    "text": "Merhaba, ben OpenAnimate ile konuşuyorum.",
+    "duration": 2.538667,
+    "meanDb": -22.9,
+    "maxDb": -1
+  }
+]

@@ -15,6 +15,10 @@ import { isValidTone, toneError } from "./voice-tone.mjs";
 import { controlErrors } from "./voice-control.mjs";
 import { isValidAccent, accentError } from "./voice-accent.mjs";
 import { isValidLanguage, languageError, getLanguage, getLanguagePreset, detectLanguage } from "./language.mjs";
+import { applyVideoTemplate, isValidVideoTemplate, videoTemplateError } from "./video-template.mjs";
+import { applyReelsDesign, isValidReelsDesign, reelsDesignError,
+  REELS_HOOK_STYLES, REELS_CAPTION_STYLES, REELS_LAYOUTS,
+  REELS_PROGRESS_STYLES, REELS_CTA_STYLES, REELS_SAFE_ZONES } from "./reels-design.mjs";
 
 export const run = promisify(execFile);
 
@@ -78,14 +82,49 @@ export function chunkText(text, maxWords = 14) {
   return chunks.length ? chunks : [String(text).trim()];
 }
 
-export function validatePlan(plan) {
+export function validatePlan(rawPlan, opts = {}) {
   const errors = [];
-  if (!plan || typeof plan !== "object") errors.push("plan must be a JSON object");
+  if (!rawPlan || typeof rawPlan !== "object") errors.push("plan must be a JSON object");
+  // Video template recipe ("template": "<id>") fills defaults first;
+  // legacy "explainer"/"story" still mean layout only. Reels design
+  // ("reelsDesign": "<id>") layers on top: scene > plan > reels design
+  // > template default (explicitPlan keeps the user's own fields apart
+  // from template-filled ones). CLI ids beat plan ids.
+  let plan = rawPlan;
+  const cliTemplate = opts.cliTemplate || null;
+  if (cliTemplate) {
+    if (!isValidVideoTemplate(cliTemplate)) errors.push(videoTemplateError(cliTemplate));
+    else plan = applyVideoTemplate(rawPlan, cliTemplate);
+  } else if (rawPlan?.template && !["explainer", "story"].includes(rawPlan.template)) {
+    if (!isValidVideoTemplate(rawPlan.template)) errors.push(videoTemplateError(rawPlan.template));
+    else plan = applyVideoTemplate(rawPlan);
+  } else if (rawPlan?.templateId) {
+    if (!isValidVideoTemplate(rawPlan.templateId)) errors.push(videoTemplateError(rawPlan.templateId));
+    else plan = applyVideoTemplate(rawPlan);
+  }
+  const cliReelsDesign = opts.cliReelsDesign || null;
+  const reelsId = cliReelsDesign || rawPlan?.reelsDesign || null;
+  if (reelsId) {
+    if (!isValidReelsDesign(reelsId)) errors.push(reelsDesignError(reelsId));
+    else plan = applyReelsDesign(plan, cliReelsDesign, rawPlan);
+  }
+  // Reels field validation (explicit values; preset values are valid
+  // by construction).
+  const reelsField = (value, allowed, label) => {
+    if (value != null && !allowed.includes(value))
+      errors.push(`${label} must be one of ${allowed.join("|")}`);
+  };
+  reelsField(rawPlan?.hookStyle, REELS_HOOK_STYLES, "hookStyle");
+  reelsField(rawPlan?.reelsLayout, REELS_LAYOUTS, "reelsLayout");
+  reelsField(rawPlan?.progressStyle, REELS_PROGRESS_STYLES, "progressStyle");
+  reelsField(rawPlan?.ctaStyle, REELS_CTA_STYLES, "ctaStyle");
+  if (rawPlan?.safeZone != null && !REELS_SAFE_ZONES[rawPlan.safeZone])
+    errors.push(`safeZone must be one of ${Object.keys(REELS_SAFE_ZONES).join("|")}`);
+  const captionStyles = [...REELS_CAPTION_STYLES, "big-bold", "word-highlight", "minimal"];
+  reelsField(rawPlan?.captionStyle, captionStyles, "captionStyle");
   const styleIds = STYLES.map((s) => s.id);
   const styleHint = `${styleIds.length} styles; list ids with: node scripts/list.mjs styles`;
   const template = plan?.template || (["explainer", "story"].includes(plan?.style) ? plan.style : "explainer");
-  if (plan?.template && !["explainer", "story"].includes(plan.template))
-    errors.push('template must be "explainer" or "story"');
   if (plan?.style && !["explainer", "story"].includes(plan.style) && !isValidStyle(plan.style))
     errors.push(`unknown style "${plan.style}" — use "explainer"/"story" for the template, or a drawing style id (${styleHint})`);
   if (plan?.look && !isValidStyle(plan.look))
@@ -153,6 +192,9 @@ export function validatePlan(plan) {
       errors.push(`scene ${i + 1}: voiceGender must be "male" or "female"`);
     if (s.speaker && !["character", "character2"].includes(s.speaker))
       errors.push(`scene ${i + 1}: speaker must be "character" or "character2"`);
+    reelsField(s.hookStyle, REELS_HOOK_STYLES, `scene ${i + 1} hookStyle`);
+    reelsField(s.reelsLayout, REELS_LAYOUTS, `scene ${i + 1} reelsLayout`);
+    reelsField(s.captionStyle, captionStyles, `scene ${i + 1} captionStyle`);
     errors.push(...controlErrors(s, `scene ${i + 1}`));
     errors.push(...shapeErrors(s.shapes, `scene ${i + 1}`));
     errors.push(...animationErrors(plan, s, `scene ${i + 1}`));

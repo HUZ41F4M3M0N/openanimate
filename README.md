@@ -8,11 +8,56 @@ own computer. No paid APIs, no API keys, no watermarks. Free forever.
 Works in **Claude Code, Antigravity, Codex, Cursor** and other tools that
 support the open Agent Skills (SKILL.md) format.
 
+📖 **New here? Read the [OpenAnimate Guide v3](OpenAnimate-Guide-v3.pdf)** — beginner setup, templates, reels designs, voices, 49 languages and MCP configs, step by step.
+
 ## What you get
 
 - **Two styles:** Explainer/List (big headlines, numbered sections,
   presenter character) and Story (flat illustrated scenes, bold
   word-by-word captions).
+- **1,148 video templates** — ready-made recipes across 41 families
+  (story/kahani, listicle, explainer, ads, news, motivational,
+  educational, comedy, horror, romantic, sports, business, Urdu
+  kahani, Urdu motivational, calm reminder, kids, quiz, facts,
+  comparison, before/after, biography, history, science, tech review,
+  finance tips, health tips, travel, food, gaming, movie review, book
+  summary, quote, riddle, dialogue duo, interview, tutorial,
+  myth-busting, countdown, ranking, timeline, case study), 28 moods
+  each. A template is a tested combination of character, background,
+  design, theme, style, animations, voice character, tone, controls,
+  accent and language, plus a scene structure (hook → … → CTA) and
+  narration guidance — not 1,148 hand-drawn designs, and the narration
+  is still written by you/your AI. Use `"template": "urdu-kahani"` in
+  a plan or `--template listicle` on the CLI (scene > plan > template
+  precedence; legacy `"explainer"`/`"story"` still mean layout only),
+  scaffold a starter plan with
+  `node scripts/template.mjs urdu-kahani --topic "your topic"`, and
+  browse with `node scripts/list.mjs templates [family]`. Sheet:
+  `demo/templates/templates-sheet.png`; test videos in
+  `demo/templates/out/`.
+- **1,120 Reels Designs** — original short-form design recipes across
+  20 families (hook-heavy, listicle, story, facts, quiz, motivational,
+  comedy, horror, educational, ads, news, Urdu, kids, sports, business,
+  comparison, countdown, quote, tutorial, dialogue), 56 variants each.
+  A preset composes a hook title card, caption style (karaoke highlight,
+  pop-word, bold centre, bottom bar, typewriter, bounce, outline,
+  shadow box, sticker, minimal lower), layout (full-character, split,
+  character-corner, text-hero, comparison-split, list-reveal,
+  quote-centre, dialogue-split), progress indicator (bar, segments,
+  dots, numbers, ring), CTA end card (follow, comment-keyword, save,
+  share, part-2, loop, question), a safe-zone profile
+  (universal/TikTok/Reels/Shorts), punch-in motion beats and
+  theme/style/design/animation defaults. Use `"reelsDesign":
+  "listicle-viral"` in a plan or `--reels-design urdu-reel` on the CLI;
+  it layers over a template with scene > plan > reels design > template
+  precedence, and explicit fields (`hookText`, `captionStyle`,
+  `progressStyle`, `ctaStyle`, `ctaKeyword`, `safeZone`, …) override the
+  preset. Browse with `node scripts/list.mjs reels-designs [family]`.
+  Sheet: `demo/reels-designs/reels-designs-sheet.png`; test videos in
+  `demo/reels-designs/`. These are design recipes — they do not promise
+  views, reach or any algorithm result, and safe zones are conservative
+  design approximations (platform interfaces change), not official
+  platform specifications.
 - **1,081 original characters** — 116 hand-built core cast (Pip the
   bean-bot and friends: mascots, animals, kawaii food, professions,
   fantasy, nature, objects, trending styles, blocky game avatars) plus
@@ -148,20 +193,26 @@ support the open Agent Skills (SKILL.md) format.
   `demo/animations/animations-part1.png` … `part54.png` and
   `demo/animations/animations-compose.png`; test video
   `demo/animations/animations-1063-test.mp4`.
-- **151 free local voices**, selectable per plan or per scene
+- **218 free local voices**, selectable per plan or per scene
   (`node scripts/list.mjs voices`), caption timing from measured
   speech: 54 Kokoro-82M voices (Apache-2.0; American/British English,
   Hindi, Spanish, French, Italian, Brazilian Portuguese, Japanese,
-  Mandarin) plus 97 license-audited Piper voices in 36 languages —
+  Mandarin) plus 134 license-audited Piper voices in 36 languages —
   including **Urdu** (Fasih male, Aegis female, MIT), Arabic, Persian,
-  German, Russian, Ukrainian and more. Only CC0 / public-domain /
-  Unlicense / MIT / Apache-2.0 / CC BY voices are included; 95
-  non-commercial, ShareAlike or unclear-license models were excluded
-  (audit: `demo/voices/piper-license-audit.md`). Piper models download
-  on first use per voice (~15–130 MB) into `~/.cache/openanimate/voices`.
-  Samples in `demo/voices/samples/`.
+  German, Russian, Ukrainian and more — plus 30 missing-languages
+  voices: Hindi, Bengali, Tamil, Marathi, Gujarati, Punjabi, Malayalam,
+  Kannada, Odia and Assamese female+male (Indic Tiny TTS, CC-BY-4.0
+  acoustic + MIT Vocos), Turkish 9 voices (Enpe AI TTS, Apache-2.0)
+  and Galician male Brais (Proxecto Nós, Apache-2.0/CC BY 4.0).
+  Only CC0 / public-domain / Unlicense / MIT / Apache-2.0 / CC BY
+  voices are included; non-commercial, ShareAlike or unclear-license
+  models were excluded (audits: `demo/voices/piper-license-audit.md`,
+  `demo/languages-missing/audit.md`, `demo/hindi-japanese-native/audit.md`). Models download on first use
+  (~15–132 MB) into `~/.cache/openanimate/voices`. Samples in
+  `demo/voices/samples/`, `demo/languages-missing/samples/` and
+  `demo/hindi-japanese-native/clips/`.
 - **1,216 voice characters** (`node scripts/list.mjs voice-characters`):
-  original presets over the 151 base voices — base voice + pitch +
+  original presets over the base voices — base voice + pitch +
   speed + formant + EQ + effect chain + volume, applied with FFmpeg.
   24 families: narrator 84, cartoon 84, accent-world 72, robot-ai 64,
   monster-villain 64, mascot-cute/storyteller/young-cartoon 56 each,
@@ -204,29 +255,43 @@ support the open Agent Skills (SKILL.md) format.
   about −1 dB. Honest limit: extreme pitch/speed is artificial by
   design; reverb is an FFmpeg echo approximation, not convolution.
   Sampler + sheet + test video in `demo/controls/`.
-- **1,376 accent presets** (`node scripts/list.mjs accents`): a real
+- **2,216 accent presets** (`node scripts/list.mjs accents`): a real
   base voice + prosody/EQ shaping + delivery style (news, story,
   teacher, ads, friendly, formal, energetic, calm, documentary,
-  podcast, greeting, kids-story), 41 families from accents actually
-  present in the 151 voices — American 112, British 80, Pakistani
-  Urdu 64 (native Urdu text), Indian/Japanese/Chinese-accent English,
-  Spanish, French, German, Dutch/Flemish, Ukrainian, Russian,
-  Arabic, Persian and 25 more. Signature ids: `american`, `british`,
+  podcast, greeting, kids-story), 67 families from accents actually
+  present in the voice registry — American 112, British 80, Pakistani
+  Urdu 64 (native Urdu text), Australian 64, Scottish/Irish/Canadian/
+  Turkish 48 each, South African/Southern US/Hindi-native/Japanese-native 40 each, Bengali/Tamil/
+  Northern Irish/Indian-native/New York/Northern English 32 each,
+  Marathi/Gujarati/Punjabi/Malayalam/Kannada/Odia/Assamese 24 each,
+  Welsh-English/New Zealand/Southern English/Galician 16 each, plus
+  Indian/Japanese/
+  Chinese-accent English, Spanish, French, German, Dutch/Flemish,
+  Ukrainian, Russian, Arabic, Persian and more. Signature ids:
+  `american`, `british`, `scottish`, `irish`, `australian`,
+  `canadian`, `south-african`, `new-york`, `southern-us`,
   `pakistani-urdu`, `urdu-news`, `indian-english`, `german-accent`…
   Set per plan or per scene, or `--accent`; explicit `voice` wins for
   the base while accent shaping still applies; each preset states its
-  `narrationLanguage`. Honest limit: no Australian/Scottish/Irish/
-  Canadian/South-African/Texan accent — no base voice has them, so
-  they are not offered. Sampler + sheet + test video in
-  `demo/accents/`.
-- **38 languages, 1,368 language presets**
-  (`node scripts/list.mjs languages`): 36 speak native text — write
-  Urdu, Arabic, Persian, Spanish, German, French, Dutch, Ukrainian,
-  Russian, Portuguese, Chinese and 25 more in their own script and
-  they are spoken natively (Urdu male Fasih + female Aegis, RTL
-  captions). Hindi/Japanese are accent-English only; Bengali, Tamil,
-  Turkish, Indonesian, Korean, Thai are not supported (no base
-  voice). Set `"language": "ur"` per plan/scene or `--language ur`,
+  `narrationLanguage`. Honest limit: still no Texan (Southern US is
+  NC/Alabama/Tennessee) and no Cockney — no documented license-safe
+  speaker was found, so they are not faked. Audit:
+  `demo/accents-missing/audit.md`; sampler + sheet in
+  `demo/accents-missing/`, earlier sampler in `demo/accents/`.
+- **49 languages, 1,768 language presets**
+  (`node scripts/list.mjs languages`): all 49 speak native text — write
+  Urdu, Bengali, Tamil, Turkish, Marathi, Gujarati, Punjabi,
+  Malayalam, Kannada, Odia, Assamese, Galician, Arabic, Persian,
+  Spanish, German and 32 more in their own script and they are
+  spoken natively (Urdu male Fasih + female Aegis, RTL captions).
+  Hindi (Devanagari, Indic Tiny) and Japanese (kana/kanji, Kokoro
+  voices + kuromoji dictionary readings; flat pitch accent) included;
+  English text on their Kokoro voices stays accent-English.
+  Indonesian, Korean, Thai,
+  Malay, Filipino, Pashto, Sindhi and Sinhala are not supported (no
+  license-safe small native voice found — audit in
+  `demo/languages-missing/audit.md`). Set `"language": "ur"` per
+  plan/scene or `--language ur`,
   a preset id like `urdu-female`, or `"auto"` to detect the script
   (Latin-script detection is heuristic — set the code explicitly).
   Sampler + sheet + test video in `demo/languages/`.
@@ -290,9 +355,80 @@ Or run the pipeline yourself with a plan JSON (see `examples/`):
 node scripts/make.mjs examples/explainer-openanimate.json --stills  # QA frames first
 node scripts/make.mjs examples/explainer-openanimate.json           # full render
 node scripts/qa.mjs openanimate-out/openanimate-animation-by-code.mp4
+# Or start from one of 1,148 templates:
+node scripts/list.mjs templates urdu-kahani
+node scripts/template.mjs urdu-kahani --topic "ایک چھوٹی چڑیا" --out plan.json
+node scripts/make.mjs plan.json   # after replacing the [placeholder] narration
+# Or layer a Reels Design over any plan/template:
+node scripts/list.mjs reels-designs urdu-reel
+node scripts/make.mjs plan.json --reels-design listicle-viral
 ```
 
 Output lands in `./openanimate-out/`.
+
+## MCP Version (use OpenAnimate as tools)
+
+OpenAnimate also runs as a local [MCP](https://modelcontextprotocol.io)
+server, so AI tools can call it directly as tools instead of shelling
+out to scripts. Free/open-source, no API keys, no hosting — stdio
+transport, everything renders on your own computer.
+
+**8 tools:** `openanimate_list_categories` (16 libraries, 17,376
+presets), `openanimate_search_presets`, `openanimate_get_preset`,
+`openanimate_scaffold_plan`, `openanimate_validate_plan`,
+`openanimate_create_video` (plan JSON, or topic + template + scenes →
+1080×1920 MP4 + captions, with progress notifications),
+`openanimate_text_to_speech` (218 voices, 49 languages → local `.wav`),
+`openanimate_doctor`.
+
+Setup: `npm install` once in this folder, then add to your tool
+(replace `/path/to/openanimate` with the real path). Full beginner
+steps and every config: [`mcp/README.md`](mcp/README.md).
+
+Claude Code (`.mcp.json`), Cursor (`.cursor/mcp.json`), Claude Desktop
+(`claude_desktop_config.json`), Antigravity (`mcp_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "openanimate": {
+      "command": "node",
+      "args": ["/path/to/openanimate/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+VS Code (`.vscode/mcp.json`, note `servers` not `mcpServers`):
+
+```json
+{
+  "servers": {
+    "openanimate": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/path/to/openanimate/mcp/server.mjs"]
+    }
+  }
+}
+```
+
+Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.openanimate]
+command = "node"
+args = ["/path/to/openanimate/mcp/server.mjs"]
+```
+
+No clone? `"command": "npx", "args": ["-y",
+"--package=github:Usman009990/openanimate", "openanimate-mcp"]` works,
+but the first run installs hundreds of MB of dependencies and can time
+out in some tools — the local clone is the reliable route. Rendering
+takes minutes; give `create_video` a generous client tool timeout.
+Live protocol test + rendered proof: `demo/mcp/`
+(`node demo/mcp/test-mcp.mjs`).
+
 
 ## How it works
 
@@ -318,9 +454,12 @@ generated `composition.html` in a browser and scrub it yourself.
   exact, single words can drift a fraction of a second. Short sentences
   keep it tight.
 - English Kokoro voices are strongest (af_heart grade A). Kokoro
-  narration is phonemized as English, so Kokoro Hindi/Spanish/etc.
-  voices speak English in their own accent; Piper voices speak their
-  native language/script (Urdu included). Piper quality varies by
+  narration is phonemized as English, so Kokoro Spanish/French/etc.
+  voices speak English in their own accent (Japanese Kokoro voices
+  speak native kana/kanji via kuromoji readings, flat pitch accent;
+  Hindi native uses Indic Tiny Devanagari voices, digits/Latin words
+  dropped — write numbers as words, romanised Hindi unsupported);
+  Piper voices speak their native language/script (Urdu included). Piper quality varies by
   voice and each model downloads on first use; its phonemizer
   (espeak-ng via piper-phonemize-node) is GPL-3.0, an optional separate
   component. Your own narration works via `--audio`.
@@ -333,7 +472,9 @@ generated `composition.html` in a browser and scrub it yourself.
 ## Roadmap (future, not in v1)
 
 Built-in editing · reverse-engineering helpers for
-open-source formats · MCP server wrapping the same scripts.
+open-source formats. (Done: MCP server wrapping the same
+scripts — 8 tools over local stdio, see "MCP Version" above and
+`mcp/README.md`.)
 (Done: characters library — 1,081 original characters; backgrounds
 library — 1,050 original backgrounds; designs — 1,050 layouts; themes —
 1,050 colour/font themes; styles — 1,056 drawing styles; shapes — 1,051
@@ -344,24 +485,38 @@ background motion and sticker pops. That completes the characters →
 backgrounds → designs → themes → styles → shapes → animations
 expansion, and the 1,000+ round: every category is now 1,000+
 (characters 1,081, backgrounds 1,050, designs 1,050, themes 1,050,
-styles 1,056, shapes 1,051, animations 1,063). Voice expansion: 151 real voices (54 Kokoro + 97 license-audited
-Piper, Urdu included; plan + per-scene selection) and 1,216 voice
+styles 1,056, shapes 1,051, animations 1,063). Voice expansion: 218 real voices (54 Kokoro + 134 license-audited Piper + 30
+missing-languages voices, Urdu included; plan + per-scene selection) and 1,216 voice
 characters (24 families, voiceCast auto-casting), 1,144 tones
 (22 families, pause shaping, per-scene emotion on any voice) and
 1,096 control presets plus direct volume/speed/pitch/pause/EQ/
 reverb controls (16 families, scene > CLI > plan > preset) and
-1,376 accent presets (41 families, real base voices only, Urdu
-native) and 38 languages with 1,368 language presets (36 native-
-text, Hindi/Japanese accent-English, auto script detection, RTL
-captions). That completes the voice system: voices → voice
-characters → tones → volumes/controls → accents → languages.)
+2,216 accent presets (67 families, real base voices only, Urdu
+native) and 49 languages with 1,768 language presets (49 native-
+text incl. Bengali/Tamil/Turkish/Galician/Hindi/Japanese,
+auto script detection, RTL captions). That completes the voice system: voices → voice
+characters → tones → volumes/controls → accents → languages.
+Templates: 1,148 recipes in 41 families composed from all of the
+above, with scaffold plans and narration guidance. Reels Designs:
+1,120 short-form design recipes in 20 families — hook cards, caption
+styles, layouts, progress indicators, CTA end cards, safe zones and
+punch-in beats layered over templates.)
 
 ## License
 
 MIT — see `LICENSE`. Third-party components keep their own licenses
 (HyperFrames Apache-2.0, Kokoro Apache-2.0, Piper voices per-voice
 CC0/public-domain/MIT/Apache-2.0/CC BY with attribution in the
-registry, espeak-ng phonemizer GPL-3.0 optional, Puppeteer/Chromium
+registry, Indic Tiny TTS incl. Hindi CC-BY-4.0 (acoustic, trained on
+AI4Bharat Rasa CC-BY-4.0 — credit model + Rasa) / MIT Vocos, Enpe AI Turkish Apache-2.0,
+Proxecto Nós Galician Apache-2.0/CC BY 4.0, Japanese voices
+jf_gongitsune/jf_nezumi/jf_tebukuro/jm_kumo from Koniwa "tnc" data
+CC BY 3.0, kuromoji Apache-2.0 with IPADIC dictionary data
+(mecab-ipadic-2.7.0-20070801, Copyright 2000-2003 Nara Institute of
+Science and Technology; use/reproduction/distribution permitted with
+this notice; large portions originate from ICOT Free Software —
+no warranty), espeak-ng phonemizer
+GPL-3.0 optional, Puppeteer/Chromium
 Apache-2.0/BSD, FFmpeg LGPL/GPL by build). Original character and design;
 please don't use existing mascots, logos or copyrighted music in your
 videos.

@@ -13,6 +13,7 @@ import { THEME_CSS, themeById, themeVars } from "./theme.mjs";
 import { STYLE_CSS, STYLE_FILTER_DEFS, isValidStyle, styleById, styleVars } from "./style.mjs";
 import { SHAPE_CSS, shapesLayer } from "./shape.mjs";
 import { ANIM_CSS, animRuntimeFor, sceneAnimations } from "./animation.mjs";
+import { getReelsDesign, reelsConfigFor } from "./reels-design.mjs";
 
 const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -46,7 +47,7 @@ const SKIES = {
   night: ["#0b1030", "#1c2450", "#2c3a6e"],
 };
 
-function explainerScene(scene, i, total, bg, design, shapes) {
+function explainerScene(scene, i, total, bg, design, shapes, reelsLayout) {
   const items = (scene.items || [])
     .map((it, k) => `<div class="check-item" data-stagger="${k}"><span class="tick">✓</span><span>${accent(it)}</span></div>`)
     .join("");
@@ -68,12 +69,12 @@ function explainerScene(scene, i, total, bg, design, shapes) {
     ${scene.sub ? `<p class="sub" data-stagger="2">${accent(scene.sub)}</p>` : ""}
     ${stat}${card}${cta}
     ${design ? designExtra(scene, design, i, total) : ""}
-    ${isDuoDesign(design) ? `<div class="pip-wrap2"></div>` : ""}
+    ${isDuoDesign(design) || ["dialogue-split", "comparison-split"].includes(reelsLayout) ? `<div class="pip-wrap2"></div>` : ""}
     <div class="pip-wrap" data-pose="${esc(scene.pose || "idle")}" data-expr="${esc(scene.expression || "smile")}"></div>
   </section>`;
 }
 
-function storyScene(scene, i, bg, design, total, shapes) {
+function storyScene(scene, i, bg, design, total, shapes, reelsLayout) {
   const sky = SKIES[scene.sky] || SKIES.day;
   const night = scene.sky === "night" || scene.sky === "dusk";
   const stars = night
@@ -103,7 +104,7 @@ function storyScene(scene, i, bg, design, total, shapes) {
     ${backdrop}${shapesLayer(shapes)}
     ${props}
     ${design ? designExtra(scene, design, i, total) : ""}
-    ${isDuoDesign(design) ? `<div class="pip-wrap2"></div>` : ""}
+    ${isDuoDesign(design) || ["dialogue-split", "comparison-split"].includes(reelsLayout) ? `<div class="pip-wrap2"></div>` : ""}
     <div class="pip-wrap story-pip" data-pose="${esc(scene.pose || "idle")}" data-expr="${esc(scene.expression || "smile")}"
          data-x="${scene.pipX ?? 300}" data-walk="${scene.pose === "walk" ? 1 : 0}"></div>
   </section>`;
@@ -117,18 +118,26 @@ export function buildHTML(plan, timeline) {
   const planLook = isValidStyle(plan.style) ? plan.style : (plan.look || null);
   const scenes = plan.scenes;
   const total = scenes.length;
+  const reels = plan.reelsConfig ||
+    (plan.reelsDesign ? reelsConfigFor(plan, getReelsDesign(plan.reelsDesign)) : null);
+  const hookText = reels?.hookText || scenes[0]?.hookText ||
+    scenes[0]?.headline || plan.title || "";
+  const ctaText = scenes[total - 1]?.ctaText || reels?.ctaText || "";
   const sceneHTML = scenes
     .map((s, i) => {
       const bg = s.background || plan.background || null;
       const design = s.design || plan.design || null;
       const shapes = s.shapes ?? plan.shapes ?? null;
-      return template === "story" ? storyScene(s, i, bg, design, total, shapes) : explainerScene(s, i, total, bg, design, shapes);
+      const reelsLayout = s.reelsLayout || reels?.layout || null;
+      return template === "story" ? storyScene(s, i, bg, design, total, shapes, reelsLayout) : explainerScene(s, i, total, bg, design, shapes, reelsLayout);
     })
     .join("\n");
 
   const data = {
     duration: timeline.duration,
     style: template,
+    captions: !!reels,
+    reels: reels ? { ...reels, hookText, ctaText } : null,
     scenes: timeline.scenes.map((s, i) => ({
       start: s.start, end: s.end,
       pose: scenes[i].pose || "idle",
@@ -140,6 +149,11 @@ export function buildHTML(plan, timeline) {
       character2: scenes[i].character2 || plan.character2 || null,
       theme: scenes[i].theme || plan.theme || null,
       look: scenes[i].style || planLook,
+      captionStyle: scenes[i].captionStyle || reels?.captionStyle || null,
+      reelsLayout: scenes[i].reelsLayout || reels?.layout || null,
+      hookStyle: scenes[i].hookStyle || reels?.hookStyle || null,
+      role: scenes[i].role || null,
+      label: scenes[i].label || null,
       animations: sceneAnimations(plan, scenes[i]),
     })),
     cards: timeline.cards, // [{start,end,words:[{w,start,end}]}]
@@ -216,9 +230,128 @@ ${THEME_CSS}
 ${STYLE_CSS}
 ${SHAPE_CSS}
 ${ANIM_CSS}
+
+  /* ---- Reels Designs layer (original short-form treatments) ---- */
+  #stage.reels-on #brand { top:calc(var(--safe-top) - 92px); left:var(--safe-left); }
+  #stage.reels-on #counter { top:calc(var(--safe-top) - 92px); right:var(--safe-right); }
+  #stage.reels-on .explainer { padding:calc(var(--safe-top) + 70px) var(--safe-right) 0 var(--safe-left); }
+  #stage.reels-on #captions { bottom:calc(var(--safe-bottom) + 24px); padding:0 var(--safe-right) 0 var(--safe-left); }
+  #reels-progress { position:absolute; z-index:45; top:calc(var(--safe-top) - 140px); left:var(--safe-left); right:var(--safe-right); height:34px; text-align:center; }
+  #reels-progress .rp-bar { height:12px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; }
+  #reels-progress .rp-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#FFB020,#2EE6A8); }
+  #reels-progress .rp-segments { display:flex; gap:10px; }
+  #reels-progress .rp-seg { flex:1; height:12px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; }
+  #reels-progress .rp-seg .rp-fill { width:0; }
+  #reels-progress .rp-dots { display:flex; gap:16px; justify-content:center; }
+  #reels-progress .rp-dot { width:24px; height:24px; border-radius:50%; background:rgba(255,255,255,.28); }
+  #reels-progress .rp-dot.done { background:#2EE6A8; }
+  #reels-progress .rp-dot.now { background:#FFB020; transform:scale(1.35); }
+  #reels-progress .rp-numbers { display:inline-block; background:rgba(10,10,36,.72); border:2px solid rgba(255,255,255,.35);
+    color:#fff; font-size:38px; font-weight:900; padding:10px 30px; border-radius:999px; }
+  #reels-progress .rp-ring { margin:0 auto; width:92px; height:92px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:34px; font-weight:900; color:#fff; }
+  #reels-progress .rp-ring span { background:#151238; width:68px; height:68px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center; }
+  #reels-badge { position:absolute; z-index:44; top:calc(var(--safe-top) + 6px); right:var(--safe-right);
+    min-width:118px; height:118px; padding:0 22px; border-radius:36px; background:#FFB020; color:#241a00;
+    font-size:72px; font-weight:900; display:none; align-items:center; justify-content:center;
+    box-shadow:0 16px 44px rgba(0,0,0,.38); transform:rotate(-4deg); }
+  #reels-hook { position:absolute; z-index:46; left:var(--safe-left); right:var(--safe-right);
+    top:calc(var(--safe-top) + 150px); display:none; text-align:center;
+    background:rgba(12,12,40,.82); border:3px solid rgba(255,255,255,.28); border-radius:44px;
+    padding:44px 48px 52px; box-shadow:0 26px 70px rgba(0,0,0,.45); }
+  #reels-hook .hook-badge { display:inline-block; background:#2EE6A8; color:#06301f; font-size:36px;
+    font-weight:900; letter-spacing:3px; padding:12px 32px; border-radius:999px; }
+  #reels-hook .hook-text { margin-top:30px; font-size:92px; line-height:1.08; font-weight:900; color:#fff; }
+  #reels-hook.hookstyle-question .hook-badge { background:#FFB020; color:#241a00; }
+  #reels-hook.hookstyle-warning { border-color:#FF6B6B; background:repeating-linear-gradient(135deg, rgba(60,10,18,.92) 0 46px, rgba(24,8,20,.92) 46px 92px); }
+  #reels-hook.hookstyle-warning .hook-badge { background:#FF6B6B; color:#fff; }
+  #reels-hook.hookstyle-myth { transform:rotate(-2deg); border-style:dashed; border-color:#FFB020; }
+  #reels-hook.hookstyle-secret { background:rgba(5,5,20,.94); }
+  #reels-hook.hookstyle-secret .hook-badge { background:#8b7bff; color:#fff; }
+  #reels-hook.hookstyle-number-list, #reels-hook.hookstyle-ranking { text-align:left; }
+  #reels-hook.hookstyle-number-list .hook-text, #reels-hook.hookstyle-ranking .hook-text { font-size:84px; }
+  #reels-hook.hookstyle-before-after .hook-badge { background:linear-gradient(90deg,#FF6B6B 50%,#2EE6A8 50%); color:#10102a; }
+  #reels-hook.hookstyle-confession, #reels-hook.hookstyle-story-open { background:rgba(24,16,48,.78); border-radius:60px; }
+  #reels-hook.hookstyle-challenge .hook-badge { background:#FF6B6B; color:#fff; transform:rotate(-3deg); }
+  #reels-hook.hookstyle-result-first .hook-badge { background:#FFD166; color:#241a00; }
+  #reels-cta { position:absolute; z-index:46; left:var(--safe-left); right:var(--safe-right);
+    bottom:calc(var(--safe-bottom) + 300px); display:none; text-align:center;
+    background:linear-gradient(135deg,#FFB020,#FF8A3D); color:#241a00; border-radius:44px;
+    padding:40px 48px 46px; box-shadow:0 26px 70px rgba(0,0,0,.42); }
+  #reels-cta .cta-kicker { font-size:34px; font-weight:900; letter-spacing:4px; opacity:.75; }
+  #reels-cta .cta-text { margin-top:14px; font-size:72px; line-height:1.12; font-weight:900; }
+  #reels-cta.ctastyle-loop { background:linear-gradient(135deg,#2EE6A8,#37b6ff); color:#04263a; }
+  #reels-cta.ctastyle-comment-keyword { background:linear-gradient(135deg,#8b7bff,#ff7ad9); color:#fff; }
+  #reels-cta.ctastyle-save, #reels-cta.ctastyle-share { background:linear-gradient(135deg,#37b6ff,#2EE6A8); color:#04263a; }
+  #reels-split { position:absolute; inset:0; z-index:20; display:none; pointer-events:none; }
+  #reels-split:before { content:""; position:absolute; left:50%; top:0; bottom:0; width:8px;
+    margin-left:-4px; background:rgba(255,255,255,.65); }
+  #reels-split span { position:absolute; top:calc(var(--safe-top) + 130px); font-size:42px; font-weight:900;
+    letter-spacing:3px; padding:14px 30px; border-radius:999px; }
+  #reels-split .split-a { left:var(--safe-left); background:#FF6B6B; color:#fff; }
+  #reels-split .split-b { right:var(--safe-right); background:#2EE6A8; color:#06301f; }
+  /* Reels layouts */
+  #stage[data-reels-layout="full-character"] .story-pip { width:640px; height:640px; bottom:calc(var(--safe-bottom) + 170px); }
+  #stage[data-reels-layout="full-character"] .explainer .pip-wrap { width:560px; height:560px; bottom:calc(var(--safe-bottom) + 120px); }
+  #stage[data-reels-layout="character-corner"] .pip-wrap { width:330px; height:330px; right:var(--safe-right); bottom:calc(var(--safe-bottom) + 210px); }
+  #stage[data-reels-layout="character-corner"] .story-pip { left:auto !important; }
+  #stage[data-reels-layout="text-hero"] .pip-wrap { width:300px; height:300px; opacity:.92; bottom:calc(var(--safe-bottom) + 190px); }
+  #stage[data-reels-layout="text-hero"] .headline { font-size:128px; }
+  #stage[data-reels-layout="quote-center"] .pip-wrap { width:300px; height:300px; bottom:calc(var(--safe-bottom) + 170px); }
+  #stage[data-reels-layout="split-top-bottom"] .pip-wrap { bottom:calc(var(--safe-bottom) + 130px); }
+  #stage[data-reels-layout="comparison-split"] .pip-wrap { right:36px; bottom:calc(var(--safe-bottom) + 150px); width:430px; height:430px; }
+  #stage[data-reels-layout="comparison-split"] .pip-wrap2,
+  #stage[data-reels-layout="dialogue-split"] .pip-wrap2 { left:36px; bottom:calc(var(--safe-bottom) + 150px); width:430px; height:430px; }
+  #stage[data-reels-layout="dialogue-split"] .pip-wrap { right:36px; bottom:calc(var(--safe-bottom) + 150px); width:430px; height:430px; }
+  #stage[data-reels-layout="dialogue-split"] .story-pip { left:auto !important; }
+  #stage[data-reels-layout="list-reveal"] .checklist { margin-right:60px; }
+  /* Reels caption styles (reset design caption card first) */
+  #stage.reels-on #captions[class*="capstyle-"] .card-words { background:transparent; border:none;
+    box-shadow:none; padding:0; }
+  #stage.reels-on #captions.capstyle-karaoke-highlight .card-words { font-size:82px; }
+  #stage.reels-on #captions.capstyle-pop-word .card-words { font-size:96px; }
+  #stage.reels-on #captions.capstyle-pop-word .w { display:inline-block; opacity:.22; }
+  #stage.reels-on #captions.capstyle-pop-word .w.on { opacity:1; background:#FFB020; color:#241a00; }
+  #stage.reels-on #captions.capstyle-bold-center { bottom:auto; top:33%; }
+  #stage.reels-on #captions.capstyle-bold-center .card-words { font-size:104px; line-height:1.18; }
+  #stage.reels-on #captions.capstyle-bottom-bar { left:0; right:0; padding:0; bottom:var(--safe-bottom); }
+  #stage.reels-on #captions.capstyle-bottom-bar .card-words { display:block; font-size:62px; line-height:1.3;
+    background:rgba(8,8,28,.88); padding:34px var(--safe-right) 38px var(--safe-left); border-top:5px solid #FFB020;
+    text-shadow:none; }
+  #stage.reels-on #captions.capstyle-bottom-bar .w.on { background:transparent; color:#FFB020; }
+  #stage.reels-on #captions.capstyle-typewriter .card-words { font-family:"Courier New",monospace; font-size:72px;
+    background:rgba(8,8,28,.82); padding:30px 40px; border-radius:24px; text-shadow:none; }
+  #stage.reels-on #captions.capstyle-typewriter .w { opacity:0; }
+  #stage.reels-on #captions.capstyle-typewriter .w.said { opacity:1; }
+  #stage.reels-on #captions.capstyle-typewriter .w.on { background:transparent; color:#2EE6A8; }
+  #stage.reels-on #captions.capstyle-bounce .card-words { font-size:88px; }
+  #stage.reels-on #captions.capstyle-bounce .w { display:inline-block; }
+  #stage.reels-on #captions.capstyle-outline .card-words { color:transparent; -webkit-text-stroke:3px #fff;
+    text-shadow:0 8px 30px rgba(0,0,0,.5); font-size:96px; }
+  #stage.reels-on #captions.capstyle-outline .w.on { background:transparent; color:#FFB020; -webkit-text-stroke:3px #FFB020; }
+  #stage.reels-on #captions.capstyle-shadow-box .card-words { background:rgba(10,10,36,.86); border:3px solid rgba(255,255,255,.3);
+    border-radius:36px; padding:34px 44px; font-size:76px; text-shadow:none;
+    box-shadow:0 22px 60px rgba(0,0,0,.45); }
+  #stage.reels-on #captions.capstyle-sticker .card-words { font-size:84px; transform:rotate(-2deg); }
+  #stage.reels-on #captions.capstyle-sticker .w { display:inline-block; background:rgba(255,255,255,.92); color:#151238;
+    text-shadow:none; margin:4px 2px; }
+  #stage.reels-on #captions.capstyle-sticker .w.on { background:#FF6B6B; color:#fff; }
+  #stage.reels-on #captions.capstyle-minimal-lower .card-words { font-size:56px; font-weight:700;
+    text-shadow:0 3px 18px rgba(0,0,0,.65); }
+  #stage.reels-on #captions.capstyle-minimal-lower .w.on { background:transparent; color:#FFD166; }
+  #stage.reels-on #captions.capstyle-big-bold .card-words { font-size:100px; }
+  #stage.reels-on #captions.capstyle-word-highlight .card-words { font-size:82px; }
+  #stage.reels-on #captions.capstyle-minimal .card-words { font-size:58px; font-weight:700; }
+  /* RTL (Urdu/Arabic/Persian): Nastaliq line height makes highlight
+     boxes tower over the scene, so the spoken word gets a gold
+     underline + colour instead of a filled box. */
+  #stage.reels-on #captions .card-words[dir="rtl"] .w { padding:0 10px; }
+  #stage.reels-on #captions .card-words[dir="rtl"] .w.on { background:transparent;
+    color:#FFD166; box-shadow:inset 0 -16px 0 rgba(255,176,32,.55); }
 </style></head>
 <body>
-<div id="stage">
+<div id="stage"${reels ? ` class="reels-on" data-reels="${esc(reels.id)}" style="--safe-top:${reels.safeZonePx.top}px;--safe-bottom:${reels.safeZonePx.bottom}px;--safe-left:${reels.safeZonePx.left}px;--safe-right:${reels.safeZonePx.right}px"` : ""}>
   ${STYLE_FILTER_DEFS}
   <div class="orb" id="orb1" style="width:640px;height:640px;left:-220px;top:-180px;background:radial-gradient(circle,rgba(46,230,168,.30),transparent 65%)"></div>
   <div class="orb" id="orb2" style="width:760px;height:760px;right:-300px;bottom:120px;background:radial-gradient(circle,rgba(255,176,32,.26),transparent 65%)"></div>
@@ -229,6 +362,11 @@ ${ANIM_CSS}
   <div id="fx-layer"></div>
   <div id="anim-overlay"></div>
   <div id="captions"></div>
+  ${reels ? `<div id="reels-split"><span class="split-a">BEFORE</span><span class="split-b">AFTER</span></div>
+  <div id="reels-badge"></div>
+  <div id="reels-hook"><div class="hook-badge"></div><div class="hook-text"></div></div>
+  <div id="reels-cta"><div class="cta-kicker"></div><div class="cta-text"></div></div>
+  <div id="reels-progress"></div>` : ""}
   <div id="brand">${esc(plan.brand || "OpenAnimate")}<span class="dot">.</span></div>
   <div id="counter"></div>
   <div id="progress"></div>
@@ -247,6 +385,27 @@ const sceneEls = [...document.querySelectorAll('.scene')];
 const capEl = document.getElementById('captions');
 const counterEl = document.getElementById('counter');
 const progressEl = document.getElementById('progress');
+const reelsHookEl = document.getElementById('reels-hook');
+const reelsCtaEl = document.getElementById('reels-cta');
+const reelsBadgeEl = document.getElementById('reels-badge');
+const reelsProgressEl = document.getElementById('reels-progress');
+const reelsSplitEl = document.getElementById('reels-split');
+if (DATA.reels) {
+  progressEl.style.display = 'none';
+  if (DATA.reels.progressStyle !== 'none') counterEl.style.display = 'none';
+  reelsHookEl.className = 'hookstyle-' + DATA.reels.hookStyle;
+  reelsHookEl.querySelector('.hook-badge').textContent = DATA.reels.hookBadge || '';
+  reelsHookEl.querySelector('.hook-text').textContent = DATA.reels.hookText || '';
+  reelsCtaEl.className = 'ctastyle-' + DATA.reels.ctaStyle;
+  reelsCtaEl.querySelector('.cta-kicker').textContent =
+    DATA.reels.ctaStyle === 'loop' ? '↻ LOOP' :
+    DATA.reels.ctaStyle === 'comment-keyword' ? 'YOUR TURN' :
+    DATA.reels.ctaStyle === 'save' ? 'KEEP THIS' :
+    DATA.reels.ctaStyle === 'share' ? 'PASS IT ON' :
+    DATA.reels.ctaStyle === 'part-2' ? 'CONTINUED' :
+    DATA.reels.ctaStyle === 'question' ? 'YOUR TURN' : 'NEXT';
+  reelsCtaEl.querySelector('.cta-text').textContent = DATA.reels.ctaText || '';
+}
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const easeOut = v => 1 - Math.pow(1 - clamp01(v), 3);
 const easeBack = v => { v = clamp01(v); const c = 1.70158; return 1 + (c + 1) * Math.pow(v - 1, 3) + c * Math.pow(v - 1, 2); };
@@ -337,7 +496,8 @@ window.__seek = function (t) {
     el.style.zIndex = '';
   }
   // captions
-  capEl.className = scene.cap ? 'capg-' + scene.cap : (scene.design ? 'cap-' + scene.design : '');
+  capEl.className = (scene.cap ? 'capg-' + scene.cap : (scene.design ? 'cap-' + scene.design : '')) +
+    (scene.captionStyle ? ' capstyle-' + scene.captionStyle : '');
   if (DATA.style === 'story' || DATA.captions || scene.design) {
     let ci = DATA.cards.findIndex(c => t >= c.start && t < c.end);
     if (ci !== lastCard) {
@@ -349,7 +509,16 @@ window.__seek = function (t) {
     if (ci >= 0) {
       const words = capEl.querySelectorAll('.w');
       DATA.cards[ci].words.forEach((w, wi) => {
-        if (words[wi]) words[wi].classList.toggle('on', t >= w.start && t < w.end + 0.05);
+        if (!words[wi]) return;
+        const on = t >= w.start && t < w.end + 0.05;
+        words[wi].classList.toggle('on', on);
+        words[wi].classList.toggle('said', t >= w.start);
+        if (scene.captionStyle === 'bounce' || scene.captionStyle === 'pop-word') {
+          const p = on ? clamp01((t - w.start) / Math.max(0.12, w.end - w.start)) : 0;
+          const lift = on ? Math.sin(Math.PI * p) : 0;
+          words[wi].style.transform = on
+            ? 'translateY(' + (-26 * lift) + 'px) scale(' + (1 + 0.16 * lift) + ')' : '';
+        } else words[wi].style.transform = '';
       });
     }
   } else if (capEl.innerHTML) capEl.innerHTML = '';
@@ -357,6 +526,78 @@ window.__seek = function (t) {
     anims: scene.animations || [], capEl,
     fxEl: document.getElementById('fx-layer'),
     overlayEl: document.getElementById('anim-overlay') });
+  if (DATA.reels) {
+    const R = DATA.reels, beats = R.motionBeats || {};
+    stage.dataset.reelsLayout = scene.reelsLayout || R.layout || '';
+    // Punch-in beat (deterministic): brief scale pulse on the beat.
+    if (!prevEl && beats.punchInEverySeconds) {
+      const phase = t % beats.punchInEverySeconds;
+      if (phase < 0.38) {
+        const k = Math.sin(Math.PI * phase / 0.38);
+        const scale = 1 + ((beats.punchInScale || 1.03) - 1) * k;
+        el.style.transform = (el.style.transform ? el.style.transform + ' ' : '') +
+          'scale(' + scale.toFixed(4) + ')';
+      }
+    }
+    // Hook title card: first scene only, fades out after the hold.
+    const hookHold = Math.min(beats.hookHoldSeconds || 2.4,
+      Math.max(0.8, (DATA.scenes[0].end - DATA.scenes[0].start) * 0.8));
+    if (idx === 0 && t < hookHold && R.hookText) {
+      const fade = t > hookHold - 0.35 ? clamp01((hookHold - t) / 0.35) : 1;
+      const pop = easeBack(t / 0.45);
+      reelsHookEl.style.display = 'block';
+      reelsHookEl.style.opacity = String(clamp01(pop) * fade);
+      reelsHookEl.style.transform = 'translateY(' + ((1 - easeOut(t / 0.45)) * 60) +
+        'px) scale(' + (0.94 + 0.06 * clamp01(pop)) + ')' +
+        (R.hookStyle === 'myth' ? ' rotate(-2deg)' : '');
+      // The hook card is the title treatment: keep the scene headline
+      // out from behind it, fading it in as the card leaves.
+      el.querySelectorAll('.headline,.eyebrow,.sub').forEach(node => {
+        node.style.opacity = String(clamp01(1 - fade));
+      });
+    } else reelsHookEl.style.display = 'none';
+    // Number badge for list/facts/quiz/countdown style reels.
+    if (R.badgeStyle === 'number') {
+      reelsBadgeEl.style.display = 'flex';
+      reelsBadgeEl.textContent = String(idx + 1);
+      const pop = easeBack(local / 0.4);
+      reelsBadgeEl.style.opacity = String(clamp01(pop));
+      reelsBadgeEl.style.transform = 'rotate(-4deg) scale(' + (0.7 + 0.3 * clamp01(pop)) + ')';
+    } else reelsBadgeEl.style.display = 'none';
+    // Comparison split labels.
+    reelsSplitEl.style.display = (scene.reelsLayout || R.layout) === 'comparison-split' ? 'block' : 'none';
+    // CTA end card: last scene, final seconds.
+    const last = DATA.scenes.length - 1;
+    const lastDur = DATA.scenes[last].end - DATA.scenes[last].start;
+    const ctaWindow = Math.min(beats.ctaSeconds || 2.6, Math.max(1.2, lastDur * 0.85));
+    if (idx === last && R.ctaStyle !== 'none' && R.ctaText && local > lastDur - ctaWindow) {
+      const p = clamp01((local - (lastDur - ctaWindow)) / 0.45);
+      const pop = easeBack(p);
+      reelsCtaEl.style.display = 'block';
+      reelsCtaEl.style.opacity = String(clamp01(pop));
+      reelsCtaEl.style.transform = 'translateY(' + ((1 - easeOut(p)) * 90) +
+        'px) scale(' + (0.94 + 0.06 * clamp01(pop)) + ')';
+    } else reelsCtaEl.style.display = 'none';
+    // Progress variants.
+    const frac = t / DATA.duration;
+    if (R.progressStyle === 'bar') {
+      reelsProgressEl.innerHTML = '<div class="rp-bar"><div class="rp-fill" style="width:' +
+        (frac * 100).toFixed(2) + '%"></div></div>';
+    } else if (R.progressStyle === 'segments') {
+      reelsProgressEl.innerHTML = '<div class="rp-segments">' + DATA.scenes.map((sc, si) => {
+        const f = clamp01((t - sc.start) / Math.max(0.01, sc.end - sc.start));
+        return '<div class="rp-seg"><div class="rp-fill" style="width:' + (f * 100).toFixed(1) + '%"></div></div>';
+      }).join('') + '</div>';
+    } else if (R.progressStyle === 'dots') {
+      reelsProgressEl.innerHTML = '<div class="rp-dots">' + DATA.scenes.map((sc, si) =>
+        '<div class="rp-dot' + (si < idx ? ' done' : si === idx ? ' now' : '') + '"></div>').join('') + '</div>';
+    } else if (R.progressStyle === 'numbers') {
+      reelsProgressEl.innerHTML = '<span class="rp-numbers">' + (idx + 1) + ' / ' + DATA.scenes.length + '</span>';
+    } else if (R.progressStyle === 'ring') {
+      reelsProgressEl.innerHTML = '<div class="rp-ring" style="background:conic-gradient(#FFB020 ' +
+        (frac * 360).toFixed(1) + 'deg, rgba(255,255,255,.22) 0deg)"><span>' + (idx + 1) + '</span></div>';
+    } else reelsProgressEl.innerHTML = '';
+  }
 };
 window.__seek(0);
 window.__ready = true;

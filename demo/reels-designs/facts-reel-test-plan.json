@@ -1,0 +1,30 @@
+{
+  "title": "facts-reel-test",
+  "brand": "OpenAnimate",
+  "template": "facts",
+  "reelsDesign": "facts-reel",
+  "character": "pip",
+  "hookText": "3 facts that sound fake, but are true",
+  "scenes": [
+    {
+      "headline": "3 facts that *sound fake*",
+      "narration": "Three facts that sound fake, but are true."
+    },
+    {
+      "headline": "Honey *never* spoils",
+      "narration": "One, honey never spoils. Ancient tombs proved it."
+    },
+    {
+      "headline": "An octopus has *three hearts*",
+      "narration": "Two, an octopus has three hearts."
+    },
+    {
+      "headline": "Bananas are *berries*",
+      "narration": "Three, bananas are berries. Strawberries are not."
+    },
+    {
+      "headline": "Which one *surprised* you?",
+      "narration": "Which surprised you? Save and share this."
+    }
+  ]
+}

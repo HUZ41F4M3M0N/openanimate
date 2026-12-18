@@ -1,0 +1,181 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>OpenAnimate Guide v3</title>
+<style>
+@page{size:A4;margin:18mm 16mm}*{box-sizing:border-box}body{font-family:DejaVu Sans,Arial,sans-serif;color:#191735;line-height:1.55;font-size:11pt;margin:0}
+.cover{height:245mm;background:linear-gradient(150deg,#17113d,#4b2a9e 55%,#0e7c86);color:#fff;border-radius:10mm;padding:22mm 16mm}
+.cover h1{font-size:44pt;margin:18mm 0 4mm}.cover .sub{font-size:16pt;color:#ffe2a8}.cover p{font-size:12pt;max-width:130mm}
+.badge{display:inline-block;background:#ffb52e;color:#231400;font-weight:bold;padding:2mm 5mm;border-radius:99px}
+h2{font-size:20pt;color:#35247e;border-bottom:3px solid #ffb52e;padding-bottom:2mm;page-break-before:always}
+h2.first{page-break-before:auto}h3{color:#0e6b74;margin-bottom:1mm}
+code,pre{font-family:DejaVu Sans Mono,monospace}pre{background:#171735;color:#e8f6ff;padding:4mm;border-radius:3mm;white-space:pre-wrap;font-size:9.5pt}
+code{background:#eeeaff;padding:.3mm 1.2mm;border-radius:1mm}pre code{background:none;padding:0}
+.card{background:#f4f2ff;border-left:4px solid #6d4bd8;padding:3mm 5mm;border-radius:2mm;margin:3mm 0}
+.warn{background:#fff4df;border-left-color:#ffb52e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.stat{background:#171735;color:#fff;border-radius:3mm;padding:4mm}.stat b{font-size:19pt;color:#ffb52e;display:block}
+img.sheet{width:100%;border:1px solid #ccc;border-radius:3mm;margin:2mm 0}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:2mm;text-align:left}th{background:#35247e;color:#fff}
+.small{font-size:9.5pt;color:#444}.toc li{margin:1.5mm 0}
+</style></head><body>
+<section class="cover"><span class="badge">VERSION 3 · FREE FOREVER · OPEN SOURCE</span>
+<h1>OpenAnimate 🎬</h1><div class="sub">Topic in. Animated vertical video out.</div>
+<p>Make finished 1080×1920 animated videos with script, voiceover, animation and captions — on your own computer. No paid APIs, no API keys, no watermarks.</p>
+<p>Works with Claude Code, Antigravity, Codex, Cursor, Claude Desktop and other AI tools — as a skill, and now also as an MCP server.</p>
+<p><b>17,376 presets · 218 voices · 49 native languages</b></p></section>
+
+<h2 class="first">Contents</h2><ol class="toc">
+<li>What OpenAnimate is</li><li>Install in 3 steps</li><li>Your first video</li><li>Templates (1,148)</li><li>Reels Designs (1,120)</li><li>The 7 animation categories (1,000+ each)</li><li>Voices, characters, tones &amp; controls</li><li>Accents (2,216)</li><li>Languages (49 native)</li><li>MCP Version — use it as tools</li><li>Honest limits</li><li>Licenses &amp; credits</li><li>Troubleshooting</li></ol>
+
+<h2>1. What OpenAnimate is</h2>
+<p>Tell your AI coding tool <i>“make a 40-second animated video about X”</i> and OpenAnimate builds the whole video locally: it writes scenes, speaks the narration with a free local voice, animates original code-drawn characters and backgrounds, adds word-by-word captions, checks still frames, and renders a loudness-normalized MP4 plus an <code>.srt</code> subtitle file.</p>
+<div class="grid">
+<div class="stat"><b>17,376</b>presets in 16 libraries</div>
+<div class="stat"><b>218</b>real free local voices</div>
+<div class="stat"><b>49</b>languages, all native text</div>
+<div class="stat"><b>1080×1920</b>vertical MP4 at 30fps</div></div>
+<p>Every design choice is a named preset — character, background, design, theme, style, shapes, animation, template, reels design, voice, voice character, tone, controls, accent, language. Different people can make completely different videos; nothing forces one fixed look.</p>
+<div class="card"><b>Free means free:</b> MIT-licensed code, license-audited voices, no account, no card, no watermark. After the first model download, rendering works offline.</div>
+
+<h2>2. Install in 3 steps</h2>
+<p><b>You need:</b> Node.js 20+, FFmpeg, about 1.5&nbsp;GB free disk. No GPU needed.</p>
+<h3>Step 1 — add the skill</h3><pre>npx skills add Usman009990/openanimate</pre>
+<p>This auto-detects your installed AI tools. Manual alternative: copy the folder containing <code>SKILL.md</code> to <code>.claude/skills/openanimate/</code> (Claude Code) or <code>.agents/skills/openanimate/</code> (Codex, Cursor, Antigravity).</p>
+<h3>Step 2 — one-time setup</h3><pre>cd openanimate
+npm install
+node scripts/doctor.mjs</pre>
+<p>Doctor checks Node, FFmpeg, packages and disk, and prints the library counts. Fix anything it flags before rendering.</p>
+<h3>Step 3 — first render downloads</h3>
+<p>The first render downloads the free Kokoro voice model (~90&nbsp;MB) and headless Chrome if missing. Piper/Indic voices download on first use (~15–132&nbsp;MB each) into <code>~/.cache/openanimate/voices</code>. After that, everything runs offline.</p>
+
+<h2>3. Your first video</h2>
+<p>Easiest: just ask your AI tool.</p>
+<div class="card">“Use the openanimate skill to make a 40-second vertical animated explainer video about why sleep matters.”</div>
+<p>Or run the pipeline yourself with a plan JSON (examples are in <code>examples/</code>):</p>
+<pre>node scripts/make.mjs examples/explainer-openanimate.json --stills  # QA frames first
+node scripts/make.mjs examples/explainer-openanimate.json           # full render
+node scripts/qa.mjs openanimate-out/openanimate-animation-by-code.mp4</pre>
+<p>Output lands in <code>./openanimate-out/</code>. Always look at the stills first — one frame per scene — then render. A short video takes a few minutes on a normal computer; renders are CPU work, so longer videos take proportionally longer.</p>
+<h3>Browse anything</h3>
+<pre>node scripts/list.mjs templates urdu-kahani
+node scripts/list.mjs voices
+node scripts/list.mjs languages
+node scripts/list.mjs reels-designs urdu-reel</pre>
+
+<h2>4. Templates — 1,148 ready recipes</h2>
+<p>41 families × 28 moods: story/kahani, listicle, explainer, ads, news, motivational, educational, comedy, horror, romantic, sports, business, Urdu kahani, Urdu motivational, calm reminder, kids, quiz, facts, comparison, before/after, biography, history, science, tech review, finance tips, health tips, travel, food, gaming, movie review, book summary, quote, riddle, dialogue duo, interview, tutorial, myth-busting, countdown, ranking, timeline, case study.</p>
+<p>A template is a tested combination of character, background, design, theme, style, animations, voice character, tone, controls, accent and language, plus a scene structure (hook → … → CTA) and narration guidance. Honest note: recipes composed from the libraries, not 1,148 hand-drawn designs — the narration is still written by you or your AI.</p>
+<pre>node scripts/template.mjs urdu-kahani --topic "ایک چھوٹی چڑیا" --out plan.json
+node scripts/make.mjs plan.json   # after replacing the [placeholder] narration</pre>
+<p>Or set <code>"template": "listicle"</code> in a plan, or pass <code>--template listicle</code>. Precedence: scene &gt; plan &gt; template.</p>
+<img class="sheet" src="../demo/templates/templates-sheet.png" alt="Templates sheet">
+
+<h2>5. Reels Designs — 1,120 short-form recipes</h2>
+<p>20 families × 56 variants: hook-heavy, listicle, story, facts, quiz, motivational, comedy, horror, educational, ads, news, Urdu, kids, sports, business, comparison, countdown, quote, tutorial, dialogue.</p>
+<p>Each preset really renders: a hook title card, one of 10 caption styles (karaoke highlight, pop-word, bold centre, bottom bar, typewriter, bounce, outline, shadow box, sticker, minimal lower), a layout, a progress indicator (bar, segments, dots, numbers, ring), number badges, a CTA end card (follow, comment-keyword, save, share, part-2, loop, question), a safe-zone profile (universal/TikTok/Reels/Shorts) and punch-in motion beats.</p>
+<pre>node scripts/make.mjs plan.json --reels-design listicle-viral</pre>
+<div class="card warn"><b>Honest:</b> these are design recipes. They do not promise views, reach or any algorithm result. Safe zones are conservative approximations, not official platform specifications.</div>
+<img class="sheet" src="../demo/reels-designs/reels-designs-sheet.png" alt="Reels designs sheet">
+
+<h2>6. The 7 animation categories — 1,000+ each</h2>
+<table><tr><th>Category</th><th>Count</th><th>What it controls</th><th>Plan field</th></tr>
+<tr><td>Characters</td><td>1,081</td><td>Who is on screen (7 poses, 5 expressions each)</td><td><code>character</code></td></tr>
+<tr><td>Backgrounds</td><td>1,050</td><td>The scene behind everything</td><td><code>background</code></td></tr>
+<tr><td>Designs</td><td>1,050</td><td>Layout / composition of each scene</td><td><code>design</code></td></tr>
+<tr><td>Themes</td><td>1,050</td><td>Colours, gradient, caption colours (contrast-checked)</td><td><code>theme</code></td></tr>
+<tr><td>Styles</td><td>1,056</td><td>Drawing look: ink, paint, pixel, comic, cinematic…</td><td><code>style</code></td></tr>
+<tr><td>Shapes</td><td>1,051</td><td>Decorative vector elements</td><td><code>shapes</code></td></tr>
+<tr><td>Animations</td><td>1,063</td><td>Entrances, loops, text motion, transitions, camera, effects</td><td><code>animation</code></td></tr></table>
+<p>Mix freely per plan or per scene — design = layout, theme = colours, style = drawing look. Honest note: beyond the hand-built cores, families are parametric generated combinations, not thousands of individually hand-drawn illustrations. Captions stay readable in every combination.</p>
+
+<h2>7. Voices, characters, tones &amp; controls</h2>
+<h3>218 real voices</h3>
+<p>54 Kokoro voices (Apache-2.0) + 134 license-audited Piper voices + 30 Indic/Turkish/Galician voices. Only CC0 / public-domain / Unlicense / MIT / Apache-2.0 / CC&nbsp;BY voices are included; non-commercial, ShareAlike and unclear-license models were excluded after audit. Pick per plan or per scene with <code>"voice": "&lt;id&gt;"</code>; browse with <code>node scripts/list.mjs voices</code>.</p>
+<h3>1,216 voice characters</h3>
+<p>Original presets over the base voices (pitch + speed + formant + EQ + effects): narrator, cartoon, robot, monster, mascot, hero, ads, Urdu, pirate, wizard, news, whisper, trailer and more. Set <code>"voiceCharacter": "…"</code>, or <code>"voiceCast": true</code> to auto-cast visual characters (pip → pip-voice, draco → draco-voice…). Honest note: parametric presets, not 1,216 real people.</p>
+<h3>1,144 tones</h3>
+<p>A feeling layer on any voice: happy, sad, excited, dramatic, whisper, epic, horror, romantic, motivational… with real pause shaping at punctuation (Urdu punctuation included). Honest note: prosody/effects presets — sad slows and softens, it does not cry.</p>
+<h3>1,096 controls + direct numbers</h3>
+<p>Named mixes (<code>cinema</code>, <code>asmr</code>, <code>tiktok-loud</code>, <code>phone-call</code>, <code>chipmunk</code>…) plus direct <code>volume</code> 0–100, <code>speed</code> 0.5–2.0, <code>pitch</code> −12…+12, <code>echo</code>/<code>reverb</code> 0–100, in the plan, per scene, or via CLI flags.</p>
+
+<h2>8. Accents — 2,216 presets, 67 families</h2>
+<p>Built only from accents actually present in the voice registry, each with 12 delivery styles (news, story, teacher, ads, friendly, formal, energetic, calm, documentary, podcast, greeting, kids-story). Signature ids you can type directly:</p>
+<p><code>american</code> · <code>british</code> · <code>scottish</code> · <code>irish</code> · <code>australian</code> · <code>canadian</code> · <code>south-african</code> · <code>new-york</code> · <code>southern-us</code> · <code>northern-irish</code> · <code>welsh-english</code> · <code>new-zealand</code> · <code>pakistani-urdu</code> · <code>urdu-news</code> · <code>indian-english</code> · <code>hindi-native</code> · <code>japanese-native</code> · <code>german-accent</code> · <code>french-accent</code> · <code>spanish-accent</code> · <code>arabic-accent</code> · <code>persian</code> …</p>
+<div class="card warn"><b>Still missing, honestly:</b> Texan and Cockney — no documented license-safe speaker was found, so they are not faked with effects. Southern US means NC/Alabama/Tennessee speakers, not Texas.</div>
+<img class="sheet" src="../demo/accents-missing/accents-missing-sheet.png" alt="Accents sheet">
+
+<h2>9. Languages — 49, all native</h2>
+<p>Write in the language's own script and it is spoken natively, with correct-direction captions (RTL for Urdu, Arabic, Persian). Highlights:</p>
+<ul>
+<li><b>Urdu</b> — Fasih (male) and Aegis (female) speak real Urdu script. <code>"language": "ur"</code> or preset <code>urdu-female</code>.</li>
+<li><b>Hindi</b> — Devanagari, female + male (<code>hindi</code>, <code>hindi-male</code>). Write numbers as Hindi words; romanised Hindi is not supported.</li>
+<li><b>Japanese</b> — kana/kanji with dictionary readings (<code>japanese</code>, <code>japanese-male</code>). Pitch accent is flat/approximate.</li>
+<li><b>New in v3:</b> Bengali, Tamil, Turkish (9 voices), Marathi, Gujarati, Punjabi, Malayalam, Kannada, Odia, Assamese, Galician.</li>
+<li>Plus English, Spanish, German, French, Dutch, Portuguese, Italian, Polish, Ukrainian, Russian, Arabic, Persian, Chinese and more — 1,768 language presets in total.</li></ul>
+<p>Set <code>"language": "ur"</code> per plan/scene, a preset id, or <code>"auto"</code> to detect the script (Latin-script detection is heuristic — set the code explicitly when you can).</p>
+<div class="card warn"><b>Not supported:</b> Indonesian, Korean, Thai, Malay, Filipino, Pashto, Sindhi, Sinhala — no license-safe small native voice was found. The audit with every candidate and its license is in <code>demo/languages-missing/audit.md</code>.</div>
+<img class="sheet" src="../demo/languages-missing/languages-missing-sheet.png" alt="Languages sheet">
+<img class="sheet" src="../demo/hindi-japanese-native/hindi-japanese-sheet.png" alt="Hindi and Japanese sheet">
+
+<h2>10. MCP Version — use OpenAnimate as tools</h2>
+<p>OpenAnimate also runs as a local MCP server, so AI tools call it directly instead of shelling out to scripts. Free, no API keys, no hosting — it runs on your computer over stdio.</p>
+<table><tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><code>openanimate_list_categories</code></td><td>Counts + families for all 16 libraries</td></tr>
+<tr><td><code>openanimate_search_presets</code></td><td>Search a category, paged small results</td></tr>
+<tr><td><code>openanimate_get_preset</code></td><td>Full details of one preset</td></tr>
+<tr><td><code>openanimate_scaffold_plan</code></td><td>Template + topic → starter plan</td></tr>
+<tr><td><code>openanimate_validate_plan</code></td><td>Check a plan before rendering</td></tr>
+<tr><td><code>openanimate_create_video</code></td><td>Render the MP4 + captions, with progress</td></tr>
+<tr><td><code>openanimate_text_to_speech</code></td><td>Speech to a local .wav (218 voices, 49 languages)</td></tr>
+<tr><td><code>openanimate_doctor</code></td><td>Health check</td></tr></table>
+<h3>Setup</h3>
+<ol><li><code>npm install</code> once in the OpenAnimate folder.</li>
+<li>Check it starts: <code>node mcp/server.mjs</code> (one ready line, then it waits — Ctrl+C to stop).</li>
+<li>Add the config for your tool below, replacing <code>/path/to/openanimate</code> with your real path. Restart the tool and ask: <i>“Use openanimate to make a short Urdu story video about a small bird.”</i></li></ol>
+<p><b>Claude Code</b> (<code>.mcp.json</code>), <b>Cursor</b> (<code>.cursor/mcp.json</code>), <b>Claude Desktop</b> (<code>claude_desktop_config.json</code>), <b>Antigravity</b> (<code>mcp_config.json</code>):</p>
+<pre>{
+  "mcpServers": {
+    "openanimate": {
+      "command": "node",
+      "args": ["/path/to/openanimate/mcp/server.mjs"]
+    }
+  }
+}</pre>
+<p><b>VS Code</b> (<code>.vscode/mcp.json</code> — note <code>servers</code>, not <code>mcpServers</code>):</p>
+<pre>{
+  "servers": {
+    "openanimate": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/path/to/openanimate/mcp/server.mjs"]
+    }
+  }
+}</pre>
+<p><b>Codex</b> (<code>~/.codex/config.toml</code>):</p>
+<pre>[mcp_servers.openanimate]
+command = "node"
+args = ["/path/to/openanimate/mcp/server.mjs"]</pre>
+<div class="card warn">Renders take minutes, so give your MCP client a generous tool timeout (some default to 60 seconds). Full beginner steps: <code>mcp/README.md</code>.</div>
+<img class="sheet" src="../demo/mcp/mcp-sheet.png" alt="MCP sheet">
+
+<h2>11. Honest limits</h2>
+<ul>
+<li>Presets are recipes over shared systems — templates, reels designs, voice characters, tones and accents are combinations, not thousands of hand-made originals.</li>
+<li>No virality promise anywhere. Reels safe zones are approximations.</li>
+<li>Texan and Cockney accents are missing; Indonesian, Korean, Thai, Malay, Filipino, Pashto, Sindhi and Sinhala languages are missing. Nothing is faked to fill the list.</li>
+<li>First use needs internet for model downloads; renders take minutes of CPU.</li>
+<li>Indic languages: write numbers as words; digits and Latin words inside Indic text are dropped. Romanised Indic input is not supported.</li>
+<li>Japanese pitch accent is flat; Australian voices are formal audiobook readers and a little quiet.</li>
+<li>Caption word timing is interpolated from measured speech, not forced alignment.</li>
+</ul>
+
+<h2>12. Licenses &amp; credits</h2>
+<p>OpenAnimate code is <b>MIT</b> — free forever, including commercial use. Voices keep their own licenses, all attribution-at-most: Kokoro Apache-2.0; Piper voices CC0 / public domain / Unlicense / MIT / Apache-2.0 / CC&nbsp;BY (per-voice audit in <code>demo/voices/piper-license-audit.md</code>); Indic Tiny TTS acoustic CC-BY-4.0 with MIT Vocos vocoder; Enpe Turkish Apache-2.0; Proxecto Nós Galician Apache-2.0 / CC&nbsp;BY&nbsp;4.0; Japanese readings via kuromoji (Apache-2.0, IPADIC attribution) and Koniwa voice credits (CC&nbsp;BY&nbsp;3.0). The Irish voice must be credited as <b>“Jenny (Dioco)”</b>. espeak-ng (GPL-3.0) is an optional separate component used only for Piper phonemization. Full attributions are in the README.</p>
+
+<h2>13. Troubleshooting</h2>
+<table><tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Doctor flags FFmpeg/Node</td><td>Install Node 20+ and FFmpeg, re-run <code>node scripts/doctor.mjs</code></td></tr>
+<tr><td>First render is slow</td><td>Normal — model + Chrome download once, then offline</td></tr>
+<tr><td>Unknown preset id</td><td>Browse exact ids: <code>node scripts/list.mjs &lt;category&gt; [filter]</code></td></tr>
+<tr><td>MCP tool times out</td><td>Raise the client's tool timeout; renders take minutes</td></tr>
+<tr><td>Wrong language detected</td><td>Set <code>"language"</code> explicitly instead of <code>"auto"</code></td></tr>
+<tr><td>Captions look crowded</td><td>Shorten narration lines; check stills before rendering</td></tr></table>
+<p class="small">OpenAnimate v3 · github.com/Usman009990/openanimate · Free and open source forever. Make something of your own with it. 🎬</p>
+</body></html>

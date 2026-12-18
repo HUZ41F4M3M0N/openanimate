@@ -37,7 +37,7 @@ for (const f of ACCENT_FAMILIES) {
   for (const a of mine)
     if (!voiceCodes.has(a.languageCode)) fail(`${a.id}: languageCode not in registry`);
 }
-for (const missing of ["Australian", "Scottish", "Irish", "Canadian", "South African"])
+for (const missing of ["Texan", "Cockney"])
   if (!UNAVAILABLE_ACCENTS.includes(missing)) fail(`missing-accent list lacks ${missing}`);
 // Sibling distance >=2 audible axes.
 const axes = (a) => [a.baseVoice, a.delivery, a.narrationLanguage,
@@ -60,7 +60,14 @@ if (resolveAccent(plan, { speaker: "character2" })?.id !== "british") fail("acce
 // Merge clamps.
 const merged = mergeAccent({ pitch: 11, speed: 1.5, postVolume: 3 }, getAccent("american"));
 if (merged.pitch > 12 || merged.speed > 1.6 || merged.postVolume > 4) fail("merge clamps");
-if (isValidAccent("australian")) fail("australian must not exist (no base voice)");
+for (const sig of ["australian","scottish","irish","canadian","south-african","new-york","southern-us","japanese-native-accent","japanese-accent"])
+  if (!isValidAccent(sig)) fail(`missing-accent signature ${sig} not offered`);
+if (isValidAccent("texan") || isValidAccent("cockney")) fail("texan/cockney must not be faked");
+// Japanese native family narrates Japanese; japanese-english stays English.
+for (const a of ACCENTS.filter((x) => x.family === "japanese-native"))
+  if (a.narrationLanguage !== "ja") fail(`${a.id}: japanese-native must narrate ja`);
+for (const a of ACCENTS.filter((x) => x.family === "japanese-english"))
+  if (a.narrationLanguage !== "en") fail(`${a.id}: japanese-english must narrate en`);
 if (!accentError("nope").includes("list.mjs accents")) fail("accent error pointer");
 // Plan validation accepts accent, rejects unknown.
 const base = JSON.parse(JSON.stringify({
@@ -70,6 +77,6 @@ const base = JSON.parse(JSON.stringify({
 }));
 validatePlan({ ...base, accent: "pakistani-urdu" });
 let threw = false;
-try { validatePlan({ ...base, accent: "australian" }); } catch { threw = true; }
+try { validatePlan({ ...base, accent: "texan" }); } catch { threw = true; }
 if (!threw) fail("validatePlan accepted unknown accent");
 console.log(`accents verify OK: ${ACCENTS.length} accents, ${ACCENT_FAMILIES.length} families`);

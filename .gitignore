@@ -42,3 +42,11 @@ demo/*/*/
 !demo/accents/*.mp4
 !demo/languages/*.mp4
 !demo/*/*.srt
+
+# v3 demo test videos (curated, like v2 voice test videos)
+!demo/templates/urdu-kahani-test.mp4
+!demo/reels-designs/urdu-reel-test.mp4
+!demo/accents-missing/accents-missing-test.mp4
+!demo/languages-missing/languages-missing-test.mp4
+!demo/hindi-japanese-native/hindi-japanese-test.mp4
+!demo/mcp/mcp-test.mp4
