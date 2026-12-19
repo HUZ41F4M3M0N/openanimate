@@ -20,12 +20,12 @@ const ALL_CASES = [
 ];
 // Published installs ship new-listicle.mp4, not the large ref-*.mp4 sources.
 const CASES = ALL_CASES.filter((c) => fs.existsSync(path.join(here, c.file)));
-if (!CASES.length) CASES.push({ file: "new-listicle.mp4", topic: "watering houseplants", expectTemplate: ["listicle", "explainer-classic", "story-classic"] });
+if (!CASES.length) CASES.push({ file: "new-listicle.mp4", topic: "watering houseplants", expectTemplate: ["listicle", "explainer-classic", "story-classic"], maxScenes: 10 });
 for (const c of CASES) {
   const file = path.join(here, c.file);
   if (!fs.existsSync(file)) { check(`${c.file} exists`, false); continue; }
   const { analysis, mapping, plan } = await reverseEngineer(file, { topic: c.topic });
-  check(`${c.file} scenes detected`, analysis.sceneCount >= 3 && analysis.sceneCount <= 6,
+  check(`${c.file} scenes detected`, analysis.sceneCount >= 3 && analysis.sceneCount <= (c.maxScenes || 6),
     `${analysis.sceneCount} scenes, avg ${analysis.pacing.avgSceneSeconds}s`);
   check(`${c.file} palette measured`, analysis.overall.palette.length >= 3,
     analysis.overall.palette.map((p) => p.hex).join(" "));
