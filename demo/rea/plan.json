@@ -1,0 +1,50 @@
+{
+  "title": "Inside a reference video",
+  "template": "explainer",
+  "reelsDesign": "educational-reel",
+  "character": "gizmo",
+  "music": "news-pulse",
+  "rea": {
+    "target": "/home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4",
+    "question": "How is this reference video structured, scene by scene?",
+    "kind": "video"
+  },
+  "scenes": [
+    {
+      "headline": "The question",
+      "sub": "REA evidence, original video",
+      "narration": "How is this reference video structured, scene by scene? We asked REA, Reverse Engineer Anything, to look inside and show the evidence.",
+      "character": "gizmo"
+    },
+    {
+      "headline": "What REA measured",
+      "sub": "Evidence first, guesses never",
+      "narration": "First evidence. Reference is vertical ten eighty by nineteen twenty, 17.3 seconds, measured as 4 scenes.",
+      "character": "gizmo"
+    },
+    {
+      "headline": "More evidence",
+      "sub": "Measured, not imagined",
+      "narration": "Second evidence. Average scene length 4.33 seconds.",
+      "character": "pip"
+    },
+    {
+      "headline": "How it fits together",
+      "sub": "Structure, style, pacing",
+      "narration": "Putting it together. Five dominant colours were measured; brightness 0.549, saturation 0.33.",
+      "character": "pip"
+    },
+    {
+      "headline": "Honest limits",
+      "sub": "What REA cannot do",
+      "narration": "Honest limit. REA does not analyze video content: inspect-artifact rejects M P four as an unsupported binary format (verified live).",
+      "character": "gizmo"
+    },
+    {
+      "headline": "Build your own",
+      "sub": "Original version, your project",
+      "narration": "That is the structure explained with evidence. Now build an original version for your own project.",
+      "character": "pip"
+    }
+  ]
+}

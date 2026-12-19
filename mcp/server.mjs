@@ -32,8 +32,17 @@ import { ACCENTS, isValidAccent, accentError, resolveAccent, mergeAccent } from 
 import { LANGUAGES, LANGUAGE_PRESETS, isValidLanguage, languageError, resolveLanguage, mergeLanguage } from "../scripts/lib/language.mjs";
 import { VIDEO_TEMPLATES, getVideoTemplate, isValidVideoTemplate, videoTemplateError, scaffoldPlan } from "../scripts/lib/video-template.mjs";
 import { REELS_DESIGNS, isValidReelsDesign, reelsDesignError } from "../scripts/lib/reels-design.mjs";
+import { MUSIC, isValidMusic, musicError } from "../scripts/lib/music.mjs";
+import { SFX, isValidSfx, sfxError } from "../scripts/lib/sfx.mjs";
+import { MEDIA_LAYOUTS, isValidMediaLayout, mediaLayoutError } from "../scripts/lib/media.mjs";
 import { chunkText, ensureDir, probeDuration, validatePlan } from "../scripts/lib/util.mjs";
 import { synthesizeChunks } from "../scripts/tts.mjs";
+import { reverseEngineer } from "../scripts/lib/reverse.mjs";
+import { SCULTA_PRESETS, SCULTA_ANIMATIONS, SCULTA_PLACEMENTS, findSculta,
+  loadSculta, scultaPresetIds, sceneScultaConfig, renderScultaClip } from "../scripts/lib/sculta.mjs";
+import { SCULTA3D_EXAMPLE_IDS, SCULTA3D_VIEWS, SCULTA3D_ANIMATIONS,
+  checkScultaOriginal, sceneSculta3dConfig, renderSculta3dClip } from "../scripts/lib/sculta-original.mjs";
+import { analyzeWithRea, checkRea, REA_KINDS } from "../scripts/lib/rea.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const log = (...a) => console.error("[openanimate-mcp]", ...a);
@@ -44,7 +53,7 @@ const CATEGORIES = {
   voices: VOICES, "voice-characters": VOICE_CHARACTERS, tones: TONES,
   controls: CONTROL_PRESETS, accents: ACCENTS, languages: LANGUAGES,
   "language-presets": LANGUAGE_PRESETS, templates: VIDEO_TEMPLATES,
-  "reels-designs": REELS_DESIGNS,
+  "reels-designs": REELS_DESIGNS, music: MUSIC, sfx: SFX, "media-layouts": MEDIA_LAYOUTS,
 };
 const CATEGORY_NAMES = Object.keys(CATEGORIES);
 const categorySchema = z.enum(CATEGORY_NAMES);
@@ -58,9 +67,9 @@ const fail = (message) => ({ content: [{ type: "text", text: message }], isError
 // Small, AI-friendly row for search results (full entry via get_preset).
 function summarise(x) {
   const row = { id: x.id || x.code, name: x.name || "", family: x.family || x.category || "" };
-  for (const k of ["languageCode", "gender", "engine", "layout", "durationTarget",
+  for (const k of ["languageCode", "gender", "engine", "quality", "layout", "durationTarget",
     "hookStyle", "captionStyle", "progressStyle", "ctaStyle", "safeZone",
-    "nativeName", "direction", "voiceCount", "nativeTextSupport", "description"])
+    "nativeName", "direction", "voiceCount", "nativeTextSupport", "nativeVoiceCount", "roboticVoiceCount", "tempo", "key", "instrumentation", "intensity", "pitch", "durationClass", "motion", "frame", "fit", "overlay", "signature", "description"])
     if (x[k] !== undefined && x[k] !== null) row[k] = x[k];
   if (row.description && row.description.length > 160)
     row.description = row.description.slice(0, 157) + "...";
@@ -79,12 +88,12 @@ function fullEntry(x) {
   return out;
 }
 
-const server = new McpServer({ name: "openanimate", version: "3.0.0" });
+const server = new McpServer({ name: "openanimate", version: "4.0.0" });
 
 // ---- list_categories -------------------------------------------------
 server.registerTool("openanimate_list_categories", {
   title: "List OpenAnimate categories and counts",
-  description: "Counts and families for every OpenAnimate library: characters, backgrounds, designs, themes, styles, shapes, animations, voices, voice-characters, tones, controls, accents, languages, language-presets, templates, reels-designs. Start here, then use openanimate_search_presets to find ids.",
+  description: "Counts and families for every OpenAnimate library: characters, backgrounds, designs, themes, styles, shapes, animations, voices, voice-characters, tones, controls, accents, languages, language-presets, templates, reels-designs, music, sfx, media-layouts. Start here, then use openanimate_search_presets to find ids.",
   inputSchema: {},
 }, async () => {
   const categories = {};
@@ -119,7 +128,7 @@ server.registerTool("openanimate_search_presets", {
   if (query) {
     const q = query.toLowerCase();
     rows = rows.filter((x) => [x.id, x.code, x.name, x.family, x.category, x.description,
-      x.language, x.languageCode, x.accent, x.nativeName]
+      x.language, x.languageCode, x.accent, x.nativeName, x.quality, x.engine]
       .some((v) => v && String(v).toLowerCase().includes(q)));
   }
   const page = rows.slice(offset, offset + limit).map(summarise);
@@ -184,6 +193,7 @@ server.registerTool("openanimate_validate_plan", {
         character: resolved.character || null,
         language: resolved.language || null,
         voice: resolved.voice || null,
+        scultaScenes: resolved.scenes.filter((sc) => sc.sculta || resolved.sculta).length,
       },
     });
   } catch (err) {
@@ -246,6 +256,17 @@ server.registerTool("openanimate_create_video", {
     accent: z.string().optional().describe("Accent preset id, e.g. 'british', 'pakistani-urdu'"),
     tone: z.string().optional().describe("Tone preset id, e.g. 'happy', 'dramatic'"),
     controls: z.string().optional().describe("Controls preset id, e.g. 'cinema', 'tiktok-loud'"),
+    lipSync: z.boolean().optional().describe("Cartoon lip sync: speaking character's mouth moves with the narration (default true; plan/scene lipSync also works)"),
+    music: z.union([z.string(), z.literal(false)]).optional().describe("Background music preset id (category 'music', e.g. 'happy-pop', 'urdu-kahani'), or false for none. Template plans already carry a fitting default; music is ducked under narration"),
+    musicVolume: z.number().min(0).max(100).optional().describe("Music volume 0-100 (default 35)"),
+    sfxVolume: z.number().min(0).max(100).optional().describe("Sound-effects volume 0-100 (default 50)"),
+    voiceSpace: z.enum(["studio", "natural", "wide"]).optional().describe("Voice openness in final mix: 'studio' dry mono, 'natural' (default, phone-safe) subtle stereo width + faint reflections, 'wide' more openness"),
+    sfx: z.literal(false).optional().describe("Pass false to disable default SFX cues (hook whoosh / badge pop / CTA ding); scene sfx cues in the plan also work"),
+    mediaLayout: z.string().optional().describe("Real photo/video layout preset id (category 'media-layouts', e.g. 'ken-burns-story', 'photo-card', 'split-character-photo'). Scenes carry media via plan fields photo/photos/video + mediaFit/mediaMotion/mediaOverlay/mediaAudio etc."),
+    photo: z.string().optional().describe("Photo path or http(s) URL applied to every scene (plan-level default; scene photo/video/photos wins)"),
+    sculta: z.record(z.string(), z.any()).optional().describe("Sculta 3D default for every scene (scene sculta wins): {preset:'robot-head'|'mascot-blob'|'rocket'|'tree'|'house'|'trophy' OR recipe:{objects:[...]}|path, animation:'turntable'|'bounce'|'spin'|'none', placement:'card'|'background'|..., material, background, seconds, fps}. Needs the separate free Sculta companion installed (OPENANIMATE_SCULTA_PATH or ../sculta); frames pre-render to a cached clip and ride the video/media path, so captions/character/music keep working."),
+    sculta3d: z.record(z.string(), z.any()).optional().describe("ORIGINAL Sculta (wrong-nebula/sculta, GPL-3.0 external via npx sculta-3d — not bundled) default for every scene: {example:'flange'|'mug'|'rocket'|'trophy' OR script:'<Sculta-Pipe code>' OR scriptFile:'part.sculta', animation:'views'|'kenburns'|'none', views:['iso','front','right','top'], placement:'card'|..., seconds, size}. Distinct from 'sculta' (local editor presets). Studio views sequence into the scene; captions/character/music keep working."),
+    video: z.string().optional().describe("Video clip path or http(s) URL applied to every scene (plan-level default; scene photo/video/photos wins)"),
     outDir: z.string().optional().describe("Output folder (default: <openanimate>/openanimate-out)"),
     stillsOnly: z.boolean().default(false).describe("Only render QA stills, no MP4 (fast check)"),
     timeoutSeconds: z.number().int().min(30).max(3600).default(900).describe("Render timeout (default 900s)"),
@@ -268,6 +289,8 @@ server.registerTool("openanimate_create_video", {
     if (topic) plan.title = topic;
     delete plan._guidance;
   }
+  if (input.sculta) plan = { ...plan, sculta: input.sculta };
+  if (input.sculta3d) plan = { ...plan, sculta3d: input.sculta3d };
   if (reelsDesign) {
     if (!isValidReelsDesign(reelsDesign))
       return fail(`${reelsDesignError(reelsDesign)} — via MCP: openanimate_search_presets category "reels-designs".`);
@@ -297,6 +320,24 @@ server.registerTool("openanimate_create_video", {
   if (input.accent) args.push("--accent", input.accent);
   if (input.tone) args.push("--tone", input.tone);
   if (input.controls) args.push("--controls", input.controls);
+  if (input.lipSync === true) args.push("--lip-sync");
+  if (input.lipSync === false) args.push("--no-lip-sync");
+  if (input.music === false) args.push("--no-music");
+  else if (input.music) {
+    if (!isValidMusic(input.music)) return fail(musicError(input.music));
+    args.push("--music", input.music);
+  }
+  if (input.musicVolume !== undefined) args.push("--music-volume", String(input.musicVolume));
+  if (input.sfxVolume !== undefined) args.push("--sfx-volume", String(input.sfxVolume));
+  if (input.sfx === false) args.push("--no-sfx");
+  if (input.voiceSpace) args.push("--voice-space", input.voiceSpace);
+  if (input.mediaLayout) {
+    if (!isValidMediaLayout(input.mediaLayout)) return fail(mediaLayoutError(input.mediaLayout));
+    args.push("--media-layout", input.mediaLayout);
+  }
+  if (input.photo && input.video) return fail("set only one of photo / video");
+  if (input.photo) args.push("--photo", input.photo);
+  if (input.video) args.push("--video", input.video);
 
   const progressToken = extra?._meta?.progressToken;
   let step = 0;
@@ -334,10 +375,99 @@ server.registerTool("openanimate_create_video", {
   });
 });
 
+// ---- edit_video ------------------------------------------------------
+server.registerTool("openanimate_edit_video", {
+  title: "Edit an existing video plan (incremental re-render)",
+  description: "Built-in editing: apply edit ops to an existing plan and re-render incrementally — only changed scenes re-synthesize/re-render, unchanged scenes are reused from the per-scene cache (first edit-render of a plan populates the cache). Ops (scene numbers 1-based): set-scene {scene, fields{headline,sub,narration,character,background,theme,style,design,photo,video,voice,voiceCharacter,tone,...}}, set-plan {fields{music,musicVolume,voice,...}}, move {scene,to}, reorder {order:[...]}, remove {scene}, duplicate {scene,fields?}, insert {after,scene{narration,headline,...}}, split {scene,narrationA?,narrationB?}, merge {scene}, hold {scene,seconds}, trim {start?,end?}. Changing narration re-synthesizes only that scene; music/SFX changes only remix audio. Returns MP4 path + cache stats (video/audio hits, rendered frames).",
+  inputSchema: {
+    plan: planSchema.optional().describe("Plan JSON to edit (or use planFile)"),
+    planFile: z.string().optional().describe("Path to a plan JSON file to edit"),
+    ops: z.array(z.record(z.string(), z.any())).default([])
+      .describe("Edit ops array, e.g. [{\"op\":\"set-scene\",\"scene\":2,\"fields\":{\"headline\":\"New\"}}]. Empty = render through the editing cache (populates it)."),
+    outDir: z.string().optional().describe("Output folder (default: <openanimate>/openanimate-out)"),
+    planOut: z.string().optional().describe("Also write the edited plan JSON to this path"),
+    timeoutSeconds: z.number().int().min(30).max(3600).default(900).describe("Render timeout (default 900s)"),
+  },
+}, async (input, extra) => {
+  if (!input.plan && !input.planFile)
+    return fail("give plan (plan JSON) or planFile (path to plan JSON).");
+  const outDir = ensureDir(path.resolve(input.outDir || path.join(ROOT, "openanimate-out")));
+  const workDir = ensureDir(path.join(outDir, "work"));
+  let planFile = input.planFile ? path.resolve(input.planFile) : null;
+  if (input.plan) {
+    planFile = path.join(workDir, `mcp-edit-plan-${Date.now()}.json`);
+    fs.writeFileSync(planFile, JSON.stringify(input.plan, null, 2));
+  }
+  if (!fs.existsSync(planFile)) return fail(`plan file not found: ${planFile}`);
+  const opsFile = path.join(workDir, `mcp-edit-ops-${Date.now()}.json`);
+  fs.writeFileSync(opsFile, JSON.stringify(input.ops || [], null, 2));
+  const args = [path.join(ROOT, "scripts", "edit.mjs"), planFile,
+    "--ops", opsFile, "--out", outDir];
+  if (input.planOut) args.push("--plan-out", path.resolve(input.planOut));
+
+  const progressToken = extra?._meta?.progressToken;
+  let step = 0;
+  const notify = async (message) => {
+    log(message);
+    if (progressToken === undefined) return;
+    try {
+      await extra.sendNotification({
+        method: "notifications/progress",
+        params: { progressToken, progress: ++step, message },
+      });
+    } catch { /* client may not accept progress; rendering continues */ }
+  };
+  await notify(`editing video (${(input.ops || []).length} ops, incremental render)…`);
+  let output;
+  try {
+    output = await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, args,
+        { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+      activeChildren.add(child);
+      let out = "", err = "", buf = "";
+      const timer = setTimeout(() => {
+        child.kill("SIGTERM");
+        setTimeout(() => child.kill("SIGKILL"), 5000).unref();
+        reject(new Error(`edit render timed out after ${input.timeoutSeconds}s. Partial output:\n${out.slice(-1500)}`));
+      }, input.timeoutSeconds * 1000);
+      child.stdout.on("data", (d) => {
+        out += d; buf += d;
+        const lines = buf.split("\n"); buf = lines.pop();
+        for (const line of lines) if (line.trim()) void notify(line.trim().replace(/^\[openanimate-edit\] /, ""));
+      });
+      child.stderr.on("data", (d) => { err += d; });
+      child.on("error", (e) => { clearTimeout(timer); activeChildren.delete(child); reject(e); });
+      child.on("close", (code) => {
+        clearTimeout(timer);
+        activeChildren.delete(child);
+        if (code === 0) resolve(out);
+        else reject(new Error(`edit failed (exit ${code}):\n${(out + "\n" + err).slice(-2500)}`));
+      });
+    });
+  } catch (err) { return fail(String(err.message || err)); }
+
+  const done = output.match(/DONE (.+?) \(([\d.]+)s, ([\d.]+) MB\)/);
+  const cache = output.match(/CACHE video hits (\d+)\/(\d+) · audio hits (\d+)\/\d+ · rendered (\d+)\/(\d+) frames · ([\d.]+)s/);
+  if (!done) return fail(`edit render produced no DONE line:\n${output.slice(-1500)}`);
+  return text({
+    videoPath: done[1].trim(),
+    durationSeconds: Number(done[2]),
+    sizeMB: Number(done[3]),
+    captionsPath: done[1].trim().replace(/\.mp4$/i, ".srt"),
+    cache: cache ? {
+      videoHits: Number(cache[1]), scenes: Number(cache[2]),
+      audioHits: Number(cache[3]),
+      renderedFrames: Number(cache[4]), totalFrames: Number(cache[5]),
+      seconds: Number(cache[6]),
+    } : null,
+    verifyWith: `node scripts/qa.mjs "${done[1].trim()}"`,
+  });
+});
+
 // ---- text_to_speech --------------------------------------------------
 server.registerTool("openanimate_text_to_speech", {
   title: "Text to speech (audio file)",
-  description: "Synthesize speech to a local .wav file with any of the 218 free voices / 49 languages. Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
+  description: "Synthesize speech to a local .wav file with any of the 246 free voices / 62 languages (50 natural native + 12 eSpeak robotic-fallback — robotic formant synthesis, not natural voices; quality field says which). Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
   inputSchema: {
     text: z.string().min(1).describe("Text to speak, in the language's native script where applicable"),
     voice: z.string().optional().describe("Base voice id, e.g. 'af_heart', 'piper-ur_PK-fasih'"),
@@ -399,6 +529,351 @@ server.registerTool("openanimate_text_to_speech", {
   });
 });
 
+// ---- reverse_engineer ------------------------------------------------
+server.registerTool("openanimate_reverse_engineer", {
+  title: "Reverse-engineer a reference style into an original plan",
+  description: "Analyse a local reference video/image STRUCTURE + STYLE only (scene count/pacing, palette, brightness/saturation, caption band, subject placement, audio energy) and map it to the closest OpenAnimate presets, returning an ORIGINAL scaffold plan for the user's own topic. Never copies frames, audio, exact text, characters or logos from the reference; narration/speech text is NOT extracted. Then replace placeholder headlines/narration, validate, and render with openanimate_create_video.",
+  inputSchema: {
+    referenceFile: z.string().describe("Local path to a reference video or image/screenshot (not a URL)"),
+    topic: z.string().default("your topic").describe("Your own topic for the generated original plan"),
+    sceneThreshold: z.number().min(0.02).max(0.9).optional().describe("Scene-cut sensitivity (default 0.04; lower = more cuts)"),
+    outDir: z.string().optional().describe("Also write analysis.json/report.md/plan.json to this folder"),
+  },
+}, async (input) => {
+  if (/^https?:\/\//i.test(input.referenceFile))
+    return fail("give a local reference file, not a URL — download it first. Style/structure only; never copy its assets or text.");
+  const file = path.resolve(input.referenceFile);
+  if (!fs.existsSync(file)) return fail(`reference file not found: ${file}`);
+  let result;
+  try {
+    result = await reverseEngineer(file, { topic: input.topic, sceneThreshold: input.sceneThreshold });
+    validatePlan(result.plan);
+  } catch (err) { return fail(`reverse engineering failed: ${err.message}`); }
+  let files = null;
+  if (input.outDir) {
+    const dir = ensureDir(path.resolve(input.outDir));
+    fs.writeFileSync(path.join(dir, "analysis.json"), JSON.stringify(result.analysis, null, 2));
+    fs.writeFileSync(path.join(dir, "report.md"), result.report);
+    fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify(result.plan, null, 2));
+    files = { analysis: path.join(dir, "analysis.json"), report: path.join(dir, "report.md"), plan: path.join(dir, "plan.json") };
+  }
+  const { scenes, ...analysisSummary } = result.analysis;
+  return text({
+    analysis: { ...analysisSummary, scenes: scenes.map(({ palette, edgeDensityByBand, ...s }) => s) },
+    mapping: result.mapping,
+    plan: result.plan,
+    files,
+    note: "Original scaffold in the reference's style. Replace placeholder headlines/narration with your real script before rendering.",
+  });
+});
+
+
+// ---- sculta ----------------------------------------------------------
+server.registerTool("openanimate_sculta", {
+  title: "Render a Sculta 3D object clip (turntable/bounce/spin)",
+  description: "Sculta is OpenAnimate's separate free 3D companion (simple software-rendered meshes — NOT Blender, not photoreal). Render a preset (robot-head, mascot-blob, rocket, tree, house, trophy) or a recipe scene {objects:[{primitive|preset,position,rotation,scale,material,brushes}],camera,lights} to a short looping MP4 + transparent PNG sequence (cached by hash in ~/.cache/openanimate/sculta), and get a ready scene snippet {sculta:{...}} to drop into a plan — captions/character/lip-sync/music then work over the 3D object via the normal video path. Call with no preset/recipe to list presets/animations/placements and check whether Sculta is installed. Needs Sculta installed (OPENANIMATE_SCULTA_PATH, ~/workspace/sculta, or ../sculta); it is not bundled yet.",
+  inputSchema: {
+    preset: z.enum(SCULTA_PRESETS).optional().describe("Sculta preset id"),
+    recipe: z.union([z.record(z.string(), z.any()), z.string()]).optional()
+      .describe("Sculta scene object {objects:[...]} or path to a .json recipe file (instead of preset)"),
+    animation: z.enum(SCULTA_ANIMATIONS).default("turntable").describe("turntable | bounce | spin | none"),
+    speed: z.number().min(0.1).max(4).optional().describe("Animation speed (default 1)"),
+    placement: z.enum(SCULTA_PLACEMENTS).default("card").describe("Where it sits in the scene (same placements as photo/video media)"),
+    material: z.union([z.string(), z.record(z.string(), z.any())]).optional()
+      .describe("Material override: colour string like '#ff8855' or material object"),
+    background: z.string().optional().describe("Colour transparent frames composite over in the MP4 (default '#141033'); PNG sequence keeps alpha"),
+    seconds: z.number().min(0.5).max(30).optional().describe("Loop length seconds (default 4)"),
+    fps: z.number().int().min(5).max(30).optional().describe("Frames per second (default 15)"),
+    width: z.number().int().min(160).max(1920).optional(),
+    height: z.number().int().min(160).max(1920).optional(),
+    outDir: z.string().optional().describe("Also copy the MP4 + first PNG frame here"),
+  },
+}, async (input) => {
+  const found = findSculta();
+  if (!input.preset && !input.recipe) {
+    let installed = null;
+    if (found) {
+      try {
+        const { mod, moduleFile } = await loadSculta();
+        installed = { moduleFile, presets: scultaPresetIds(mod) };
+      } catch (e) { installed = { moduleFile: found.moduleFile, error: e.message }; }
+    }
+    return text({
+      presets: SCULTA_PRESETS, animations: SCULTA_ANIMATIONS,
+      placements: SCULTA_PLACEMENTS,
+      scultaInstalled: !!installed && !installed.error,
+      ...(installed || { hint: "Sculta not found — install/clone it next to OpenAnimate (../sculta) or set OPENANIMATE_SCULTA_PATH. It is a separate free companion, not bundled yet." }),
+      sceneSnippetExample: { sculta: { preset: "robot-head", animation: "turntable", placement: "card" } },
+    });
+  }
+  const scultaField = {
+    ...(input.preset ? { preset: input.preset } : {}),
+    ...(input.recipe !== undefined ? { recipe: input.recipe } : {}),
+    animation: input.animation, placement: input.placement,
+    ...(input.speed !== undefined ? { speed: input.speed } : {}),
+    ...(input.material !== undefined ? { material: input.material } : {}),
+    ...(input.background ? { background: input.background } : {}),
+    ...(input.seconds !== undefined ? { seconds: input.seconds } : {}),
+    ...(input.fps !== undefined ? { fps: input.fps } : {}),
+    ...(input.width ? { width: input.width } : {}),
+    ...(input.height ? { height: input.height } : {}),
+  };
+  // Validate through the plan validator so errors match make.mjs.
+  try {
+    validatePlan({ title: "sculta", template: "explainer", scenes: [
+      { headline: "a", narration: "one", sculta: scultaField },
+      { headline: "b", narration: "two" },
+    ] });
+  } catch (err) { return fail(String(err.message || err)); }
+  let clip;
+  try {
+    clip = await renderScultaClip(
+      sceneScultaConfig({}, { sculta: scultaField }),
+      { planDir: ROOT, label: "openanimate_sculta" });
+  } catch (err) { return fail(String(err.message || err)); }
+  let copied = null;
+  if (input.outDir) {
+    const dir = ensureDir(path.resolve(input.outDir));
+    const name = `sculta-${input.preset || "recipe"}-${input.animation}`;
+    const mp4 = path.join(dir, `${name}.mp4`);
+    const png = path.join(dir, `${name}.png`);
+    fs.copyFileSync(clip.file, mp4);
+    fs.copyFileSync(path.join(clip.framesDir, "frame-0000.png"), png);
+    copied = { videoPath: mp4, stillPath: png };
+  }
+  return text({
+    videoPath: clip.file, framesDir: clip.framesDir,
+    frameCount: clip.frameCount, width: clip.width, height: clip.height,
+    seconds: clip.seconds, fps: clip.fps, hasAlpha: clip.hasAlpha,
+    cached: clip.cached, hash: clip.hash,
+    ...(copied ? { copied } : {}),
+    sceneSnippet: { sculta: scultaField },
+    note: "Drop sceneSnippet into a plan scene (or plan level as default for all scenes), then openanimate_create_video. MP4 frames are composited over the background colour; the PNG sequence keeps transparency.",
+  });
+});
+
+
+// ---- sculta3d (original Sculta) ---------------------------------------
+server.registerTool("openanimate_sculta3d", {
+  title: "Render a model with ORIGINAL Sculta (wrong-nebula/sculta)",
+  description: "ORIGINAL Sculta (https://github.com/wrong-nebula/sculta) is a pure-Rust headless 3D modeling engine (booleans/B-rep, GLB export, studio renders) — GPL-3.0, invoked EXTERNALLY via the free npm package `npx -y sculta-3d`, never bundled into OpenAnimate (MIT). Distinct from openanimate_sculta (our small local editor presets). Give example (flange|mug|rocket|trophy), script (Sculta-Pipe code, e.g. 'mug = cyl(0.45, 0.9) | shell(0.06)'), or scriptFile (.sculta path): renders GLB + studio view PNGs (iso/front/right/top...) sequenced into a looping MP4 (hash-cached) and returns a scene snippet {sculta3d:{...}} for a plan — captions/character/lip-sync/music then work over the model. Call with no example/script/scriptFile to list examples/views and check engine availability. First run downloads sculta-3d (internet once) or set OPENANIMATE_SCULTA3D_BIN to a local binary. Honest limit: studio stills have a light background and view label, no alpha/true turntable — motion is view crossfades + slow zoom.",
+  inputSchema: {
+    example: z.enum(SCULTA3D_EXAMPLE_IDS).optional().describe("Built-in original example script id"),
+    script: z.string().optional().describe("Sculta-Pipe code (instead of example)"),
+    scriptFile: z.string().optional().describe("Path to a .sculta file (instead of example/script)"),
+    animation: z.enum(SCULTA3D_ANIMATIONS).default("views").describe("views = crossfade studio views | kenburns = slow zoom | none = still"),
+    views: z.array(z.enum(SCULTA3D_VIEWS)).optional().describe("Studio views to sequence (default iso/front/right/top for views animation)"),
+    placement: z.enum(SCULTA_PLACEMENTS).default("card").describe("Where it sits in the scene"),
+    seconds: z.number().min(1).max(30).optional().describe("Loop length seconds"),
+    size: z.number().int().min(256).max(2048).optional().describe("Studio render size px (default 768)"),
+    outDir: z.string().optional().describe("Also copy MP4 + GLB + iso PNG here"),
+  },
+}, async (input) => {
+  if (!input.example && !input.script && !input.scriptFile) {
+    const engine = await checkScultaOriginal();
+    return text({
+      examples: SCULTA3D_EXAMPLE_IDS, views: SCULTA3D_VIEWS,
+      animations: SCULTA3D_ANIMATIONS, placements: SCULTA_PLACEMENTS,
+      engine, repo: "https://github.com/wrong-nebula/sculta",
+      license: "GPL-3.0-or-later (external tool, not bundled with MIT OpenAnimate)",
+      sceneSnippetExample: { sculta3d: { example: "rocket", animation: "views", placement: "card" } },
+    });
+  }
+  const field = {
+    ...(input.example ? { example: input.example } : {}),
+    ...(input.script ? { script: input.script } : {}),
+    ...(input.scriptFile ? { scriptFile: input.scriptFile } : {}),
+    animation: input.animation, placement: input.placement,
+    ...(input.views ? { views: input.views } : {}),
+    ...(input.seconds !== undefined ? { seconds: input.seconds } : {}),
+    ...(input.size !== undefined ? { size: input.size } : {}),
+  };
+  try {
+    validatePlan({ title: "sculta3d", template: "explainer", scenes: [
+      { headline: "a", narration: "one", sculta3d: field },
+      { headline: "b", narration: "two" },
+    ] });
+  } catch (err) { return fail(String(err.message || err)); }
+  let clip;
+  try {
+    clip = await renderSculta3dClip(sceneSculta3dConfig({}, { sculta3d: field }),
+      { planDir: ROOT, label: "openanimate_sculta3d" });
+  } catch (err) { return fail(String(err.message || err)); }
+  let copied = null;
+  if (input.outDir) {
+    const dir = ensureDir(path.resolve(input.outDir));
+    const name = `sculta3d-${input.example || "model"}`;
+    copied = {
+      videoPath: path.join(dir, `${name}.mp4`),
+      glbPath: path.join(dir, `${name}.glb`),
+      stillPath: path.join(dir, `${name}.png`),
+    };
+    fs.copyFileSync(clip.file, copied.videoPath);
+    fs.copyFileSync(clip.glbFile, copied.glbPath);
+    fs.copyFileSync(clip.pngs[0], copied.stillPath);
+  }
+  return text({
+    videoPath: clip.file, glbPath: clip.glbFile, pngs: clip.pngs,
+    scriptFile: clip.scriptFile, views: clip.views, seconds: clip.seconds,
+    cached: clip.cached, hash: clip.hash, engine: clip.engine,
+    engineOutput: clip.engineOutput,
+    ...(copied ? { copied } : {}),
+    sceneSnippet: { sculta3d: field },
+    note: "Drop sceneSnippet into a plan scene (or plan level), then openanimate_create_video. Model GLB is yours to keep; original Sculta stays GPL-3.0 external.",
+  });
+});
+
+
+// ---- generate_video --------------------------------------------------
+server.registerTool("openanimate_generate_video", {
+  title: "Generate a video from prompt / message / voice / reference (unlimited length)",
+  description: "Step 8 unlimited generation. Pick ONE route: prompt (topic -> auto script scaled to durationSeconds/scenes/long, no upper limit), message (user's exact words become narration, split into scenes), voiceFile (user's recording is the narration, split on pauses, lip sync from voice energy; transcriptFile for word captions — without it captions are headlines only, speech is never transcribed/faked), or referenceFile+topic (original video in the reference's measured style, nothing copied). Optional photo/video media on any route. Long renders are chunked with a resume manifest (rerun to resume). Output is OpenAnimate-style animation, NOT photoreal AI video; longer = proportionally longer render. Returns MP4 path + stats + manifest path.",
+  inputSchema: {
+    prompt: z.string().optional().describe("Topic for the prompt route"),
+    message: z.string().optional().describe("Exact words for the message route"),
+    voiceFile: z.string().optional().describe("Local recording path for the voice route"),
+    transcriptFile: z.string().optional().describe("Transcript text file for voice-route word captions"),
+    referenceFile: z.string().optional().describe("Local reference video/image for the reference route"),
+    topic: z.string().optional().describe("Your topic (reference route)"),
+    durationSeconds: z.number().min(5).optional().describe("Target length seconds, no upper limit"),
+    scenes: z.number().int().min(2).optional().describe("Scene count, no upper limit"),
+    long: z.boolean().optional().describe("~3 minute video (28 scenes)"),
+    language: z.enum(["en", "ur"]).optional(),
+    seed: z.string().optional().describe("Variety seed: same seed+prompt = same style picks"),
+    template: z.string().optional(), reelsDesign: z.string().optional(),
+    character: z.string().optional(),
+    music: z.union([z.string(), z.literal(false)]).optional(),
+    title: z.string().optional(),
+    photo: z.string().optional(), video: z.string().optional(),
+    fps: z.number().int().min(5).max(30).optional().describe("Render fps (default 30; lower = faster long renders)"),
+    outDir: z.string().optional(),
+    planOut: z.string().optional(),
+    timeoutSeconds: z.number().int().min(30).max(86400).default(3600)
+      .describe("Render timeout (default 3600s; long videos need more)"),
+  },
+}, async (input, extra) => {
+  const routes = [input.prompt && "prompt", input.message && "message",
+    input.voiceFile && "voice", input.referenceFile && "reference"].filter(Boolean);
+  if (routes.length !== 1)
+    return fail("pick exactly one route: prompt, message, voiceFile, or referenceFile (+topic).");
+  if (input.photo && input.video) return fail("set only one of photo / video.");
+  const outDir = ensureDir(path.resolve(input.outDir || path.join(ROOT, "openanimate-out")));
+  const args = [path.join(ROOT, "scripts", "generate.mjs"), "--out", outDir];
+  if (input.prompt) args.push("--prompt", input.prompt);
+  if (input.message) args.push("--message", input.message);
+  if (input.voiceFile) args.push("--voice", path.resolve(input.voiceFile));
+  if (input.transcriptFile) args.push("--transcript", path.resolve(input.transcriptFile));
+  if (input.referenceFile) args.push("--reference", path.resolve(input.referenceFile));
+  if (input.topic) args.push("--topic", input.topic);
+  if (input.durationSeconds) args.push("--duration", String(input.durationSeconds));
+  if (input.scenes) args.push("--scenes", String(input.scenes));
+  if (input.long) args.push("--long");
+  if (input.language) args.push("--language", input.language);
+  if (input.seed) args.push("--seed", input.seed);
+  if (input.template) args.push("--template", input.template);
+  if (input.reelsDesign) args.push("--reels-design", input.reelsDesign);
+  if (input.character) args.push("--character", input.character);
+  if (input.music === false) args.push("--no-music");
+  else if (input.music) args.push("--music", input.music);
+  if (input.title) args.push("--title", input.title);
+  if (input.photo) args.push("--photo", path.resolve(input.photo));
+  if (input.video) args.push("--video", path.resolve(input.video));
+  if (input.fps) args.push("--fps", String(input.fps));
+  if (input.planOut) args.push("--plan-out", path.resolve(input.planOut));
+
+  const progressToken = extra?._meta?.progressToken;
+  let step = 0;
+  const notify = async (message) => {
+    log(message);
+    if (progressToken === undefined) return;
+    try {
+      await extra.sendNotification({ method: "notifications/progress",
+        params: { progressToken, progress: ++step, message } });
+    } catch { /* client may not accept progress; rendering continues */ }
+  };
+  await notify(`generating video (${routes[0]} route)…`);
+  let output;
+  try {
+    output = await new Promise((resolve, reject) => {
+      const child = spawn(process.execPath, args,
+        { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
+      activeChildren.add(child);
+      let out = "", err = "", buf = "";
+      const timer = setTimeout(() => {
+        child.kill("SIGTERM");
+        setTimeout(() => child.kill("SIGKILL"), 5000).unref();
+        reject(new Error(`generate timed out after ${input.timeoutSeconds}s — rerun to resume from the chunk manifest. Partial output:\n${out.slice(-1500)}`));
+      }, input.timeoutSeconds * 1000);
+      child.stdout.on("data", (d) => {
+        out += d; buf += d;
+        const lines = buf.split("\n"); buf = lines.pop();
+        for (const line of lines) if (line.trim()) void notify(line.trim());
+      });
+      child.stderr.on("data", (d) => { err += d; });
+      child.on("error", (e) => { clearTimeout(timer); activeChildren.delete(child); reject(e); });
+      child.on("close", (code) => {
+        clearTimeout(timer); activeChildren.delete(child);
+        if (code === 0) resolve(out);
+        else reject(new Error(`generate failed (exit ${code}):\n${(out + "\n" + err).slice(-2500)}`));
+      });
+    });
+  } catch (err) { return fail(String(err.message || err)); }
+  const done = output.match(/DONE (.+?) \(([\d.]+)s, ([\d.]+) MB\)/);
+  const statsLine = output.match(/STATS (\{.*\})/);
+  const manifest = output.match(/manifest: (.+)/);
+  if (!done) return fail(`generate produced no DONE line:\n${output.slice(-1500)}`);
+  return text({
+    videoPath: done[1].trim(), durationSeconds: Number(done[2]),
+    sizeMB: Number(done[3]), route: routes[0],
+    stats: statsLine ? JSON.parse(statsLine[1]) : null,
+    manifestPath: manifest ? manifest[1].trim() : null,
+    verifyWith: `node scripts/qa.mjs "${done[1].trim()}"`,
+  });
+});
+
+// ---- rea (official REA, morluto/rea) ----------------------------------
+server.registerTool("openanimate_rea", {
+  title: "Analyze with official REA -> original explainer plan",
+  description: "Official REA (https://github.com/morluto/rea, MIT, npm rea-agents) is Reverse Engineer Anything: evidence-based analysis of apps/games/websites/binaries, invoked EXTERNALLY via free `npx -y rea-agents`, never bundled. Give a local target (JS/Electron app folder/.asar, artifact/binary, or reference video) + question: returns REA evidence facts, limitations, and an ORIGINAL explainer plan (render with openanimate_create_video or generate --rea). Call with no target to check engine availability. LAWFUL USE ONLY: software the user owns or is authorized to examine; never copy assets/code/text/characters/logos into videos. Honest limits: native decompilation needs a provider (Ghidra free, Hopper/IDA commercial own licence); REA cannot analyze video content (MP4 unsupported) — video targets combine REA byte-entropy evidence with OpenAnimate video reverse, labelled as such.",
+  inputSchema: {
+    target: z.string().optional().describe("Local path: app folder/.asar, artifact, or reference video (not a URL)"),
+    question: z.string().optional().describe("Question the explainer answers, e.g. 'how does the score work?'"),
+    topic: z.string().optional().describe("Video title"),
+    kind: z.enum(REA_KINDS).default("auto"),
+    outDir: z.string().optional().describe("Also write analysis.json/plan.json/report.md here"),
+  },
+}, async (input) => {
+  if (!input.target) {
+    const engine = await checkRea();
+    return text({ engine, repo: "https://github.com/morluto/rea", license: "MIT (external tool)",
+      kinds: REA_KINDS,
+      planFieldExample: { rea: { target: "path/to/app-or-video", question: "how does X work?" } },
+      cli: "node scripts/rea.mjs <target> --question \"...\"  |  node scripts/generate.mjs --rea <target> --question \"...\"",
+      guardrail: "Lawful use only: software you own or are authorized to examine. Original explanation only." });
+  }
+  let r;
+  try {
+    r = await analyzeWithRea(input.target,
+      { question: input.question || "", topic: input.topic, kind: input.kind });
+    validatePlan(r.plan);
+  } catch (err) { return fail(String(err.message || err)); }
+  let files = null;
+  if (input.outDir) {
+    const dir = ensureDir(path.resolve(input.outDir));
+    fs.writeFileSync(path.join(dir, "analysis.json"), JSON.stringify({
+      target: r.target, kind: r.kind, engine: r.engine, command: r.command,
+      facts: r.facts, limitations: r.limitations, guardrail: r.guardrail,
+      evidence: r.evidence,
+      ...(r.video ? { videoAnalysis: r.video.analysis, videoMapping: r.video.mapping } : {}) }, null, 2));
+    fs.writeFileSync(path.join(dir, "plan.json"), JSON.stringify(r.plan, null, 2));
+    files = { analysis: path.join(dir, "analysis.json"), plan: path.join(dir, "plan.json") };
+  }
+  return text({ target: r.target, kind: r.kind, engine: r.engine, command: r.command,
+    facts: r.facts, limitations: r.limitations, guardrail: r.guardrail,
+    plan: r.plan, files,
+    note: "Original explainer scaffold from REA evidence. Review narration, then openanimate_create_video." });
+});
+
 // ---- doctor ----------------------------------------------------------
 server.registerTool("openanimate_doctor", {
   title: "OpenAnimate health check",
@@ -425,6 +900,37 @@ server.registerTool("openanimate_doctor", {
       detail: present ? "installed" : (pkg === "hyperframes" ? "optional, Chrome fallback will be used" : "missing"),
       ...(present || pkg === "hyperframes" ? {} : { fix: "run `npm install` in the OpenAnimate folder" }) });
   }
+  {
+    const found = findSculta();
+    if (!found) {
+      checks.push({ name: "sculta-3d", ok: true,
+        detail: "optional companion not installed — only plans using \"sculta\" scenes need it",
+        fix: "install/clone Sculta next to OpenAnimate (../sculta) or set OPENANIMATE_SCULTA_PATH" });
+    } else {
+      try {
+        const { mod, moduleFile } = await loadSculta();
+        checks.push({ name: "sculta-3d", ok: true,
+          detail: `${moduleFile} (presets: ${scultaPresetIds(mod).join(", ")})` });
+      } catch (e) {
+        checks.push({ name: "sculta-3d", ok: true,
+          detail: `found at ${found.moduleFile} but not loadable yet: ${e.message}` });
+      }
+    }
+  }
+  {
+    const orig = await checkScultaOriginal({ timeoutMs: 30000 });
+    checks.push({ name: "sculta3d-original", ok: true,
+      detail: orig.available ? `${orig.version} via ${orig.via}`
+        : "optional original Sculta not available yet — only \"sculta3d\" scenes need it (first run downloads free npm sculta-3d)",
+      ...(orig.available ? {} : { fix: "run `npx -y sculta-3d --version` once with internet, or set OPENANIMATE_SCULTA3D_BIN" }) });
+  }
+  {
+    const rea = await checkRea({ timeoutMs: 30000 });
+    checks.push({ name: "rea-official", ok: true,
+      detail: rea.available ? `${rea.version} via ${rea.via}`
+        : "optional official REA not available yet — only REA analysis needs it (first run downloads free npm rea-agents)",
+      ...(rea.available ? {} : { fix: "run `npx -y rea-agents --version` once with internet, or set OPENANIMATE_REA_BIN" }) });
+  }
   try {
     const stat = fs.statfsSync(ROOT);
     const freeGB = (stat.bavail * stat.bsize) / 1e9;
@@ -441,4 +947,4 @@ server.registerTool("openanimate_doctor", {
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-log(`ready — ${Object.values(CATEGORIES).reduce((a, l) => a + l.length, 0)} presets, 8 tools, stdio transport`);
+log(`ready — ${Object.values(CATEGORIES).reduce((a, l) => a + l.length, 0)} presets, 14 tools, stdio transport`);

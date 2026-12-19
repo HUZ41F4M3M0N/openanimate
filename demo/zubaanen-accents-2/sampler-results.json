@@ -1,0 +1,56 @@
+[
+  {
+    "label": "english-ref",
+    "code": "en",
+    "voice": "af_heart",
+    "text": "Hello everyone, today we will listen to a beautiful story.",
+    "duration": 4.025,
+    "meanDb": -23.2,
+    "maxDb": 0
+  },
+  {
+    "label": "urdu-ref",
+    "code": "ur",
+    "voice": "piper-ur_PK-fasih",
+    "text": "السلام علیکم! آج ہم ایک خوبصورت کہانی سنیں گے۔",
+    "duration": 2.472925,
+    "meanDb": -15.4,
+    "maxDb": -0.9
+  },
+  {
+    "label": "icelandic-bui",
+    "code": "is",
+    "voice": "piper-is_IS-bui",
+    "text": "Halló öll, í dag hlustum við á fallega sögu.",
+    "duration": 2.832834,
+    "meanDb": -28.3,
+    "maxDb": -11.5
+  },
+  {
+    "label": "icelandic-salka",
+    "code": "is",
+    "voice": "piper-is_IS-salka",
+    "text": "Halló öll, í dag hlustum við á fallega sögu.",
+    "duration": 3.587483,
+    "meanDb": -26.3,
+    "maxDb": -10.7
+  },
+  {
+    "label": "icelandic-steinn",
+    "code": "is",
+    "voice": "piper-is_IS-steinn",
+    "text": "Halló öll, í dag hlustum við á fallega sögu.",
+    "duration": 2.728345,
+    "meanDb": -25.8,
+    "maxDb": -8.7
+  },
+  {
+    "label": "icelandic-ugla",
+    "code": "is",
+    "voice": "piper-is_IS-ugla",
+    "text": "Halló öll, í dag hlustum við á fallega sögu.",
+    "duration": 2.716735,
+    "meanDb": -28.1,
+    "maxDb": -7.3
+  }
+]

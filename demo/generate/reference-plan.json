@@ -1,0 +1,133 @@
+{
+  "title": "growing tomatoes at home",
+  "brand": "OpenAnimate",
+  "template": "listicle",
+  "reelsDesign": "listicle-viral",
+  "theme": "typewriter",
+  "character": "pip",
+  "music": "ads-bright",
+  "hookStyle": "number-list",
+  "captionStyle": "sticker",
+  "reelsLayout": "full-character",
+  "progressStyle": "bar",
+  "safeZone": "reels",
+  "hookText": "growing tomatoes at home",
+  "_reverseEngineered": {
+    "source": "ref-listicle.mp4",
+    "note": "Style/structure mapped from the reference; all text, characters and assets are original. Replace placeholder headlines/narration with your real script.",
+    "mapping": {
+      "template": {
+        "id": "listicle",
+        "confidence": 0.65,
+        "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+      },
+      "reelsDesign": {
+        "id": "listicle-viral",
+        "confidence": 0.65,
+        "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+      },
+      "hookStyle": {
+        "id": "number-list",
+        "confidence": 0.55,
+        "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+      },
+      "captionStyle": {
+        "id": "sticker",
+        "confidence": 0.9,
+        "reason": "caption text edges strongest in top band (presence 0.718) -> sticker"
+      },
+      "reelsLayout": {
+        "id": "full-character",
+        "confidence": 0.5,
+        "reason": "subject centroid x=0.48 y=0.52 -> full-character"
+      },
+      "theme": {
+        "id": "typewriter",
+        "confidence": 0.86,
+        "reason": "palette #d5ebf3 #312c33 #8b9297 #4f494a #483734 closest to Typewriter (bg #ece7da, accent #2b2822)"
+      },
+      "music": {
+        "id": "ads-bright",
+        "family": "ads",
+        "confidence": 0.6,
+        "reason": "audio energy 0.46, onsets/min 20.8, brightness 0.549"
+      },
+      "character": {
+        "id": "pip",
+        "confidence": 0.4,
+        "reason": "original OpenAnimate character matching the mood — never the reference's character"
+      },
+      "progressStyle": {
+        "id": "bar",
+        "confidence": 0.5,
+        "reason": "steady pacing"
+      },
+      "safeZone": {
+        "id": "reels",
+        "confidence": 0.7,
+        "reason": "aspect 0.563"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "growing tomatoes at home",
+      "narration": "Stop scrolling. What you think about growing tomatoes at home is about to change.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.03,
+      "label": "growing tomatoes at home",
+      "pose": "wave",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Point 1",
+      "narration": "Point 1. Small daily steps in growing tomatoes at home beat big plans.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.5,
+      "label": "Point 1",
+      "pose": "point",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "Point 2",
+      "narration": "Point 2. People fail at growing tomatoes at home when they copy others.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.54,
+      "label": "Point 2",
+      "pose": "idle",
+      "expression": "wow"
+    },
+    {
+      "role": "lesson",
+      "headline": "The lesson",
+      "narration": "Remember: start growing tomatoes at home where you are. Keep going longer.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.23,
+      "label": "The lesson",
+      "pose": "think",
+      "expression": "think"
+    },
+    {
+      "role": "cta",
+      "headline": "Your move",
+      "narration": "Share this with one friend who needs growing tomatoes at home today.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.23,
+      "label": "Your move",
+      "pose": "surprised",
+      "expression": "happy-eyes"
+    }
+  ],
+  "_generate": {
+    "route": "reference",
+    "reference": "ref-listicle.mp4",
+    "mappedTemplate": "listicle",
+    "mappedReels": "listicle-viral",
+    "mappedMusic": "ads-bright",
+    "scenes": 5,
+    "note": "Original video in the reference's measured style/structure. No frames, audio, text, characters or logos copied."
+  }
+}

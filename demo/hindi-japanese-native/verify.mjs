@@ -5,15 +5,15 @@ import { LANGUAGES, LANGUAGE_PRESETS, UNSUPPORTED_LANGUAGES,
 import { ACCENTS, ACCENT_FAMILIES } from "../../scripts/lib/voice-accent.mjs";
 import { VOICES, getVoice } from "../../scripts/lib/voice.mjs";
 const fail = (m) => { console.error("FAIL:", m); process.exit(1); };
-if (VOICES.length !== 218) fail(`voices ${VOICES.length} != 218`);
-if (LANGUAGES.length !== 49) fail(`languages ${LANGUAGES.length} != 49`);
-if (LANGUAGES.filter((l) => l.nativeTextSupport).length !== 49)
-  fail("native != 49 (all languages native after Step 5)");
-if (LANGUAGE_PRESETS.length !== 1768)
-  fail(`language presets ${LANGUAGE_PRESETS.length} != 1768`);
-if (ACCENTS.length !== 2216) fail(`accents ${ACCENTS.length} != 2216`);
-if (ACCENT_FAMILIES.length !== 67)
-  fail(`accent families ${ACCENT_FAMILIES.length} != 67`);
+if (VOICES.length !== 246) fail(`voices ${VOICES.length} != 246`);
+if (LANGUAGES.length !== 62) fail(`languages ${LANGUAGES.length} != 62`);
+if (LANGUAGES.filter((l) => l.quality === "native").length !== 50)
+  fail("natural native != 50 (62 = 50 native + 12 robotic-fallback)");
+if (LANGUAGE_PRESETS.length !== 2080)
+  fail(`language presets ${LANGUAGE_PRESETS.length} != 2080`);
+if (ACCENTS.length !== 2440) fail(`accents ${ACCENTS.length} != 2440`);
+if (ACCENT_FAMILIES.length !== 80)
+  fail(`accent families ${ACCENT_FAMILIES.length} != 80`);
 // Hindi + Japanese native, with native voice counts.
 for (const [code, nativeVoices, presets] of [["hi", 2, 64], ["ja", 5, 40]]) {
   const lang = getLanguage(code);
@@ -68,12 +68,13 @@ for (const [text, code] of [
   if (got !== code) fail(`detect "${text.slice(0, 16)}…" ${got} != ${code}`);
 }
 // Unknown-language error: lists truly unsupported, never hi/ja.
-const err = languageError("ko");
-if (!/Korean \(ko\)/.test(err)) fail(`error lacks Korean: ${err}`);
+const err = languageError("tl");
+if (!/Filipino\/Tagalog \(tl\)/.test(err)) fail(`error lacks Filipino: ${err}`);
+if (/Korean \(ko\)/.test(err)) fail(`error lists robotic Korean unsupported: ${err}`);
 if (/Hindi \(hi\)|Japanese \(ja\)/.test(err))
   fail(`error still lists hi/ja unsupported: ${err}`);
 for (const u of UNSUPPORTED_LANGUAGES)
   if (/Hindi|Japanese/.test(u)) fail(`unsupported list contains ${u}`);
 console.log(`hindi-japanese verify OK: ${VOICES.length} voices, ` +
-  `${LANGUAGES.length} languages (49 native), ${LANGUAGE_PRESETS.length} ` +
+  `${LANGUAGES.length} languages (50 native + 12 robotic-fallback), ${LANGUAGE_PRESETS.length} ` +
   `language presets, ${ACCENTS.length} accents / ${ACCENT_FAMILIES.length} families`);

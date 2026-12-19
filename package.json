@@ -1,6 +1,6 @@
 {
   "name": "openanimate",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "description": "OpenAnimate — free, open-source animation-video skill for AI coding tools. Topic in, vertical animated MP4 out.",
   "type": "module",
   "license": "MIT",
@@ -25,7 +25,8 @@
     "zod": "^3.25.76"
   },
   "optionalDependencies": {
-    "piper-phonemize-node": "^1.6.1"
+    "piper-phonemize-node": "^1.6.1",
+    "@spelling-creator/spellophone": "^0.2.1"
   },
   "bin": {
     "openanimate-mcp": "mcp/server.mjs"

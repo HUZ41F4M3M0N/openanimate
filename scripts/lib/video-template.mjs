@@ -22,6 +22,28 @@ import { CONTROL_PRESETS } from "./voice-control.mjs";
 import { ACCENTS } from "./voice-accent.mjs";
 import { LANGUAGE_PRESETS } from "./language.mjs";
 
+// Default background music per template family (original synthesized
+// loops, scripts/lib/music.mjs). Plan "music": "<id>" overrides,
+// "music": false opts out. Ducked under narration at mix time.
+const TEMPLATE_MUSIC = {
+  story: "storybook-warm", listicle: "happy-pop", explainer: "corporate-clean",
+  "ads-product": "ads-bright", news: "news-pulse", motivational: "motivational-rise",
+  educational: "calm-piano", comedy: "funny-bounce", horror: "horror-dark",
+  romantic: "romantic-strings", sports: "epic-trailer", business: "corporate-clean",
+  "urdu-kahani": "urdu-kahani", "urdu-motivational": "motivational-rise",
+  reminder: "calm-piano", kids: "kids-bounce", quiz: "funny-bounce",
+  facts: "news-pulse", comparison: "corporate-clean", "before-after": "motivational-rise",
+  biography: "cinematic-wide", history: "cinematic-wide", science: "mystery-night",
+  "tech-review": "lofi-chill", "finance-tips": "corporate-clean",
+  "health-tips": "calm-piano", travel: "happy-pop", food: "happy-pop",
+  gaming: "epic-trailer", "movie-review": "cinematic-wide",
+  "book-summary": "storybook-warm", quote: "calm-piano", riddle: "mystery-night",
+  "dialogue-duo": "funny-bounce", interview: "lofi-chill",
+  "tutorial-howto": "corporate-clean", "myth-busting": "mystery-night",
+  countdown: "epic-trailer", ranking: "happy-pop", timeline: "cinematic-wide",
+  "case-study": "corporate-clean",
+};
+
 // 28 mood variants per family. Each variant shifts the theme/style/
 // design/voice picks and the duration target, so siblings differ on
 // several axes (verify-enforced: >=2 differing axes vs every sibling).
@@ -474,6 +496,7 @@ function buildTemplates() {
           controls: ctrl?.id,
           accent: accent?.id,
           language: language?.id,
+          music: TEMPLATE_MUSIC[fam.id] || "calm-piano",
         },
         narrationGuidance: {
           scenes: structure.length,
@@ -513,9 +536,23 @@ export function applyVideoTemplate(plan, cliTemplateId = null) {
   if (!tpl) throw new Error(videoTemplateError(wanted));
   const d = tpl.defaults;
   const resolved = { ...plan };
+  // Clean-voice default (2026-12-20 fix): a template must NOT stack
+  // voiceCharacter + tone + controls shaping on plain narration —
+  // Huzaifa heard the voice fine alone but muffled in video, and the
+  // stack (e.g. urdu-kahani: awaz-announcer echo-room + dramatic
+  // echo-hall/pitch-2/speed-0.86 + cinema bass+7/reverb) was the main
+  // culprit. Tone/controls stay in tpl.defaults as SUGGESTIONS only;
+  // they apply only when the plan/scene/CLI sets them explicitly.
+  // An explicit plan `voice` also means clean voice: no template
+  // voiceCharacter/accent shaping on top of it.
   for (const k of ["character", "character2", "background", "design", "theme", "look",
-                   "voiceCharacter", "tone", "controls", "accent", "language"])
+                   "language", "music"])
     if (resolved[k] == null && d[k] != null) resolved[k] = d[k];
+  if (plan.voice == null) {
+    if (resolved.voiceCharacter == null && d.voiceCharacter != null)
+      resolved.voiceCharacter = d.voiceCharacter;
+    if (resolved.accent == null && d.accent != null) resolved.accent = d.accent;
+  }
   resolved.template = tpl.layout;
   resolved.templateId = tpl.id;
   const inherit = ["background", "design", "theme", "style", "character", "character2"];
@@ -573,10 +610,11 @@ export function scaffoldPlan(templateId, topic = "your topic") {
     theme: tpl.defaults.theme,
     look: tpl.defaults.look,
     voiceCharacter: tpl.defaults.voiceCharacter,
-    tone: tpl.defaults.tone,
-    controls: tpl.defaults.controls,
+    // tone/controls are suggestions only (clean-voice default):
+    // add "tone"/"controls" explicitly for dramatic/cinema shaping.
     accent: tpl.defaults.accent,
     language: tpl.defaults.language,
+    music: tpl.defaults.music,
     _guidance: {
       template: tpl.id,
       family: tpl.familyLabel,
@@ -585,7 +623,9 @@ export function scaffoldPlan(templateId, topic = "your topic") {
       structure: tpl.sceneStructure.map((s) => s.role).join(" → "),
       hookFormula: tpl.narrationGuidance.hookFormula,
       guidance: tpl.narrationGuidance.guidance,
-      note: "Replace every [placeholder] narration/headline with real script before rendering. Explicit plan/scene fields override template defaults.",
+      suggestedTone: tpl.defaults.tone,
+      suggestedControls: tpl.defaults.controls,
+      note: "Replace every [placeholder] narration/headline with real script before rendering. Explicit plan/scene fields override template defaults. Voice is clean by default; suggestedTone/suggestedControls apply only if you add them as tone/controls.",
     },
     scenes,
   };

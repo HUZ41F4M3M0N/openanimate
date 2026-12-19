@@ -1,0 +1,32 @@
+{
+  "title": "Media Photo Story Test",
+  "template": "story",
+  "character": "pip",
+  "music": "calm-piano",
+  "scenes": [
+    {
+      "narration": "Pip woke before dawn and watched the sky catch fire over the quiet hills.",
+      "photo": "assets/sunrise.jpg",
+      "mediaLayout": "ken-burns-story",
+      "pose": "wave",
+      "expression": "wow"
+    },
+    {
+      "narration": "By the lake, the water held the morning light like a mirror made of glass.",
+      "photo": "assets/lake.jpg",
+      "mediaLayout": "polaroid-photo",
+      "mediaCaption": "the quiet lake",
+      "pose": "point",
+      "expression": "smile"
+    },
+    {
+      "narration": "And when dusk returned, Pip promised to come back tomorrow.",
+      "photo": "assets/dusk.jpg",
+      "mediaLayout": "split-character-photo",
+      "mediaMotion": "pan-left",
+      "pose": "idle",
+      "expression": "grin",
+      "pipX": 70
+    }
+  ]
+}

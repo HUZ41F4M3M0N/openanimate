@@ -9,14 +9,20 @@ over stdio and renders exactly like the skill scripts.
 
 | Tool | What it does |
 |---|---|
-| `openanimate_list_categories` | Counts + families for all 16 libraries (16,000+ presets) |
+| `openanimate_list_categories` | Counts + families for all 19 libraries (20,981 presets) |
 | `openanimate_search_presets` | Search a category by text/family, paged small results |
 | `openanimate_get_preset` | Full details of one preset by category + id |
 | `openanimate_scaffold_plan` | Template + topic (+ optional reels design) → starter plan JSON |
 | `openanimate_validate_plan` | Validate a plan before rendering, errors with fix hints |
 | `openanimate_create_video` | Render a 1080×1920 MP4 + captions (plan JSON, or topic + template + scenes) |
-| `openanimate_text_to_speech` | Speech to a local `.wav` (218 voices, 49 languages) |
-| `openanimate_doctor` | Health check: Node, FFmpeg, packages, disk, counts |
+| `openanimate_text_to_speech` | Speech to a local `.wav` (246 voices, 62 languages: 50 natural native + 12 eSpeak robotic-fallback) |
+| `openanimate_edit_video` | Apply edit ops to a plan, incremental re-render (only changed scenes) |
+| `openanimate_reverse_engineer` | Reference video/image style+structure → original scaffold plan (never copies assets/text) |
+| `openanimate_sculta` | Sculta 3D preset/recipe → looping MP4 + transparent PNG sequence + scene snippet (no args: list presets/animations/placements + install state). Needs the separate free Sculta companion (`OPENANIMATE_SCULTA_PATH` or `../sculta`), not bundled yet |
+| `openanimate_sculta3d` | ORIGINAL Sculta (wrong-nebula/sculta, GPL-3.0 external via free `npx -y sculta-3d`, never bundled) example/script/scriptFile → GLB + studio view PNGs + looping MP4 + scene snippet (no args: list examples/views + engine check) |
+| `openanimate_generate_video` | Prompt / message / voice recording / reference / REA target → unlimited-length video (chunked render + resume manifest; voice captions need a transcript, never faked) |
+| `openanimate_rea` | Official REA (morluto/rea, MIT external via free `npx -y rea-agents`) target + question → evidence facts/limitations + original explainer plan (no args: engine check). Lawful use only; native decompile needs Ghidra/Hopper/IDA; REA cannot analyze video content — video targets add OpenAnimate video reverse, labelled |
+| `openanimate_doctor` | Health check: Node, FFmpeg, packages, disk, counts, Sculta companion |
 
 Typical flow an AI tool follows: `list_categories` → `search_presets`
 (find template/voice/language ids) → `scaffold_plan` → write real
@@ -126,6 +132,13 @@ works if the package is installed (globally or in the project).
 - First render downloads the free Kokoro voice model (~90 MB) and
   headless Chrome if missing; Piper/Indic/Turkish voices download their
   model on first use. After that, offline.
+- 12 languages (Indonesian, Korean, Thai, Malay, Sindhi, Sinhala,
+  Swahili, Amharic, Catalan, Irish, Hebrew, Kurdish Kurmanji) have
+  only an eSpeak NG **robotic fallback** voice — formant synthesis,
+  not a natural speaker. Search/get results carry
+  `quality: "robotic-fallback"` for them. The synthesizer
+  (`@spelling-creator/spellophone`, GPL-3.0-or-later) is an optional
+  npm component, never bundled; it needs Node 24+ (core stays 20+).
 - Output paths are local file paths on the machine running the server.
 - Same content limits as the skill: no virality/income promise,
   caption word timing interpolated inside a sentence, flat SVG

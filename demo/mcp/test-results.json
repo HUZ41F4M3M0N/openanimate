@@ -1,20 +1,20 @@
 {
-  "when": "2026-12-18T14:51:51.170Z",
+  "when": "2026-12-19T19:27:16.848Z",
   "results": [
     {
       "name": "initialize handshake",
       "ok": true,
-      "detail": "{\"name\":\"openanimate\",\"version\":\"0.2.0\"}"
+      "detail": "{\"name\":\"openanimate\",\"version\":\"3.0.0\"}"
     },
     {
       "name": "tools/list",
       "ok": true,
-      "detail": "openanimate_list_categories, openanimate_search_presets, openanimate_get_preset, openanimate_scaffold_plan, openanimate_validate_plan, openanimate_create_video, openanimate_text_to_speech, openanimate_doctor"
+      "detail": "openanimate_list_categories, openanimate_search_presets, openanimate_get_preset, openanimate_scaffold_plan, openanimate_validate_plan, openanimate_create_video, openanimate_edit_video, openanimate_text_to_speech, openanimate_reverse_engineer, openanimate_sculta, openanimate_sculta3d, openanimate_generate_video, openanimate_rea, openanimate_doctor"
     },
     {
       "name": "list_categories",
       "ok": true,
-      "detail": "total 17376 presets"
+      "detail": "total 20981 presets"
     },
     {
       "name": "search_presets templates~urdu",
@@ -49,27 +49,67 @@
     {
       "name": "validate_plan accepts good plan",
       "ok": true,
-      "detail": "{\"title\":\"OpenAnimate MCP test\",\"template\":\"explainer\",\"reelsDesign\":null,\"scenes\":2,\"character\":null,\"language\":null,\"voice\":\"af_heart\"}"
+      "detail": "{\"title\":\"OpenAnimate MCP test\",\"template\":\"explainer\",\"reelsDesign\":null,\"scenes\":2,\"character\":null,\"language\":null,\"voice\":\"af_heart\",\"scultaScenes\":0}"
     },
     {
       "name": "doctor",
       "ok": true,
-      "detail": "node:ok ffmpeg:ok ffprobe:ok npm:kokoro-js:ok npm:puppeteer:ok npm:@modelcontextprotocol/sdk:ok npm:hyperframes:ok free-disk:ok"
+      "detail": "node:ok ffmpeg:ok ffprobe:ok npm:kokoro-js:ok npm:puppeteer:ok npm:@modelcontextprotocol/sdk:ok npm:hyperframes:ok sculta-3d:ok sculta3d-original:ok rea-official:ok free-disk:ok"
     },
     {
       "name": "text_to_speech Urdu native",
       "ok": true,
-      "detail": "piper-ur_PK-fasih, 3.02s, 141 KB"
+      "detail": "piper-ur_PK-fasih, 2.98s, 140 KB"
     },
     {
-      "name": "create_video renders MP4",
+      "name": "reverse_engineer horror reference",
       "ok": true,
-      "detail": "/home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4 (13.5s, 1.22 MB)"
+      "detail": "6 scenes -> horror/horror-dark"
     },
     {
-      "name": "create_video progress notifications",
+      "name": "reverse_engineer rejects URL",
       "ok": true,
-      "detail": "18 notifications, last: verify with: node scripts/qa.mjs /home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4"
+      "detail": "give a local reference file, not a URL — download it first. Style/structure only"
+    },
+    {
+      "name": "sculta lists presets/animations",
+      "ok": true,
+      "detail": "installed=true presets=robot-head,mascot-blob,rocket,tree,house,trophy"
+    },
+    {
+      "name": "sculta renders clip + snippet",
+      "ok": true,
+      "detail": "/home/hatch/.cache/openanimate/sculta/3d6e038c8118288fd28f5551.mp4 (5 frames, cached=true)"
+    },
+    {
+      "name": "sculta3d lists examples + engine",
+      "ok": true,
+      "detail": "engine={\"available\":true,\"version\":\"sculta 0.4.7\",\"via\":\"npx -y sculta-3d (npm, free)\"}"
+    },
+    {
+      "name": "sculta3d renders GLB + clip + snippet",
+      "ok": true,
+      "detail": "sculta 0.4.7"
+    },
+    {
+      "name": "rea lists engine/kinds",
+      "ok": true,
+      "detail": "engine={\"available\":true,\"version\":\"rea 7.2.0\",\"via\":\"npx -y rea-agents (npm, free)\"}"
+    },
+    {
+      "name": "rea video target: evidence + original plan",
+      "ok": true,
+      "detail": "video facts=5 scenes=6"
+    },
+    {
+      "name": "rea rejects URL",
+      "ok": true,
+      "detail": "rea target not found: /home/hatch/workspace/animation-skill/openanimate/https:/e"
+    },
+    {
+      "name": "generate_video rejects no route",
+      "ok": true,
+      "detail": "pick exactly one route: prompt, message, voiceFile, or referenceFile (+topic)."
     }
   ]
 }

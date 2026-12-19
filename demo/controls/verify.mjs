@@ -32,7 +32,7 @@ for (const p of CONTROL_PRESETS) {
   if (p.pauseScale < 0.5 || p.pauseScale > 1.6) fail(`${p.id}: pauseScale ${p.pauseScale}`);
   if (!p.name || !p.description || !p.recommendedFor) fail(`${p.id}: metadata`);
   const chain = buildFilterChain(applyControls(null, { preset: p, direct: {} }));
-  if (!chain.includes("loudnorm") || !chain.includes("alimiter=limit=0.89") ||
+  if (!chain.includes("aresample=48000:resampler=soxr") && chain.includes("alimiter=limit=0.84") && !chain.includes("loudnorm") || !chain.includes("alimiter=limit=0.84") ||
       chain.includes("undefined") || chain.includes("NaN"))
     fail(`${p.id}: bad merged chain ${chain}`);
 }

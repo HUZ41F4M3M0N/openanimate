@@ -16,6 +16,11 @@ import { controlErrors } from "./voice-control.mjs";
 import { isValidAccent, accentError } from "./voice-accent.mjs";
 import { isValidLanguage, languageError, getLanguage, getLanguagePreset, detectLanguage } from "./language.mjs";
 import { applyVideoTemplate, isValidVideoTemplate, videoTemplateError } from "./video-template.mjs";
+import { audioPlanErrors } from "./audio-plan.mjs";
+import { mediaPlanErrors } from "./media.mjs";
+import { scultaPlanErrors } from "./sculta.mjs";
+import { sculta3dPlanErrors } from "./sculta-original.mjs";
+import { reaPlanErrors } from "./rea.mjs";
 import { applyReelsDesign, isValidReelsDesign, reelsDesignError,
   REELS_HOOK_STYLES, REELS_CAPTION_STYLES, REELS_LAYOUTS,
   REELS_PROGRESS_STYLES, REELS_CTA_STYLES, REELS_SAFE_ZONES } from "./reels-design.mjs";
@@ -159,6 +164,22 @@ export function validatePlan(rawPlan, opts = {}) {
     errors.push('voiceGender must be "male" or "female"');
   if (plan?.voiceCast !== undefined && typeof plan.voiceCast !== "boolean")
     errors.push("voiceCast must be true or false");
+  if (plan?.lipSync !== undefined && typeof plan.lipSync !== "boolean")
+    errors.push("lipSync must be true or false");
+  if (plan?.voiceSpace !== undefined &&
+      !["studio", "natural", "wide"].includes(plan.voiceSpace))
+    errors.push('voiceSpace must be "studio", "natural" or "wide"');
+  if (plan?.edit?.trim !== undefined) {
+    const tr = plan.edit.trim;
+    if (!tr || typeof tr !== "object" || !Number.isFinite(tr.start) || tr.start < 0 ||
+        (tr.end !== undefined && (!Number.isFinite(tr.end) || tr.end <= tr.start)))
+      errors.push("edit.trim must be {start: seconds >= 0, end?: seconds > start}");
+  }
+  errors.push(...audioPlanErrors(plan));
+  errors.push(...mediaPlanErrors(plan));
+  errors.push(...scultaPlanErrors(plan));
+  errors.push(...sculta3dPlanErrors(plan));
+  errors.push(...reaPlanErrors(plan));
   errors.push(...controlErrors(plan, "plan"));
   errors.push(...shapeErrors(plan?.shapes, "plan"));
   errors.push(...animationErrors(plan, null, "plan"));
@@ -192,6 +213,10 @@ export function validatePlan(rawPlan, opts = {}) {
       errors.push(`scene ${i + 1}: voiceGender must be "male" or "female"`);
     if (s.speaker && !["character", "character2"].includes(s.speaker))
       errors.push(`scene ${i + 1}: speaker must be "character" or "character2"`);
+    if (s.lipSync !== undefined && typeof s.lipSync !== "boolean")
+      errors.push(`scene ${i + 1}: lipSync must be true or false`);
+    if (s.padAfter !== undefined && (!Number.isFinite(s.padAfter) || s.padAfter < 0 || s.padAfter > 10))
+      errors.push(`scene ${i + 1}: padAfter must be a number 0-10 (seconds held after narration)`);
     reelsField(s.hookStyle, REELS_HOOK_STYLES, `scene ${i + 1} hookStyle`);
     reelsField(s.reelsLayout, REELS_LAYOUTS, `scene ${i + 1} reelsLayout`);
     reelsField(s.captionStyle, captionStyles, `scene ${i + 1} captionStyle`);
@@ -262,8 +287,11 @@ export function buildTimeline(plan, sceneChunks, { scenePad = 0.35, tailPad = 0.
       if (card.length >= 4 || /[.!?…]$/.test(w.w)) flush();
     }
     flush();
-    t += scenePad;
-    scenes.push({ start: sceneStart, end: t, narrationEnd: t - scenePad, words, dir: capDir, lang: capCode });
+    // Built-in editing: scene.padAfter (hold op) replaces the
+    // default pad for that scene.
+    const pad = Number.isFinite(scenePlan.padAfter) ? scenePlan.padAfter : scenePad;
+    t += pad;
+    scenes.push({ start: sceneStart, end: t, narrationEnd: t - pad, words, dir: capDir, lang: capCode });
   });
 
   const duration = t + tailPad;

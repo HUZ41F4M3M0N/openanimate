@@ -8,13 +8,18 @@ import { PAUSE_PROFILES } from "../../scripts/lib/voice-tone.mjs";
 import { validatePlan, buildTimeline } from "../../scripts/lib/util.mjs";
 
 const fail = (m) => { console.error("FAIL:", m); process.exit(1); };
-if (LANGUAGES.length !== 49) fail(`expected 49 languages, got ${LANGUAGES.length}`);
+if (LANGUAGES.length !== 62) fail(`expected 62 languages, got ${LANGUAGES.length}`);
 if (LANGUAGE_PRESETS.length < 1000) fail(`only ${LANGUAGE_PRESETS.length} presets`);
-const native = LANGUAGES.filter((l) => l.nativeTextSupport);
-if (native.length !== 49) fail(`expected 49 native-text languages, got ${native.length}`);
+const native = LANGUAGES.filter((l) => l.quality === "native");
+if (native.length !== 50) fail(`expected 50 natural native languages, got ${native.length}`);
+const robotic = LANGUAGES.filter((l) => l.quality === "robotic-fallback");
+if (robotic.length !== 12) fail(`expected 12 robotic-fallback languages, got ${robotic.length}`);
+for (const l of robotic)
+  if (l.nativeVoiceCount !== 0 || l.roboticVoiceCount !== 2 || !l.nativeTextSupport)
+    fail(`${l.code}: robotic split wrong (native ${l.nativeVoiceCount}, robotic ${l.roboticVoiceCount})`);
 if (!getLanguage("ja").nativeTextSupport) fail("ja must be native-text (kuromoji G2P, Step 5)");
 if (!getLanguage("hi").nativeTextSupport) fail("hi must be native-text (Indic Tiny Hindi)");
-for (const code of ["ur", "ar", "fa"])
+for (const code of ["ur", "ar", "fa", "sd", "he"])
   if (getLanguage(code).direction !== "rtl") fail(`${code} must be rtl`);
 for (const l of LANGUAGES) {
   if (!l.voiceCount || !l.voices.length) fail(`${l.code}: no real voices`);
@@ -32,7 +37,7 @@ if (new Set(tuples).size !== tuples.length) fail("duplicate axis tuples");
 for (const p of LANGUAGE_PRESETS) {
   if (!isValidVoice(p.baseVoice)) fail(`${p.id}: invalid base voice`);
   const lang = getLanguage(p.language);
-  if (lang.nativeTextSupport && !["piper","indic-tiny","enpe-tr","vits-grapheme"].includes(p.engine) && p.language !== "en" && p.language !== "ja" && p.id !== "hindi-english-narrator")
+  if (lang.nativeTextSupport && !["piper","indic-tiny","enpe-tr","vits-grapheme","espeak"].includes(p.engine) && p.language !== "en" && p.language !== "ja" && p.id !== "hindi-english-narrator")
     fail(`${p.id}: native preset on non-native voice ${p.baseVoice}`);
   if (p.id === "hindi-english-narrator" && (p.narrationLanguage !== "en" || p.nativeText))
     fail("hindi-english-narrator must stay English narration");
@@ -45,7 +50,7 @@ for (const p of LANGUAGE_PRESETS) {
   if (!(p.eq in EQ_PROFILES) || !(p.fx in FX_CHAINS) || !(p.pauseProfile in PAUSE_PROFILES))
     fail(`${p.id}: unknown eq/fx/pause`);
   const chain = buildFilterChain(mergeLanguage(null, p));
-  if (!chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
+  if (!chain.includes("aresample=48000:resampler=soxr") && chain.includes("alimiter=limit=0.84") && !chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
     fail(`${p.id}: bad merged chain`);
 }
 // Sibling distance >=2 audible axes within each language.
@@ -66,10 +71,10 @@ for (const l of LANGUAGES) {
   if (d.code === l.code) ok++;
   else console.log(`detector miss: ${l.code} sample -> ${d.code} (${d.note})`);
 }
-if (ok < 47) fail(`detector only ${ok}/49 on samples`);
+if (ok < 62) fail(`detector only ${ok}/62 on samples`);
 for (const [text, code] of [["안녕하세요 여러분", "ko"], ["สวัสดีครับทุกคน", "th"]]) {
   const d = detectLanguage(text);
-  if (d.code !== code || d.supported) fail(`unsupported detection ${code}: got ${d.code}/${d.supported}`);
+  if (d.code !== code || !d.supported) fail(`robotic detection ${code}: got ${d.code}/${d.supported}`);
 }
 for (const [text, code] of [["আসসালামু আলাইকুম সবাইকে", "bn"],
   ["வணக்கம் நண்பர்களே", "ta"], ["Herkese merhaba, bugün güzel bir hikaye dinleyeceğiz.", "tr"]]) {
@@ -94,10 +99,11 @@ if (resolveLanguage({}, { language: "ja", narration: "こんにちは" })?.prese
 if (resolveLanguage({}, { language: "japanese-male", narration: "こんにちは" })?.preset.baseVoice !== "jm_kumo") fail("japanese-male resolve");
 if (detectLanguage("こんにちは、今日は美しい物語を聞きましょう。").code !== "ja") fail("kana detector must route ja");
 if (resolveLanguage({ language: "de" }, { speaker: "character2", language2: "fr", narration: "Bonjour" })?.language.code !== "fr") fail("language2");
-if (isValidLanguage("ko") || isValidLanguage("id") || isValidLanguage("th")) fail("unsupported must be invalid");
+if (isValidLanguage("tl") || isValidLanguage("ps") || isValidLanguage("ha") || isValidLanguage("yo")) fail("unsupported must be invalid");
 if (!isValidLanguage("bn") || !isValidLanguage("ta") || !isValidLanguage("tr") || !isValidLanguage("gl")) fail("new languages must be valid");
-if (!languageError("ko").includes("list.mjs languages")) fail("language error pointer");
-for (const u of ["Indonesian (id)", "Korean (ko)", "Thai (th)"])
+if (!isValidLanguage("ko") || !isValidLanguage("id") || !isValidLanguage("th")) fail("robotic languages must be valid");
+if (!languageError("tl").includes("list.mjs languages")) fail("language error pointer");
+for (const u of ["Filipino/Tagalog (tl)", "Pashto (ps)", "Hausa (ha)", "Yoruba (yo)"])
   if (!UNSUPPORTED_LANGUAGES.includes(u)) fail(`unsupported list lacks ${u}`);
 // Caption direction in timeline: RTL Urdu, LTR English, auto-detected Arabic.
 const plan = { title: "t", style: "story", scenes: [
@@ -115,8 +121,8 @@ validatePlan({ title: "t", style: "story", language: "ur", scenes: [
   { narration: "السلام علیکم", character: "pip" },
   { narration: "Hello", character: "pip", language: "auto" }] });
 let threw = false;
-try { validatePlan({ title: "t", style: "story", language: "ko", scenes: [
+try { validatePlan({ title: "t", style: "story", language: "tl", scenes: [
   { narration: "a", character: "pip" }, { narration: "b", character: "pip" }] }); } catch { threw = true; }
 if (!threw) fail("validatePlan accepted unknown language");
-console.log(`languages verify OK: ${LANGUAGES.length} languages (${native.length} native-text), ` +
-  `${LANGUAGE_PRESETS.length} presets, detector ${ok}/49 samples`);
+console.log(`languages verify OK: ${LANGUAGES.length} languages (${native.length} native + ${robotic.length} robotic-fallback), ` +
+  `${LANGUAGE_PRESETS.length} presets, detector ${ok}/62 samples`);

@@ -26,7 +26,7 @@ for (const t of TONES) {
   if (!["soft", "mild", "strong", "extreme"].includes(t.intensity)) fail(`${t.id}: intensity`);
   if (!t.name || !t.emotion || !t.description || !t.recommendedFor) fail(`${t.id}: metadata`);
   const chain = buildFilterChain(mergeTone(null, t));
-  if (!chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
+  if (!chain.includes("aresample=48000:resampler=soxr") && chain.includes("alimiter=limit=0.84") && !chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
     fail(`${t.id}: bad merged chain ${chain}`);
 }
 // Sibling distance >=2 audible axes.

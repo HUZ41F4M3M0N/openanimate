@@ -1,0 +1,39 @@
+{
+  "brand": "OpenAnimate",
+  "character": "pip",
+  "music": "happy-pop",
+  "musicVolume": 25,
+  "scenes": [
+    {
+      "expression": "grin",
+      "headline": "Edit *anything*",
+      "narration": "Now you can edit your video after it is made.",
+      "pose": "wave",
+      "sub": "Built-in editing is here"
+    },
+    {
+      "expression": "smile",
+      "headline": "Change the *words*",
+      "narration": "Change the headline, and only this scene renders again.",
+      "pose": "point",
+      "sub": "Only this scene re-renders"
+    },
+    {
+      "expression": "smile",
+      "headline": "Swap the *voice*",
+      "narration": "Rewrite the words, and only this scene speaks again.",
+      "pose": "idle",
+      "sub": "Narration edits stay local"
+    },
+    {
+      "expression": "happy-eyes",
+      "headline": "Free. *Forever.*",
+      "narration": "Built in editing, free forever, in OpenAnimate.",
+      "pose": "celebrate",
+      "sub": "Open source editing"
+    }
+  ],
+  "style": "explainer",
+  "title": "Editing demo original",
+  "voice": "af_heart"
+}

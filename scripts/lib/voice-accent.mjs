@@ -13,7 +13,14 @@
 // Australian LibriVox Piper model — audit in
 // demo/accents-missing/audit.md). Still NOT offered: Texan (Southern
 // US voices are NC/Alabama/Tennessee, not Texas) and Cockney (no
-// documented Cockney speaker) — shaping cannot fake them. Kokoro non-English voices speak English narration in their
+// documented Cockney speaker) — shaping cannot fake them.
+// eSpeak robotic fallback step (2026-12-19): 12 robotic families
+// (Indonesian, Korean, Thai, Malay, Sindhi, Sinhala, Swahili,
+// Amharic, Catalan, Irish-language, Hebrew, Kurdish Kurmanji) over
+// the eSpeak NG formant voices — robotic, quality
+// "robotic-fallback" on every preset, NOT natural accents/speakers.
+// Filipino, Pashto, Hausa, Yoruba have no eSpeak voice and stay
+// unavailable, with Texan and Cockney. Kokoro non-English voices speak English narration in their
 // own accent (English phonemizer). Piper voices speak their native
 // language text natively; English text through a non-English Piper
 // voice is an accented attempt and quality varies — every preset
@@ -136,13 +143,27 @@ const FAMILIES = [
   // pitch accent), distinct from japanese-english above (same voices,
   // English text). Appended to keep earlier family shaping stable.
   { id: "japanese-native", label: "Japanese (Native)", region: "Japan", codes: ["ja"], count: 40, native: "ja", nativeShare: 1 },
+  // Zubaanen-accents-2 step (2026-12-19): Icelandic, 4 Piper voices.
+  { id: "icelandic", label: "Icelandic", region: "Iceland", codes: ["is-IS"], count: 32, native: "is-IS", nativeShare: 1 },
+  // eSpeak robotic fallback families (2026-12-19), appended for seed
+  // stability: native text only, robotic formant base voices.
+  { id: "indonesian-robotic", label: "Indonesian Robotic", region: "Indonesia", codes: ["id"], count: 16, native: "id", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "korean-robotic", label: "Korean Robotic", region: "South Korea", codes: ["ko"], count: 16, native: "ko", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "thai-robotic", label: "Thai Robotic", region: "Thailand", codes: ["th"], count: 16, native: "th", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "malay-robotic", label: "Malay Robotic", region: "Malaysia", codes: ["ms"], count: 16, native: "ms", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "sindhi-robotic", label: "Sindhi Robotic", region: "Sindh, Pakistan/India", codes: ["sd"], count: 16, native: "sd", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "sinhala-robotic", label: "Sinhala Robotic", region: "Sri Lanka", codes: ["si"], count: 16, native: "si", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "swahili-robotic", label: "Swahili Robotic", region: "East Africa", codes: ["sw"], count: 16, native: "sw", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "amharic-robotic", label: "Amharic Robotic", region: "Ethiopia", codes: ["am"], count: 16, native: "am", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "catalan-robotic", label: "Catalan Robotic", region: "Catalonia, Spain", codes: ["ca"], count: 16, native: "ca", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "irish-robotic", label: "Irish Robotic", region: "Ireland", codes: ["ga"], count: 16, native: "ga", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "hebrew-robotic", label: "Hebrew Robotic", region: "Israel", codes: ["he"], count: 16, native: "he", nativeShare: 1, quality: "robotic-fallback" },
+  { id: "kurdish-robotic", label: "Kurdish Robotic", region: "Kurdistan region", codes: ["ku"], count: 16, native: "ku", nativeShare: 1, quality: "robotic-fallback" },
 ];
 
 // Notable accents with NO base voice in the registry — not offered.
 export const UNAVAILABLE_ACCENTS = [
-  "Texan", "Cockney",
-  "Indonesian", "Korean", "Thai", "Malay", "Filipino", "Pashto",
-  "Sindhi", "Sinhala",
+  "Texan", "Cockney", "Filipino", "Pashto", "Hausa", "Yoruba",
 ];
 
 const VARIANTS = ["Classic", "Warm", "Bright", "Deep", "Soft", "Clear",
@@ -185,6 +206,20 @@ const SIGNATURES = [
   ["galician-accent", "galician", "nos-gl-brais", "story", "gl"],
   ["hindi-accent", "hindi-native", "indic-hi-female", "story", "hi"],
   ["japanese-native-accent", "japanese-native", "jf_alpha", "friendly", "ja"],
+  ["icelandic-accent", "icelandic", "piper-is_IS-salka", "story", "is-IS"],
+  // eSpeak robotic fallback signatures (2026-12-19), appended likewise.
+  ["indonesian-robotic-accent", "indonesian-robotic", "espeak-id", "story", "id"],
+  ["korean-robotic-accent", "korean-robotic", "espeak-ko", "story", "ko"],
+  ["thai-robotic-accent", "thai-robotic", "espeak-th", "story", "th"],
+  ["malay-robotic-accent", "malay-robotic", "espeak-ms", "story", "ms"],
+  ["sindhi-robotic-accent", "sindhi-robotic", "espeak-sd", "story", "sd"],
+  ["sinhala-robotic-accent", "sinhala-robotic", "espeak-si", "story", "si"],
+  ["swahili-robotic-accent", "swahili-robotic", "espeak-sw", "story", "sw"],
+  ["amharic-robotic-accent", "amharic-robotic", "espeak-am", "story", "am"],
+  ["catalan-robotic-accent", "catalan-robotic", "espeak-ca", "story", "ca"],
+  ["irish-robotic-accent", "irish-robotic", "espeak-ga", "story", "ga"],
+  ["hebrew-robotic-accent", "hebrew-robotic", "espeak-he", "story", "he"],
+  ["kurdish-robotic-accent", "kurdish-robotic", "espeak-ku", "story", "ku"],
 ];
 
 function mulberry32(seed) {
@@ -207,13 +242,16 @@ function makeAccent(fam, name, baseVoice, delivery, narrationLanguage,
     id: idOverride || slug(name),
     name, family: fam.id, region: fam.region,
     baseVoice, engine: voice.engine,
+    quality: voice.engine === "espeak" ? "robotic-fallback" : "native",
     language: voice.language, languageCode: voice.languageCode,
     narrationLanguage, delivery: delivery.id,
     pitchDelta: round(pitchDelta, 0.5),
     speedFactor: round(speedFactor, 0.02),
     volumeDb: round(volumeDb, 0.5),
     eq, fx, pauseProfile,
-    description: `${fam.label} accent (${voice.name.split("—")[0].trim()} base voice), ${delivery.label.toLowerCase()} delivery, for ${nativeText ? narrationLanguage : "English"} narration text.`,
+    description: voice.engine === "espeak"
+      ? `${fam.label} fallback voice — robotic formant synthesis, not natural speech (${voice.id} base voice), ${delivery.label.toLowerCase()} delivery, for ${narrationLanguage} narration text.`
+      : `${fam.label} accent (${voice.name.split("—")[0].trim()} base voice), ${delivery.label.toLowerCase()} delivery, for ${nativeText ? narrationLanguage : "English"} narration text.`,
     recommendedFor: nativeText
       ? `${fam.label} native-language videos, ${delivery.label.toLowerCase()} scenes`
       : `English videos with a ${fam.label} accent, ${delivery.label.toLowerCase()} scenes`,
@@ -279,7 +317,8 @@ function generate() {
 }
 
 export const ACCENTS = generate();
-export const ACCENT_FAMILIES = FAMILIES.map(({ id, label, region }) => ({ id, label, region }));
+export const ACCENT_FAMILIES = FAMILIES.map(({ id, label, region, quality }) =>
+  ({ id, label, region, quality: quality || "native" }));
 const byId = new Map(ACCENTS.map((a) => [a.id, a]));
 export const isValidAccent = (id) => byId.has(id);
 export const getAccent = (id) => byId.get(id) || null;
@@ -302,6 +341,13 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 // otherwise accent.baseVoice, otherwise character preset base.
 export function mergeAccent(preset, accent) {
   if (!accent) return preset;
+  // Quality overhaul: when a voice-character preset already shapes the
+  // voice, the accent layer only chose the base voice — stacking its
+  // pitch/speed/EQ/FX on top was a main "gadbad" source. Shaping
+  // applies only on a neutral base.
+  if (preset && (preset.id || preset.baseVoice))
+    return { ...preset, pauseProfile: preset.pauseProfile || accent.pauseProfile,
+      accentId: accent.id };
   const base = preset || { pitch: 0, speed: 1, formant: "preserved", eq: "flat", fx: "none", volume: 0 };
   return {
     ...base,

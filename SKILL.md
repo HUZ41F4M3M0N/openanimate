@@ -4,11 +4,11 @@ description: Make a finished vertical animated video (MP4, 1080x1920) from a top
 license: MIT
 compatibility: Requires Node.js 20+, FFmpeg, and internet on first run (downloads free voice model + headless Chrome). Works in Claude Code, Antigravity, Codex, Cursor and other Agent Skills tools.
 metadata:
-  version: "3.0.0"
+  version: "4.0.0"
   author: OpenAnimate contributors
 ---
 
-> Human-readable guide: `OpenAnimate-Guide-v3.pdf` in this folder (beginner setup, all libraries, MCP configs).
+> Human-readable guide: `OpenAnimate-Guide-v4.pdf` in this folder (beginner setup, all libraries, MCP configs).
 
 # OpenAnimate — free animation videos from a topic
 
@@ -256,6 +256,142 @@ Ask the user if they have a preference; otherwise pick one and tell them.
 Contact sheets: `demo/characters/characters-part1.png` … `part17.png`
 (64 per sheet) and `characters-poses.png`
 (regenerate with `node demo/characters/make-sheets.mjs`).
+
+## Lip sync
+
+On by default: the speaking character's mouth moves with the
+narration. 7 viseme shapes (rest, slight, open, wide, round "O",
+teeth, teeth-on-lip for F/V) are driven by the generated audio's
+real energy (pauses and scene pads = closed mouth, in every
+language) plus the letter being spoken at that moment (Latin,
+Urdu/Arabic script, Devanagari and kana are mapped; other scripts
+fall back to energy-only shapes, so the mouth still follows the
+voice). Expressions still show: rest uses the expression mouth, and
+wow/think/grin tint the speaking shapes. In duo scenes
+(`"speaker": "character2"`) only the speaker's mouth moves; the
+listener keeps the expression mouth.
+
+Opt out per plan or per scene with `"lipSync": false` (scene beats
+plan), or on the CLI: `--no-lip-sync` / `--lip-sync`. MCP
+`openanimate_create_video` accepts `lipSync` too.
+
+Beak/bill/snout/frog/lips/fang characters (owl, penguin, duck,
+chick, phoenix, frog, pig, cow, hippo, unicorn, dino, dragon,
+shark and all generated beak/bill/snout/frog/lips/fangs families)
+animate from the same track: the lower beak/bill/jaw separates
+around its hinge by viseme — slight small gap, open gap, wide
+biggest gap with tongue, round narrow tip-gap, teeth/F-V small
+chatter — and closes to the expression beak/snout in pauses.
+Expressions tint the gap (wow wider, think smaller).
+
+Honest limits: cartoon lip sync, not phoneme-perfect — shapes follow
+audio energy + letters, held ≥100 ms to avoid flicker. Front-view
+jaw separation, not true 3D beak articulation.
+Sheets + English/Urdu/duo test videos: `demo/lip-sync/` and
+`demo/beak-lip-sync/` (verify: `node demo/lip-sync/verify.mjs` and
+`node demo/beak-lip-sync/verify.mjs`).
+
+## Background music + sound effects
+
+Original code-synthesized audio, rendered on demand and cached
+(`~/.cache/openanimate/audio/`): **1,040 music loops** (16 moods:
+happy, calm, motivational, horror, romantic, kids, news, ads,
+storybook, epic, funny, urdu-kahani, corporate, lofi, cinematic,
+mystery; signatures `happy-pop`, `calm-piano`, `motivational-rise`,
+`horror-dark`, `romantic-strings`, `kids-bounce`, `news-pulse`,
+`ads-bright`, `storybook-warm`, `epic-trailer`, `funny-bounce`,
+`urdu-kahani`, `corporate-clean`, `lofi-chill`, `cinematic-wide`,
+`mystery-night`) and **1,188 SFX** (44 types: whoosh, pop, ding,
+success, error, click, swipe, boom, sparkle, drumroll, applause,
+heartbeat, thunder, rain, birds, coin, notification, riser, fall,
+boing, splash, wind, chime, bell, alarm, camera, typing, page, zip,
+thud, squeak, whistle, magic, powerup, gameover, beep, clap, snap,
+tick, swoosh-down, laser, bounce, pluck, glitch). No samples, no
+copyrighted tracks — safe to publish anywhere. Browse:
+`node scripts/list.mjs music [family]`, `node scripts/list.mjs sfx
+[family]`; MCP categories `music`/`sfx` work with search/get too.
+
+Template plans already carry a fitting default track (horror →
+`horror-dark`, urdu-kahani → `urdu-kahani`, listicle → `happy-pop`,
+…). Plan fields: `"music": "<id>" | false`, `"musicVolume": 0-100`
+(default 22, scene value wins for that scene), `"sfxVolume": 0-100`
+(default 80). Scene `"music"` overrides for the whole video; scene
+`"music": false` disables. The loop is seamless, faded in/out, and
+sidechain-ducked under narration (dips while speaking, rises in
+pauses); final mix limited to ≤ −1 dBFS.
+
+Scene SFX cues: `"sfx": [{"id": "ding", "at": "word:3", "volume":
+90}]` — `at` is `"start"`, `"end"`, seconds into the scene, or
+`"word:n"` (start of the n-th spoken word, 1-based). Template/reels
+plans get default cues (hook whoosh, badge pop per middle scene, CTA
+ding); opt out with plan `"sfx": false`, or scene `"sfx": false` for
+one scene. CLI: `--music <id>`, `--no-music`, `--music-volume`,
+`--sfx-volume`, `--no-sfx`. MCP `openanimate_create_video` accepts
+`music`, `musicVolume`, `sfxVolume`, `sfx: false`.
+
+Honest limits: synthesized loops/effects, not studio recordings or
+real songs — applause/birds/rain are impressions. Variants beyond
+the signatures are parametric (key/tempo/instrumentation/intensity;
+pitch/duration/intensity), labelled as generated presets. Sheet,
+samplers, test videos: `demo/music-sfx/` (verify:
+`node demo/music-sfx/verify.mjs`).
+
+## Real photos + video clips
+
+Any scene can carry real media (plan fields = defaults for every
+scene, scene wins; CLI `--photo` / `--video` / `--media-layout`):
+
+```json
+{ "narration": "...", "photo": "assets/sunrise.jpg",
+  "mediaLayout": "ken-burns-story" }
+{ "narration": "...", "photos": ["a.jpg", "b.jpg", "c.jpg"],
+  "mediaLayout": "slideshow-fade", "mediaTransition": "fade" }
+{ "narration": "...", "video": "clip.mp4", "mediaLayout": "video-background",
+  "mediaStart": 2, "mediaEnd": 9, "mediaLoop": true, "mediaSpeed": 1,
+  "mediaAudio": "keep", "mediaVolume": 60 }
+```
+
+**800 media-layout presets** — placement (background,
+background-clean, full-caption, card, polaroid, circle, arch,
+inset, split-top, split-bottom) x motion (none, zoom-in/out,
+pan-left/right/up/down, zoom-pan-left/right, drift) x frame
+(none, rounded, border, shadow, ring, glass, neon, double),
+honestly labelled parametric presets. Signatures:
+`photo-background`, `ken-burns-story`, `video-background`,
+`photo-clean`, `caption-photo`, `photo-card`, `video-card`,
+`polaroid-photo`, `circle-photo`, `arch-photo`, `photo-inset`,
+`split-character-photo`, `split-photo-caption`, `slideshow-fade`.
+Browse: `node scripts/list.mjs media-layouts [family]`; MCP
+category `media-layouts`, and `openanimate_create_video` accepts
+`mediaLayout` / `photo` / `video`.
+
+Direct fields override the preset: `mediaPlacement`, `mediaFit`
+(cover/contain/fill), `mediaPosition` (CSS object-position),
+`mediaMotion`, `mediaMotionAmount` 0-100, `mediaFrame`,
+`mediaOverlay` (none/dark/gradient/light) + `mediaOverlayOpacity`,
+`mediaTransition` (none/fade/slide/zoom, slideshow),
+`mediaSlideSeconds`, `mediaCharacter` (show/hide presenter),
+`mediaCaption` (polaroid/card strip text), `mediaStart` /
+`mediaEnd` (clip trim seconds), `mediaLoop`, `mediaSpeed`
+0.25-4, `mediaAudio` (mute default / keep), `mediaVolume` 0-100,
+`mediaDuck` (default true — clip audio sidechain-ducks under
+narration like music).
+
+Sources: local files (jpg/png/webp; mp4/webm/mov and anything
+ffmpeg reads) resolved relative to the plan file, or http(s)
+URLs downloaded once into `~/.cache/openanimate/media`
+(200 MB cap, ffprobe-validated). Missing/corrupt media fails
+with a clear scene error — never a silent broken render. Photos
+normalize to JPEG; clips transcode to all-intra MP4 in the work
+dir so per-frame seeking is fast and deterministic. Character,
+lip sync, captions, reels overlays/safe zones and music keep
+working over media.
+
+Honest limits: you are responsible for the rights to media you
+use. Large/long clips render slower (per-frame seek). Card /
+polaroid / circle / arch layouts sit above the presenter —
+keep headline/sub short there. Demo (synthetic locally-generated
+media, sheet, plans, verify): `demo/media-clips/`.
 
 ## Backgrounds
 
@@ -660,13 +796,32 @@ the MP4.
 
 ## Voices
 
-**218 free voices**, several engines, all local, no pitch-shifted variants
-counted:
+**246 free voices** (222 natural + 24 robotic fallback), several
+engines, all local, no pitch-shifted variants counted:
+
+**Voice quality (overhaul 2026-12-19):** every chunk passes one clean
+master chain — soxr 48 kHz, gentle high-pass/de-ess/presence, soft
+compression, measured linear gain to consistent loudness (no dynamic
+loudnorm pumping), true-peak limiter; final mix AAC 192 kbps.
+Rounds 2-3 de-box: mud/box/honk dips, presence + air shelf +
+exciter (sources are 22-24 kHz, nothing above ~11 kHz), gentler
+compression. Round 3 correction is adaptive per chunk (raw
+spectrum measured; dark/boxy voices get stronger correction +
+parallel-clarity blend, bright voices stay gentle) and final-mix
+stereo openness defaults to natural (phone-safe) via plan
+`"voiceSpace": "studio"|"natural"|"wide"` (default natural,
+mono-compatible; CLI `--voice-space`, MCP `voiceSpace`).
+Clean-voice default: templates do not auto-stack tone+controls; explicit plan voice gets no template shaping; dramatic/cinema is opt-in. Music default 22, SFX 50, stronger ducking. Shaping layers are capped/damped so template stacks stay natural.
+Voices have honest tiers (`node scripts/list.mjs voices`): studio 4,
+good 194, basic 24 (explicit use only, never a default), robotic 24.
+Prefer studio/good voices for narration. Honest limit: free local
+TTS does not equal paid studio voices; Kokoro studio tier is closest,
+Piper varies, robotic fallback stays robotic.
 
 - **Kokoro-82M (54, Apache-2.0):** American English 20, British
   English 8, Mandarin Chinese 8, Japanese 5, Hindi 4, Spanish 3,
   Brazilian Portuguese 3, Italian 2, French 1; 29 female, 25 male.
-- **Piper (134, license-audited):** Urdu 2 (Fasih male, Aegis female,
+- **Piper (138, license-audited):** Urdu 2 (Fasih male, Aegis female,
   MIT), English 54 (incl. 37 documented regional-accent speakers:
   VCTK Scottish/Irish/Northern Irish/Welsh/Canadian/South African/
   Australian/New Zealand/Indian/New York/Southern US/Northern &
@@ -696,11 +851,27 @@ counted:
   Apache-2.0, numbers spelled out), Galician male Brais
   (`nos-gl-brais`, Proxecto Nós, Apache-2.0/CC BY 4.0). Models
   download on first use (~37–132 MB).
+- **eSpeak robotic fallback (24):** Indonesian, Korean, Thai, Malay,
+  Sindhi, Sinhala, Swahili, Amharic, Catalan, Irish, Hebrew, Kurdish
+  (Kurmanji) — two variants each, `espeak-<code>` and
+  `espeak-<code>-female` (female = +f3 pitch/formant variant, NOT a
+  real female speaker; gender is null). eSpeak NG formant synthesis:
+  **robotic, not a natural voice** — say so to the user, never present
+  these as native speakers. Every entry carries
+  `quality: "robotic-fallback"`. Synthesizer is
+  `@spelling-creator/spellophone` (eSpeak NG 1.52.0 WASM,
+  GPL-3.0-or-later): an optional npm component, never bundled into
+  this MIT skill (same pattern as piper-phonemize-node), offline after
+  install, **Node 24+ required** for these voices only (core stays
+  Node 20+; clear error otherwise). Intelligibility varies: Thai
+  phonemes rough, unvocalized Hebrew consonant-heavy. Filipino,
+  Pashto, Hausa, Yoruba have no eSpeak voice and stay unsupported.
+  Sampler/sheet/test video: `demo/espeak-robotic/`.
 
 Browse: `node scripts/list.mjs voices` (filter by language prefix, e.g.
-`voices ur`, or by engine `voices piper`). Registry:
+`voices ur`, or by engine `voices piper` / `voices espeak`). Registry:
 `scripts/lib/voice.mjs` + `scripts/lib/voice-piper.mjs` +
-`scripts/lib/voice-languages-extra.mjs`. Samples:
+`scripts/lib/voice-languages-extra.mjs` + `scripts/lib/voice-espeak.mjs`. Samples:
 `demo/voices/samples/`; test videos `demo/voices/voices-test.mp4` and
 `demo/voices/piper-test.mp4`.
 
@@ -723,7 +894,9 @@ test before main narration.
 
 Honest limits: Kokoro narration text is phonemized as English, so
 Kokoro non-English voices speak English narration in their own
-voice/accent; Piper voices speak their native language. User's own
+voice/accent; Piper voices speak their native language; eSpeak
+fallback voices speak native text robotically (formant synthesis).
+User's own
 recorded narration is supported via `--audio file.wav` on `make.mjs`
 (captions then use proportional timing; check sync in stills).
 
@@ -769,7 +942,7 @@ main narration if the family is extreme (monster, whisper, radio).
 ## Tones
 
 **1,144 tones** — a modifier layer on ANY base voice or
-1,216 voice characters: pitch/speed deltas + post-loudnorm volume
+1,216 voice characters: pitch/speed deltas + post-normalization volume
 trim + a second EQ profile + a second effect chain + a pause profile
 (real silence inserted at commas/periods, incl. Urdu ، ۔), merged
 with the character preset under safe clamps (pitch −11…+12 semitones,
@@ -800,7 +973,7 @@ How to use:
 Honest limits: tones are prosody/FX presets — the TTS model itself
 is NOT emotion-conditioned. A sad tone slows, softens and lowers the
 voice; it will not cry. A happy tone brightens and quickens; it will
-not laugh. Whisper is breathy EQ + a real volume cut after loudnorm,
+not laugh. Whisper is breathy EQ + a real volume cut after normalization,
 not a true whispered recording. Extreme intensities on already
 extreme characters (monster + epic) can sound artificial — test
 before main narration.
@@ -837,7 +1010,7 @@ How to use:
 | Field | Range | Meaning |
 |---|---|---|
 | `volume` | 0–100 | percent of normal loudness (100 = normal, 50 = half, 0 = mute) |
-| `volumeDb` | −24…+6 | final loudness trim in dB after loudnorm (boost past 100%) |
+| `volumeDb` | −24…+6 | final loudness trim in dB after normalization (boost past 100%) |
 | `volumeAdjust` | −12…+12 | loudness delta in dB |
 | `speed` | 0.5–2.0 | absolute final tempo multiplier (1 = normal) |
 | `speedAdjust` | 0.5–2.0 | tempo multiplier delta |
@@ -852,7 +1025,7 @@ Example: plan `"controls": "cinema", "volume": 80`, one scene
 `{ "controls": "asmr", "speed": 0.85 }`, another
 `{ "speed": 1.35, "pitch": 3, "pause": "dramatic", "reverb": 55 }`.
 Out-of-range numbers fail validation with the valid range named.
-Loudness intent is applied after loudnorm, so quiet presets really
+Loudness intent is applied after normalization, so quiet presets really
 land quiet and loud presets really land louder; a final limiter
 keeps peaks at or below about −1 dB. Duration is measured after all
 processing, so speed/pause changes keep captions synced.
@@ -864,10 +1037,10 @@ approximations, not true convolution reverb of a real room.
 
 ## Accents
 
-**2,216 accent presets** — a real base voice (the accent identity
+**2,440 accent presets** — a real base voice (the accent identity
 comes from that voice) + prosody/EQ shaping + a delivery style
 (news, story, teacher, ads, friendly, formal, energetic, calm,
-documentary, podcast, greeting, kids-story). 67 families built ONLY
+documentary, podcast, greeting, kids-story). 80 families built ONLY
 from accents/languages actually present in the voice registry: american
 112, british 80, urdu-pakistani 64, spanish-spain/chinese-english/
 portuguese-brazil/german 56 each, french/dutch/ukrainian/persian 48
@@ -884,6 +1057,13 @@ welsh-english/new-zealand/southern-english 16 each.
 Native-text families: hindi-native 40 (Devanagari), japanese-native
 40 (kana/kanji, flat pitch accent) — distinct from indian-english /
 japanese-english (same Kokoro voices, English text).
+Robotic-fallback families (16 each, `quality: "robotic-fallback"`,
+native text, eSpeak formant voices — robotic, not natural accents):
+indonesian-robotic, korean-robotic, thai-robotic, malay-robotic,
+sindhi-robotic, sinhala-robotic, swahili-robotic, amharic-robotic,
+catalan-robotic, irish-robotic (Irish language — distinct from the
+irish English-accent family), hebrew-robotic, kurdish-robotic.
+Signatures: `<name>-robotic-accent` (e.g. `korean-robotic-accent`).
 Signature ids: `american`, `american-narrator`, `american-news`,
 `british`, `british-narrator`, `british-news`, `scottish`, `irish`,
 `australian`, `canadian`, `south-african`, `new-york`,
@@ -918,14 +1098,16 @@ documented speakers (VCTK speaker table, Alba corpus, Jenny
 by its maintainer). Still NOT offered: Texan (Southern US voices
 are North Carolina/Alabama/Tennessee, not Texas) and Cockney (no
 documented Cockney speaker in license-safe sources) — never fake
-them with shaping (nor native-text Indonesian, Korean or Thai). Bengali/Tamil/Turkish/Marathi/Gujarati/Punjabi/Malayalam/
+them with shaping. Indonesian/Korean/Thai/etc. accent families are
+robotic fallback only (see above), never natural accents. Bengali/Tamil/Turkish/Marathi/Gujarati/Punjabi/Malayalam/
 Kannada/Odia/Assamese/Galician accent families are native-text only. Accent presets are delivery/prosody
 variants over real voices, not new speakers.
 
 ## Languages
 
-**49 languages, 1,768 language presets** — derived only from the
-218 real voices. **All 49 languages speak native text**: English, Urdu,
+**62 languages, 2,080 language presets** — derived only from the
+246 voices. **50 natural native + 12 robotic-fallback** (never say
+"62 native"): the 50 natural languages speak native text: English, Urdu,
 Hindi, Japanese,
 Bengali, Tamil, Turkish, Marathi, Gujarati, Punjabi, Malayalam,
 Kannada, Odia, Assamese, Galician, Spanish, German, French, Dutch,
@@ -933,18 +1115,30 @@ Ukrainian, Portuguese, Chinese, Persian, Polish, Hungarian, Kazakh,
 Italian, Arabic, Russian, Czech, Swedish, Norwegian, Telugu, Basque,
 Bulgarian, Welsh, Danish, Greek, Estonian, Finnish, Lithuanian,
 Latvian, Nepali, Romanian, Slovak, Slovenian, Albanian, Uzbek,
-Vietnamese. Write the narration in that language and script and it is
+Vietnamese, Icelandic. Write the narration in that language and script and it is
 spoken natively. Hindi uses Indic Tiny Devanagari voices; Japanese
 uses the Kokoro jf_*/jm_kumo voices with kuromoji dictionary readings
 + kana→phoneme rules (dictionary pronunciation, flat/approximate
 pitch accent; unknown kanji/Latin words are skipped with a warning —
-write them in kana). English text on the Hindi/Japanese Kokoro
+write them in kana). Urdu/Hindi pronunciation layer respells known
+words for the engine only (captions keep original text; full
+"Assalam-o-Alaikum", Hindi नमस्ते; per-voice `ur@<voice-id>` /
+`hi@<voice-id>` overrides for weaker models like Aegis and the
+Hindi female voice; dictionary
+`scripts/lib/pronunciation-dictionary.json`, user-extensible via
+`OPENANIMATE_PRONUNCIATION_DICT`, off via
+`OPENANIMATE_PRONUNCIATION=off`); unseen words may still err —
+ear-check `demo/pronunciation/` A/B samples. English text on the Hindi/Japanese Kokoro
 voices stays accent-English (`hindi-english-narrator`,
-`japanese-english-narrator` presets). Indonesian, Korean, Thai, Malay, Filipino,
-Pashto, Sindhi and Sinhala are not supported (no license-safe small
-native voice found; audit `demo/languages-missing/audit.md`). Browse:
+`japanese-english-narrator` presets). Indonesian, Korean, Thai, Malay,
+Sindhi, Sinhala, Swahili, Amharic, Catalan, Irish, Hebrew and Kurdish
+(Kurmanji) speak native text via the **robotic fallback** voices
+(24 presets each, signatures like `korean-robotic`; the build warns
+when a robotic preset is chosen). Filipino, Pashto, Hausa and Yoruba
+are not supported (no natural voice and no eSpeak voice; audits in
+`demo/zubaanen-accents-2/audit.md`). Browse:
 `node scripts/list.mjs languages` (code, name, native name, voice
-count, native-text yes/no, direction) and
+count, native-text yes/no, quality native|robotic-fallback, direction) and
 `node scripts/list.mjs language-presets [code]`. Registry:
 `scripts/lib/language.mjs`. Sampler, sheet and test video:
 `demo/languages/`.
@@ -965,18 +1159,22 @@ after accent shaping and combines with `voiceCharacter`, `tone` and
 `controls`. Mixed-language videos work: set `language` per scene.
 
 `"language": "auto"` detects the narration script per scene and
-routes it to a native voice: Arabic script is split into Urdu /
-Persian / Arabic by distinctive letters (ے ھ ٹ ڈ ڑ vs پ چ گ ژ),
+routes it to a native voice: Arabic script is split into Sindhi
+(ڀ ڄ ڇ ڏ ڍ ڳ ڱ ڪ, robotic) / Urdu / Persian / Arabic by distinctive
+letters (ے ھ ٹ ڈ ڑ vs پ چ گ ژ),
 Cyrillic into Kazakh / Ukrainian / Bulgarian / Russian, Devanagari
 Marathi/Nepali/Hindi, Bengali script Bengali/Assamese, plus Tamil,
 Gujarati, Gurmukhi (Punjabi), Malayalam, Kannada, Odia, Greek,
-Telugu, Han (Chinese) and kana (Japanese). Turkish/Galician are
-Latin-script heuristics (ğ/ş/ı + stopwords).
+Telugu, Han (Chinese), kana (Japanese), Hangul (Korean robotic),
+Thai, Sinhala, Ethiopic (Amharic robotic) and Hebrew (robotic).
+Turkish/Galician and the Latin-script robotic languages
+(Indonesian/Malay split by adalah vs ialah, Swahili, Catalan, Irish,
+Kurdish) are stopword heuristics. Detector: 62/62 registry samples.
 Latin-script languages are only a diacritic/stopword heuristic and
 default to English — set the code explicitly for Spanish/French/etc.
 If the narration script clearly mismatches the chosen language, the
-build logs a warning (it does not fail). Urdu/Arabic/Persian captions
-render right-to-left with an Arabic-script font stack; word
+build logs a warning (it does not fail). Urdu/Arabic/Persian/Sindhi/Hebrew captions
+render right-to-left with Arabic/Hebrew font stacks; word
 highlighting follows the spoken order.
 
 Honest limits: Piper native quality varies by voice (some are quiet
@@ -987,7 +1185,10 @@ kanji/Latin words skipped); Hindi native is Indic Tiny Devanagari
 (digits/Latin words dropped — write numbers as words; romanised
 Hindi unsupported, the CC-BY-SA romanised tables are not used);
 language presets are delivery
-variants over real voices, not new speakers.
+variants over real voices, not new speakers; the 12 robotic-fallback
+languages are formant synthesis with varying intelligibility (Thai
+rough, unvocalized Hebrew consonant-heavy) and need Node 24+ plus
+the optional GPL spellophone package.
 
 
 ## MCP Version (OpenAnimate as tools)
@@ -997,7 +1198,14 @@ API keys/hosting) so MCP-capable tools can call OpenAnimate directly:
 `openanimate_list_categories`, `openanimate_search_presets`,
 `openanimate_get_preset`, `openanimate_scaffold_plan`,
 `openanimate_validate_plan`, `openanimate_create_video`,
-`openanimate_text_to_speech`, `openanimate_doctor`.
+`openanimate_text_to_speech`, `openanimate_edit_video`,
+`openanimate_reverse_engineer`, `openanimate_sculta` (Sculta 3D
+preset/recipe → looping clip + scene snippet; no args lists presets
++ install state), `openanimate_sculta3d` (ORIGINAL Sculta example/script -> GLB +
+studio views clip + snippet), `openanimate_generate_video`
+(prompt/message/voice/reference/rea, unlimited length),
+`openanimate_rea` (official REA evidence -> original explainer plan),
+`openanimate_doctor`.
 
 If you are an AI tool with these MCP tools available, prefer them over
 shelling out: list categories → search presets for template/voice/
@@ -1013,3 +1221,182 @@ Code, Cursor, Claude Desktop, Antigravity, VS Code and Codex are in
 Read `references/troubleshooting.md` for: FFmpeg/Chrome missing, model
 download failures, slow renders, text overflow, voice quality, Windows
 notes. Run `node scripts/doctor.mjs` first — it names the exact problem.
+
+## Built-in editing
+
+When the user wants to change a video that already exists (fix a
+headline, swap a character, reorder/trim scenes, rewrite one
+scene's narration), do NOT re-render from scratch. Use the editing
+pipeline — it caches each scene's narration audio and silent video
+segment by content hash and re-renders only what changed:
+
+```bash
+node scripts/edit.mjs plan.json            # first run populates the cache
+node scripts/edit.mjs plan.json --set 2.headline="New headline" --set 2.character=hoot
+node scripts/edit.mjs plan.json --move 3:1 --trim 0.5:12 --plan-out edited.json
+node scripts/edit.mjs --help
+```
+
+Ops (scene numbers 1-based, `--ops ops.json` for a JSON list):
+`set-scene {scene, fields}`, `set-plan {fields}`, `move {scene,to}`,
+`reorder {order}`, `remove {scene}`, `duplicate {scene,fields?}`,
+`insert {after,scene}`, `split {scene,narrationA?,narrationB?}`,
+`merge {scene}`, `hold {scene,seconds}`, `trim {start?,end?}`.
+MCP equivalent: `openanimate_edit_video` (plan or planFile + ops).
+Report the cache stats it prints (video/audio hits, rendered frames)
+so the user sees what actually re-rendered.
+
+Rules: narration change re-synthesizes only that scene; music/SFX/
+voice changes never re-render frames; global theme/style changes
+re-render all scenes; moved scenes re-render (position-dependent
+progress/badges). Renders via `make.mjs` do not fill the editing
+cache — run `edit.mjs` once on the plan first. Cache:
+`~/.cache/openanimate/editing` (`OPENANIMATE_EDIT_CACHE` / `--cache`).
+Demo + verify: `demo/editing/verify.mjs`.
+
+## Reverse engineering a reference style
+
+When the user gives a reference video/image and wants "a video like
+this" for their own topic, use reverse engineering — structure/style
+measurement mapped to OpenAnimate presets, then an original plan:
+
+```bash
+node scripts/reverse.mjs reference.mp4 --topic "user's own topic"
+# -> openanimate-out/reverse-<name>/{analysis.json,report.md,plan.json}
+```
+
+MCP equivalent: `openanimate_reverse_engineer`. Report the mapped
+presets with their confidences/reasons, replace the scaffold's
+placeholder headlines/narration with the user's real script, validate,
+then render. Guardrail: never copy the reference's frames, audio,
+exact text, characters or logos — style/structure inspiration only,
+original output. Narration text is not extracted (no bundled local
+speech-to-text); say so plainly if asked. Demo + verify:
+`demo/reverse/verify.mjs`.
+
+## Official REA (Reverse Engineer Anything)
+
+When the user wants to understand how an app/game/website/binary (or a
+reference video's structure) works and explain it in a video, use the
+official REA link (morluto/rea, MIT, external via free
+`npx -y rea-agents`; never bundled):
+
+```bash
+node scripts/rea.mjs <target> --question "how does X work?"
+node scripts/generate.mjs --rea <target> --question "how does X work?"
+```
+
+MCP equivalent: `openanimate_rea`. Plan field `"rea": {target,
+question, kind}`. Lawful use only — software the user owns or is
+authorized to examine; original explanation only, never copied
+assets/code/text/characters/logos. Honest limits: JS/Electron needs
+no provider; native decompilation needs Ghidra/Hopper/IDA (not
+installed by OpenAnimate, commercial ones need the user's licence);
+REA cannot analyze video content (MP4 unsupported) — video targets
+combine REA byte-entropy evidence with OpenAnimate video reverse,
+labelled plainly. Demo + verify: `demo/rea/`.
+
+## Sculta 3D objects in scenes
+
+Sculta is the separate free 3D companion (simple software-rendered
+sculpted meshes — **not Blender**, not photoreal, not bundled yet).
+When the user wants a 3D object in the video, first check it is
+installed: `node scripts/doctor.mjs` (look for the sculta line), or
+MCP `openanimate_sculta` with no args. If missing, say plainly it
+must be installed next to OpenAnimate (`../sculta`) or
+`OPENANIMATE_SCULTA_PATH` set — never fake a 3D render.
+
+Scene field (plan level = default for all scenes, scene wins):
+
+```json
+"sculta": { "preset": "robot-head", "animation": "turntable" }
+"sculta": { "recipe": { "objects": [{ "primitive": "sphere",
+  "material": { "color": "#ff8855" },
+  "brushes": [{ "type": "inflate", "center": [0, 1, 0], "radius": 0.8 }] }] },
+  "animation": "bounce", "placement": "background" }
+"sculta": { "recipe": "my-scene.json", "placement": "card" }
+```
+
+Presets: robot-head, mascot-blob, rocket, tree, house, trophy.
+Animations: turntable, bounce, spin, none (+ speed 0.1-4;
+default = the preset's/recipe's own animation).
+Placement: same as media (card default, background, inset,
+split-top/bottom, circle, arch, polaroid, full-caption...).
+Optional material (colour/object override), brushes, camera,
+lights, background colour (transparent frames composite over it in
+the MP4, default #141033), seconds (loop, default one full
+cycle: turntable 8s, spin/bounce ~4s), fps (15),
+width/height, character true/false. CLI: `--sculta <preset>
+--sculta-animation <type> --sculta-placement <placement>`. MCP:
+`openanimate_sculta` renders a clip + returns a scene snippet;
+`openanimate_create_video` accepts plan-level `sculta`.
+
+Frames pre-render once into `~/.cache/openanimate/sculta`
+(hash-keyed PNG sequence + looping MP4), then ride the normal
+video/media path: captions, character, lip sync, music and editing
+keep working. One of sculta/photo/photos/video per scene (a scene
+photo/video overrides a plan-level sculta default).
+
+Honest limits: software renderer, simple shaded meshes; object
+loops on its own clock (does not react to narration); MP4 has no
+alpha (composited over background colour; PNG sequence keeps
+transparency); rendered below full frame by default and upscaled.
+Demo + verify: `demo/sculta/verify.mjs`.
+
+## Original Sculta objects in scenes (sculta3d)
+
+ORIGINAL Sculta (https://github.com/wrong-nebula/sculta) is the
+pure-Rust 3D engine (booleans/B-rep, GLB export, studio renders).
+Use `"sculta3d"` for it — `"sculta"` above is only our small local
+editor companion. When the user wants a real modeled part/object,
+prefer sculta3d; check engine with `node scripts/doctor.mjs` or
+MCP `openanimate_sculta3d` no args. It is GPL-3.0 and invoked
+EXTERNALLY via free `npx -y sculta-3d` (internet once to download,
+or OPENANIMATE_SCULTA3D_BIN local binary) — never bundle/copy its
+code into MIT OpenAnimate, never fake a render if it cannot run.
+
+```json
+"sculta3d": { "example": "rocket" }
+"sculta3d": { "script": "mug = cyl(0.45, 0.9, segs=48) | shell(0.06)" }
+"sculta3d": { "scriptFile": "part.sculta", "animation": "views",
+  "views": ["iso", "front", "right", "top"], "placement": "card" }
+```
+
+Examples flange/mug/rocket/trophy (scripts in
+demo/sculta-original/examples/). Animation views (crossfade
+studio views + slow zoom) / kenburns / none; placement as media;
+seconds/size/unit/strict/character optional. CLI `--sculta3d
+<example>`. MCP `openanimate_sculta3d`; create_video accepts
+plan-level sculta3d. One of sculta3d/sculta/photo/photos/video per
+scene. Cache ~/.cache/openanimate/sculta-original (script, GLB,
+view PNGs, clip); captions/character/lip-sync/music keep working.
+Honest limits: studio stills, light background + view label, no
+alpha/true turntable. Demo + verify: demo/sculta-original/verify.mjs.
+
+## Unlimited generation (generate.mjs)
+
+When the user gives a topic, a message, a voice recording, or a
+reference and wants a video of any length, use
+`node scripts/generate.mjs` (or MCP `openanimate_generate_video`)
+instead of hand-writing a huge plan:
+
+```bash
+node scripts/generate.mjs --prompt "topic" [--duration 60|--scenes 20|--long] [--language ur] [--seed x]
+node scripts/generate.mjs --message "exact words"   # or --message-file f.txt
+node scripts/generate.mjs --voice rec.wav [--transcript words.txt]
+node scripts/generate.mjs --reference ref.mp4 --topic "my topic"
+# any route: --photo img.jpg | --video clip.mp4, --template/--character/--music overrides
+```
+
+Rules: exactly one route. No scene/duration cap exists — never tell
+the user a length is "too long" for the tool; warn only about render
+time/disk (suggest `--fps 12` for very long videos). Message
+narration is the user's words verbatim — do not rewrite. Voice route
+uses their real recording; without a transcript, captions are
+headlines only — say so plainly, never fake transcription. Prompt
+narration is scaffold text: offer `--plan-out` so the user/AI can
+replace it with a real script, then re-render (only changed scenes
+re-render). Long renders chunk + resume via manifest; if a render
+is interrupted, rerun the same command. Output is animated style,
+not photoreal — never promise otherwise. Demo + verify:
+`demo/generate/verify.mjs`.

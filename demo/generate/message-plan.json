@@ -1,0 +1,40 @@
+{
+  "title": "Rukna nahi hai",
+  "brand": "OpenAnimate",
+  "template": "educational",
+  "reelsDesign": "facts-reel",
+  "character": "comet",
+  "music": "lofi-chill",
+  "hookText": "Rukna nahi hai",
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "Assalamualaikum doston, aaj main aap ko",
+      "label": "Part 1",
+      "narration": "Assalamualaikum doston, aaj main aap ko ek chhoti si baat batana chahta hon. Hum aksar bade maqsad ke peeche bhaagte hain, lekin roz ke chhote qadam bhool jate hain.",
+      "pose": "wave",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Sach ye hai ke kamyabi ek",
+      "label": "Part 2",
+      "narration": "Sach ye hai ke kamyabi ek din mein nahi aati, woh roz ki mehnat se banti hai. Aaj se sirf das minute apne maqsad ko do, bina phone, bina bahana.",
+      "pose": "point",
+      "expression": "smile"
+    },
+    {
+      "role": "cta",
+      "headline": "Ek mahine baad tum khud dekho",
+      "label": "Part 3",
+      "narration": "Ek mahine baad tum khud dekho ge ke kitna farq pad gaya hai. Allah hafiz, aur yaad rakho, rukna nahi hai.",
+      "pose": "idle",
+      "expression": "wow"
+    }
+  ],
+  "_generate": {
+    "route": "message",
+    "scenes": 3,
+    "note": "Narration is your message verbatim, split into scenes. Edit headlines in the plan if you like."
+  }
+}

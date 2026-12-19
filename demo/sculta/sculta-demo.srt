@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:05,025
+Meet Sculta, the free 3D companion now linked with OpenAnimate.
+
+2
+00:00:05,025 --> 00:00:08,300
+This robot head is turning in real 3D.
+
+3
+00:00:08,650 --> 00:00:12,375
+Pick a preset like this rocket, choose bounce or spin,
+
+4
+00:00:12,375 --> 00:00:15,500
+and it plays behind your captions and character.
+
+5
+00:00:15,850 --> 00:00:21,250
+Voice, captions, lip sync and music all keep working over the 3D object.
+
+6
+00:00:21,250 --> 00:00:24,175
+Free, open source, on your computer.

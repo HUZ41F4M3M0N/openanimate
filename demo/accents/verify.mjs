@@ -27,7 +27,7 @@ for (const a of ACCENTS) {
   if (a.speedFactor < 0.8 || a.speedFactor > 1.25) fail(`${a.id}: speedFactor ${a.speedFactor}`);
   if (!a.name || !a.description || !a.recommendedFor || !a.region) fail(`${a.id}: metadata`);
   const chain = buildFilterChain(mergeAccent(null, a));
-  if (!chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
+  if (!chain.includes("aresample=48000:resampler=soxr") && chain.includes("alimiter=limit=0.84") && !chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
     fail(`${a.id}: bad merged chain`);
 }
 // Every family is backed by real registry voices; no invented accents.

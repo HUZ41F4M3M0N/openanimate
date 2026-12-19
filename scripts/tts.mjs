@@ -1,4 +1,7 @@
-// Local text-to-speech via Kokoro-82M (Apache-2.0) through kokoro-js.
+// Local text-to-speech, several engines: Kokoro-82M (Apache-2.0),
+// Piper, Indic Tiny, Enpe Turkish, Galician VITS — and the eSpeak NG
+// robotic fallback (GPL-3.0-or-later optional component, Node 24+;
+// formant synthesis, NOT a natural voice — see lib/voice-espeak.mjs).
 // Synthesizes narration chunk by chunk so caption timing can be derived
 // from measured chunk durations (see lib/util.mjs buildTimeline).
 import fs from "node:fs";
@@ -7,6 +10,7 @@ import { ensureDir, probeDuration } from "./lib/util.mjs";
 import { getVoice, isValidVoice, voiceError } from "./lib/voice.mjs";
 import { applyVoiceCharacter } from "./lib/audio-fx.mjs";
 import { splitPauseSegments } from "./lib/voice-tone.mjs";
+import { applyPronunciation } from "./lib/pronunciation.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 const runCmd = promisify(execFile);
@@ -27,8 +31,14 @@ async function loadTTS() {
       }
       const KokoroTTS = mod.KokoroTTS || mod.default?.KokoroTTS;
       if (!KokoroTTS) throw new Error("kokoro-js loaded but KokoroTTS export not found (version mismatch?).");
-      // q8 = quantized weights: much smaller download, near-identical quality.
-      return KokoroTTS.from_pretrained(MODEL_ID, { dtype: "q8" });
+      // q8 = quantized weights (smaller download, ~92 MB). Measured
+      // round 3: fp16 is spectrally ~identical to fp32 (presence
+      // +0.6 dB, air +0.5 dB vs q8) at ~163 MB and synthesizes
+      // faster on CPU; fp32 (~326 MB) buys nothing over fp16 and
+      // its first download failed silently on a low-RAM VM. Set
+      // OPENANIMATE_KOKORO_DTYPE=fp16 for the quality sweet spot.
+      const dtype = process.env.OPENANIMATE_KOKORO_DTYPE || "q8";
+      return KokoroTTS.from_pretrained(MODEL_ID, { dtype });
     })();
   }
   return ttsPromise;
@@ -88,7 +98,7 @@ async function generateAnyVoice(tts, text, voice) {
   return tts.generate_from_ids(input_ids, { voice });
 }
 
-export async function synthesizeChunk(text, voice, outFile, preset = null) {
+export async function synthesizeChunk(text, voice, outFile, preset = null, { raw = false } = {}) {
   if (!isValidVoice(voice)) throw new Error(voiceError(voice));
   if (preset) {
     // Voice character (+ optional tone layer): synthesize raw with the
@@ -107,15 +117,19 @@ export async function synthesizeChunk(text, voice, outFile, preset = null) {
       const parts = [];
       for (let i = 0; i < segments.length; i++) {
         const segRaw = outFile.replace(/\.wav$/i, "") + `.seg${i}.wav`;
-        await synthesizeChunk(segments[i].text, voice, segRaw, null);
-        const seg24 = outFile.replace(/\.wav$/i, "") + `.seg${i}.24.wav`;
-        await runCmd("ffmpeg", ["-y", "-v", "error", "-i", segRaw,
-          "-ac", "1", "-ar", "24000", seg24]);
-        parts.push(seg24);
+        await synthesizeChunk(segments[i].text, voice, segRaw, null, { raw: true });
+        // 48 kHz soxr + 6 ms edge fades so segment joins never click.
+        const segDur = await probeDuration(segRaw);
+        const seg48 = outFile.replace(/\.wav$/i, "") + `.seg${i}.48.wav`;
+        await runCmd("ffmpeg", ["-y", "-v", "error", "-i", segRaw, "-af",
+          "aresample=48000:resampler=soxr:precision=28," +
+          `afade=t=in:st=0:d=0.006,afade=t=out:st=${Math.max(0, segDur - 0.006).toFixed(3)}:d=0.006`,
+          "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", seg48]);
+        parts.push(seg48);
         if (segments[i].pause > 0) {
           const sil = outFile.replace(/\.wav$/i, "") + `.sil${i}.wav`;
           await runCmd("ffmpeg", ["-y", "-v", "error", "-f", "lavfi",
-            "-i", "anullsrc=r=24000:cl=mono", "-t", segments[i].pause.toFixed(3),
+            "-i", "anullsrc=r=48000:cl=mono", "-t", segments[i].pause.toFixed(3),
             "-c:a", "pcm_s16le", sil]);
           parts.push(sil);
         }
@@ -123,18 +137,37 @@ export async function synthesizeChunk(text, voice, outFile, preset = null) {
       const listFile = outFile.replace(/\.wav$/i, "") + ".concat.txt";
       fs.writeFileSync(listFile, parts.map((f) => `file '${path.resolve(f)}'`).join("\n") + "\n");
       await runCmd("ffmpeg", ["-y", "-v", "error", "-f", "concat", "-safe", "0",
-        "-i", listFile, "-ac", "1", "-ar", "24000", rawFile]);
+        "-i", listFile, "-ac", "1", "-ar", "48000", "-c:a", "pcm_s16le", rawFile]);
     } else {
-      await synthesizeChunk(text, voice, rawFile, null);
+      await synthesizeChunk(text, voice, rawFile, null, { raw: true });
     }
     await applyVoiceCharacter(rawFile, outFile, preset);
     return probeDuration(outFile);
   }
   const meta = getVoice(voice);
+  if (!raw) {
+    // Quality overhaul: plain narration also passes the clean master
+    // chain (48 kHz soxr, measured linear gain to -16 LUFS, limiter)
+    // so every voice is consistent loudness, not just preset ones.
+    const rawFile = outFile.replace(/\.wav$/i, "") + ".raw.wav";
+    ensureDir(path.dirname(outFile));
+    await synthesizeChunk(text, voice, rawFile, null, { raw: true });
+    await applyVoiceCharacter(rawFile, outFile, {});
+    return probeDuration(outFile);
+  }
+  // Pronunciation layer (Urdu/Hindi): respell known words for the
+  // engine only; captions keep original text. See lib/pronunciation.mjs.
+  if (meta.engine === "piper" && String(meta.languageCode).startsWith("ur"))
+    return synthesizePiper(applyPronunciation(text, meta.languageCode, meta.id).text, meta, outFile);
   if (meta.engine === "piper") return synthesizePiper(text, meta, outFile);
+  if (meta.engine === "indic-tiny" && meta.languageCode === "hi")
+    return synthesizeIndicTiny(applyPronunciation(text, "hi", meta.id).text, meta, outFile);
   if (meta.engine === "indic-tiny") return synthesizeIndicTiny(text, meta, outFile);
   if (meta.engine === "enpe-tr") return synthesizeEnpeTr(text, meta, outFile);
   if (meta.engine === "vits-grapheme") return synthesizeVitsGrapheme(text, meta, outFile);
+  if (meta.engine === "espeak") return synthesizeEspeak(text, meta, outFile);
+  if (meta.engine !== "kokoro")
+    throw new Error(`unknown voice engine "${meta.engine}" for voice ${meta.id}`);
   const tts = await loadTTS();
   const audio = await generateAnyVoice(tts, text, voice);
   ensureDir(path.dirname(outFile));
@@ -440,7 +473,9 @@ async function synthesizeIndicTiny(text, meta, outFile) {
   const lengthScale = (syn.length_scale || {})[spk] ?? 1.0;
   const [melMean, melStd] = config.mel_stats;
   const chunks = [];
-  for (const sent of splitSentences(text.normalize("NFC"))) {
+  // Hindi: NFD keeps nukta letters (क़ ज़ ड़) as base+sign in vocab.
+  const normForm = meta.languageCode === "hi" ? "NFD" : "NFC";
+  for (const sent of splitSentences(text.normalize(normForm))) {
     const clean = [...sent].filter((ch) => vocab.has("c:" + ch)).join("")
       .replace(/\s+/g, " ").trim();
     if (![...clean].some((ch) => /\p{L}/u.test(ch))) continue;
@@ -632,5 +667,59 @@ async function synthesizeVitsGrapheme(text, meta, outFile) {
   if (!chunks.length) throw new Error("Galician Brais: no speakable Galician text");
   ensureDir(path.dirname(outFile));
   writeWav(outFile, joinWithPause(chunks, meta.sampleRate, 0.2), meta.sampleRate);
+  return probeDuration(outFile);
+}
+
+// ---- eSpeak robotic fallback engine (2026-12-19) ------------------------
+// Twelve languages with no license-safe natural voice (Indonesian,
+// Korean, Thai, Malay, Sindhi, Sinhala, Swahili, Amharic, Catalan,
+// Irish, Hebrew, Kurdish Kurmanji) speak through eSpeak NG formant
+// synthesis — robotic, honestly labelled everywhere, never a natural
+// voice. The synthesizer is @spelling-creator/spellophone (eSpeak NG
+// 1.52.0 WASM, GPL-3.0-or-later): an OPTIONAL npm component, lazily
+// imported, never bundled into this MIT repo (same pattern as
+// piper-phonemize-node). It needs Node 24+; the repo core stays
+// Node 20+, so older Node gets a clear error here instead of a crash.
+// Output is 22050 Hz mono; the pipeline resamples segments to 48000 Hz
+// with ffmpeg where needed. Offline after install (WASM + dictionaries
+// ship inside the package).
+let espeakPromise = null;
+function loadEspeak() {
+  if (!espeakPromise) {
+    espeakPromise = (async () => {
+      const major = Number(process.versions.node.split(".")[0]);
+      if (major < 24)
+        throw new Error(
+          `robotic fallback voices need Node 24+ (you have Node ${process.versions.node}); ` +
+          "all other OpenAnimate voices work on Node 20+. Upgrade Node to use the eSpeak robotic fallback voices."
+        );
+      let mod;
+      try {
+        mod = await import("@spelling-creator/spellophone");
+      } catch {
+        throw new Error(
+          "robotic fallback voices need the optional @spelling-creator/spellophone package " +
+          "(eSpeak NG, GPL-3.0-or-later optional component). Install it with: " +
+          "npm install @spelling-creator/spellophone"
+        );
+      }
+      const espeak = await mod.createEspeak();
+      return { espeak, encodeWav: mod.encodeWav };
+    })();
+    // A failed load (missing package / old Node) must not poison later
+    // calls in the same process once the user fixes the cause.
+    espeakPromise.catch(() => { espeakPromise = null; });
+  }
+  return espeakPromise;
+}
+
+async function synthesizeEspeak(text, meta, outFile) {
+  const { espeak, encodeWav } = await loadEspeak();
+  espeak.setVoice(meta.espeakVoice);
+  const { samples, sampleRate } = espeak.synthesize(text);
+  if (!samples?.length)
+    throw new Error(`eSpeak robotic fallback produced no audio for voice ${meta.id}`);
+  ensureDir(path.dirname(outFile));
+  fs.writeFileSync(outFile, encodeWav(samples, sampleRate));
   return probeDuration(outFile);
 }

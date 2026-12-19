@@ -1,0 +1,466 @@
+{
+  "target": "/home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4",
+  "kind": "video",
+  "question": "How is this reference video structured, scene by scene?",
+  "engine": {
+    "available": true,
+    "version": "rea 7.2.0",
+    "via": "npx -y rea-agents (npm, free)"
+  },
+  "command": "rea inspect-byte-entropy /home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4 --json  (+ OpenAnimate video reverse; REA inspect-artifact rejects MP4)",
+  "facts": [
+    "Reference is 1080x1920, 17.3 seconds, measured as 4 scenes",
+    "Average scene length 4.33 seconds; caption band measured at unknown",
+    "Palette #d5ebf3, #312c33, #8b9297, #4f494a, #483734; brightness 0.549, saturation 0.33",
+    "Closest original style: template listicle, reels design listicle-viral, theme typewriter, music ads-bright",
+    "REA byte-entropy evidence recorded for the exact file (SHA-256/entropy in analysis JSON)"
+  ],
+  "limitations": [
+    "REA does not analyze video content: inspect-artifact rejects MP4 as an unsupported binary format (verified live).",
+    "Scene/palette/caption measurements are OpenAnimate heuristics, not REA evidence and not understanding.",
+    "Narration text, exact fonts, characters and brands are not extracted; nothing from the reference is copied."
+  ],
+  "guardrail": "Lawful use only: software you own or are authorized to examine. Original explanation only — no copied assets, code, text, characters or logos.",
+  "evidence": {
+    "summary": {
+      "evidence_id": "ev_3eadce49cf3023c8420ce31a91fc87c9daa7a9cdaf4e81ae1a5656eb422e3c55",
+      "evidence_format": 2,
+      "subject": {
+        "identity": {
+          "kind": "file",
+          "sha256": "127aba98e79a6079650ae24d46941326eebc29e1b09e96e4446dd6204cea739a",
+          "selection": null,
+          "format": "file",
+          "architecture": null
+        },
+        "name": "ref-listicle.mp4",
+        "local_path": "/home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4"
+      },
+      "provider": {
+        "id": "rea-analysis-view",
+        "name": "REA analysis view projection",
+        "version": "1"
+      },
+      "analysis_profile": null,
+      "predicate_type": "rea.analysis-view",
+      "operation": "inspect_analysis_view",
+      "parameters": {
+        "parent_evidence_id": "ev_81850eaa2295eb84f3e94ee56da19d864489af21193e7c6f1fe52ce8f6307d2b",
+        "view": {
+          "kind": "summary"
+        }
+      },
+      "raw_result": null,
+      "normalized_result": {
+        "kind": "summary",
+        "view": {
+          "kind": "summary"
+        },
+        "parent_evidence_id": "ev_81850eaa2295eb84f3e94ee56da19d864489af21193e7c6f1fe52ce8f6307d2b",
+        "parent_digest": "81850eaa2295eb84f3e94ee56da19d864489af21193e7c6f1fe52ce8f6307d2b",
+        "view_digest": "b61e6beb9466b9610b9e13ebf83b654745cb92344452110ff13dde1b46a26ff0",
+        "artifact": {
+          "path": "/home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4",
+          "sha256": "127aba98e79a6079650ae24d46941326eebc29e1b09e96e4446dd6204cea739a"
+        },
+        "coverage": {
+          "status": "complete-within-view",
+          "examined": 768,
+          "total": 768,
+          "next_offset": null,
+          "exhausted": true
+        },
+        "limitations": [
+          "Entropy does not prove encryption; compressed and encrypted bytes cannot be distinguished by this measure.",
+          "Entropy is rounded to four decimal places; thresholds classify those reported values. Small blocks can underestimate entropy.",
+          "The file-wide hash and entropy cover the entire file; blocks and runs cover only the selected window. Empty input has entropy 0 by convention."
+        ],
+        "unknowns": [],
+        "summary": {
+          "artifact": {
+            "path": "/home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4",
+            "bytes": 3144631,
+            "sha256": "127aba98e79a6079650ae24d46941326eebc29e1b09e96e4446dd6204cea739a"
+          },
+          "block_size": 4096,
+          "window": {
+            "offset": 0,
+            "length": 3144631
+          },
+          "file_entropy": 7.9922,
+          "thresholds": {
+            "high": 7.2,
+            "low": 1
+          },
+          "block_count": 768,
+          "run_count": 1,
+          "runs": [
+            {
+              "offset": 20480,
+              "length": 3124151,
+              "classification": "high"
+            }
+          ],
+          "top_runs": [
+            {
+              "offset": 20480,
+              "length": 3124151,
+              "classification": "high"
+            }
+          ]
+        },
+        "parent_operation": "inspect_byte_entropy"
+      },
+      "confidence": "derived",
+      "authority": "shipped-artifact",
+      "environment": null,
+      "limitations": [
+        "Entropy does not prove encryption; compressed and encrypted bytes cannot be distinguished by this measure.",
+        "Entropy is rounded to four decimal places; thresholds classify those reported values. Small blocks can underestimate entropy.",
+        "The file-wide hash and entropy cover the entire file; blocks and runs cover only the selected window. Empty input has entropy 0 by convention."
+      ],
+      "relationship_coverage": null,
+      "locations": [
+        {
+          "kind": "artifact-path",
+          "path": "/home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4"
+        }
+      ],
+      "evidence_links": [
+        "ev_81850eaa2295eb84f3e94ee56da19d864489af21193e7c6f1fe52ce8f6307d2b"
+      ],
+      "caller_input_path": "/home/hatch/workspace/animation-skill/openanimate/demo/reverse/ref-listicle.mp4"
+    },
+    "evidence_bundle": {
+      "path": "/home/hatch/.cache/rea/evidence/ba612f42da06b905527e67143d474d5fd91a0eefad81eaabef9962cc82b107be.json",
+      "bytes": 40605,
+      "record_sha256": "4ddfdd7ef49f5f43a4420f6377197d34b210b3b7f144b157bd6b820676dae8c4"
+    },
+    "delivery": {
+      "kind": "agent-budget-summary",
+      "setting": "delivery.agent_result_budget_bytes",
+      "budget_bytes": 32768,
+      "budget_source": "default",
+      "budget_minimum": 4096,
+      "budget_maximum": 10485760,
+      "complete_bytes": 40295,
+      "estimated_complete_tokens": 13432,
+      "evidence_id": "ev_81850eaa2295eb84f3e94ee56da19d864489af21193e7c6f1fe52ce8f6307d2b",
+      "retained": "cache-file",
+      "next": {
+        "operation": "inspect_analysis_view",
+        "arguments": {
+          "source": {
+            "kind": "evidence-file",
+            "path": "/home/hatch/.cache/rea/evidence/ba612f42da06b905527e67143d474d5fd91a0eefad81eaabef9962cc82b107be.json",
+            "evidence_id": "ev_81850eaa2295eb84f3e94ee56da19d864489af21193e7c6f1fe52ce8f6307d2b"
+          },
+          "view": {
+            "kind": "evidence-json",
+            "offset": 0
+          }
+        }
+      },
+      "note": "Complete inspect_byte_entropy Evidence ev_81850eaa2295eb84f3e94ee56da19d864489af21193e7c6f1fe52ce8f6307d2b is 40295 bytes (about 13432 tokens, estimated at 3 bytes per token), over the agent result budget of 32768 bytes (delivery.agent_result_budget_bytes, source default), so its summary was delivered. Nothing was truncated. It was saved to REA's private retained-Evidence cache, named by its Evidence ID: rea inspect-analysis-view with next.arguments pages its exact JSON. The cache keeps at most delivery.cli_retained_evidence_bytes bytes in total and removes records unused for 7 days. Pass --detail complete for all of it inline, --evidence_output <path> to save it elsewhere, or --no-retain to write nothing."
+    }
+  },
+  "videoAnalysis": {
+    "kind": "video",
+    "source": "ref-listicle.mp4",
+    "width": 1080,
+    "height": 1920,
+    "aspect": 0.563,
+    "fps": 30,
+    "durationSeconds": 17.3,
+    "hasAudio": true,
+    "sceneCount": 4,
+    "cuts": [
+      4.03,
+      8.53,
+      13.07
+    ],
+    "pacing": {
+      "avgSceneSeconds": 4.33,
+      "fastestSceneSeconds": 4.03,
+      "slowestSceneSeconds": 4.54,
+      "cutsPerMinute": 10.4
+    },
+    "overall": {
+      "brightness": 0.549,
+      "contrast": 0.211,
+      "saturation": 0.33,
+      "captionBand": "top",
+      "captionPresence": 0.718,
+      "subjectCentroid": {
+        "x": 0.48,
+        "y": 0.52
+      },
+      "palette": [
+        {
+          "hex": "#d5ebf3",
+          "share": 0.105
+        },
+        {
+          "hex": "#312c33",
+          "share": 0.105
+        },
+        {
+          "hex": "#8b9297",
+          "share": 0.076
+        },
+        {
+          "hex": "#4f494a",
+          "share": 0.057
+        },
+        {
+          "hex": "#483734",
+          "share": 0.052
+        }
+      ],
+      "dominantBrightness": 0.47,
+      "dark": false
+    },
+    "audio": {
+      "meanRms": 0.082,
+      "peakRms": 0.1551,
+      "loudnessDbApprox": -21.7,
+      "silenceShare": 0.03,
+      "onsetsPerMinute": 20.8,
+      "energy": 0.46
+    },
+    "scenes": [
+      {
+        "index": 1,
+        "start": 0,
+        "end": 4.03,
+        "duration": 4.03,
+        "averageColor": "#818b88",
+        "palette": [
+          {
+            "hex": "#d5ebf3",
+            "share": 0.105
+          },
+          {
+            "hex": "#312c33",
+            "share": 0.105
+          },
+          {
+            "hex": "#8b9297",
+            "share": 0.076
+          },
+          {
+            "hex": "#4f494a",
+            "share": 0.057
+          },
+          {
+            "hex": "#483734",
+            "share": 0.052
+          }
+        ],
+        "brightness": 0.536,
+        "contrast": 0.233,
+        "saturation": 0.235,
+        "edgeDensityByBand": {
+          "top": 21.37,
+          "center": 17.01,
+          "bottom": 21.21
+        },
+        "captionBand": "top",
+        "captionPresence": 0.76,
+        "subjectCentroid": {
+          "x": 0.46,
+          "y": 0.49
+        }
+      },
+      {
+        "index": 2,
+        "start": 4.03,
+        "end": 8.53,
+        "duration": 4.5,
+        "averageColor": "#968b76",
+        "palette": [
+          {
+            "hex": "#eed4b4",
+            "share": 0.142
+          },
+          {
+            "hex": "#302b30",
+            "share": 0.121
+          },
+          {
+            "hex": "#978878",
+            "share": 0.079
+          },
+          {
+            "hex": "#463332",
+            "share": 0.05
+          },
+          {
+            "hex": "#c8b39a",
+            "share": 0.041
+          }
+        ],
+        "brightness": 0.548,
+        "contrast": 0.237,
+        "saturation": 0.297,
+        "edgeDensityByBand": {
+          "top": 22.6,
+          "center": 14.2,
+          "bottom": 20.31
+        },
+        "captionBand": "top",
+        "captionPresence": 0.81,
+        "subjectCentroid": {
+          "x": 0.48,
+          "y": 0.46
+        }
+      },
+      {
+        "index": 3,
+        "start": 8.53,
+        "end": 13.07,
+        "duration": 4.54,
+        "averageColor": "#879279",
+        "palette": [
+          {
+            "hex": "#8d764e",
+            "share": 0.092
+          },
+          {
+            "hex": "#a9cbb5",
+            "share": 0.092
+          },
+          {
+            "hex": "#6e4c4a",
+            "share": 0.078
+          },
+          {
+            "hex": "#4f373a",
+            "share": 0.072
+          },
+          {
+            "hex": "#90a899",
+            "share": 0.059
+          }
+        ],
+        "brightness": 0.557,
+        "contrast": 0.183,
+        "saturation": 0.316,
+        "edgeDensityByBand": {
+          "top": 12.84,
+          "center": 17.66,
+          "bottom": 13.95
+        },
+        "captionBand": "center",
+        "captionPresence": 0.63,
+        "subjectCentroid": {
+          "x": 0.47,
+          "y": 0.53
+        }
+      },
+      {
+        "index": 4,
+        "start": 13.07,
+        "end": 17.3,
+        "duration": 4.23,
+        "averageColor": "#6e9884",
+        "palette": [
+          {
+            "hex": "#91d4c8",
+            "share": 0.097
+          },
+          {
+            "hex": "#749593",
+            "share": 0.072
+          },
+          {
+            "hex": "#513938",
+            "share": 0.07
+          },
+          {
+            "hex": "#6f4d46",
+            "share": 0.069
+          },
+          {
+            "hex": "#86b4ae",
+            "share": 0.065
+          }
+        ],
+        "brightness": 0.555,
+        "contrast": 0.189,
+        "saturation": 0.471,
+        "edgeDensityByBand": {
+          "top": 11.92,
+          "center": 18.61,
+          "bottom": 18.78
+        },
+        "captionBand": "bottom",
+        "captionPresence": 0.67,
+        "subjectCentroid": {
+          "x": 0.49,
+          "y": 0.58
+        }
+      }
+    ],
+    "guardrail": "Structure/style measurements only. No frames, audio, text, characters or logos are extracted or copied; the generated plan is original work in a similar style.",
+    "notExtracted": [
+      "narration/speech text",
+      "exact fonts",
+      "characters/brands/logos",
+      "frames or audio assets"
+    ]
+  },
+  "videoMapping": {
+    "template": {
+      "id": "listicle",
+      "confidence": 0.65,
+      "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+    },
+    "reelsDesign": {
+      "id": "listicle-viral",
+      "confidence": 0.65,
+      "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+    },
+    "hookStyle": {
+      "id": "number-list",
+      "confidence": 0.55,
+      "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+    },
+    "captionStyle": {
+      "id": "sticker",
+      "confidence": 0.9,
+      "reason": "caption text edges strongest in top band (presence 0.718) -> sticker"
+    },
+    "reelsLayout": {
+      "id": "full-character",
+      "confidence": 0.5,
+      "reason": "subject centroid x=0.48 y=0.52 -> full-character"
+    },
+    "theme": {
+      "id": "typewriter",
+      "confidence": 0.86,
+      "reason": "palette #d5ebf3 #312c33 #8b9297 #4f494a #483734 closest to Typewriter (bg #ece7da, accent #2b2822)"
+    },
+    "music": {
+      "id": "ads-bright",
+      "family": "ads",
+      "confidence": 0.6,
+      "reason": "audio energy 0.46, onsets/min 20.8, brightness 0.549"
+    },
+    "character": {
+      "id": "pip",
+      "confidence": 0.4,
+      "reason": "original OpenAnimate character matching the mood — never the reference's character"
+    },
+    "progressStyle": {
+      "id": "bar",
+      "confidence": 0.5,
+      "reason": "steady pacing"
+    },
+    "safeZone": {
+      "id": "reels",
+      "confidence": 0.7,
+      "reason": "aspect 0.563"
+    }
+  }
+}

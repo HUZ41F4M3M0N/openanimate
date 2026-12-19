@@ -1,0 +1,145 @@
+[
+  {
+    "label": "id-robotic",
+    "code": "id",
+    "voice": "espeak-id",
+    "quality": "robotic-fallback",
+    "name": "Indonesian",
+    "text": "Selamat pagi, ini adalah suara robot dari OpenAnimate.",
+    "duration": 3.512562,
+    "meanDb": -19.8,
+    "maxDb": -2.9
+  },
+  {
+    "label": "ko-robotic",
+    "code": "ko",
+    "voice": "espeak-ko",
+    "quality": "robotic-fallback",
+    "name": "Korean",
+    "text": "안녕하세요, 이것은 오픈애니메이트의 로봇 목소리입니다.",
+    "duration": 4.021088,
+    "meanDb": -20.6,
+    "maxDb": -3.3
+  },
+  {
+    "label": "th-robotic",
+    "code": "th",
+    "voice": "espeak-th",
+    "quality": "robotic-fallback",
+    "name": "Thai",
+    "text": "สวัสดีครับ นี่คือเสียงหุ่นยนต์จากโอเพนแอนิเมท",
+    "duration": 4.482494,
+    "meanDb": -19.7,
+    "maxDb": -3.2
+  },
+  {
+    "label": "ms-robotic",
+    "code": "ms",
+    "voice": "espeak-ms",
+    "quality": "robotic-fallback",
+    "name": "Malay",
+    "text": "Selamat pagi, ini ialah suara robot daripada OpenAnimate.",
+    "duration": 3.699456,
+    "meanDb": -19.8,
+    "maxDb": -2.7
+  },
+  {
+    "label": "sd-robotic",
+    "code": "sd",
+    "voice": "espeak-sd",
+    "quality": "robotic-fallback",
+    "name": "Sindhi",
+    "text": "السلام عليڪم، هيءَ اوپن اينيميٽ جي روبوٽ آواز آهي.",
+    "duration": 3.50059,
+    "meanDb": -18.9,
+    "maxDb": -2.1
+  },
+  {
+    "label": "si-robotic",
+    "code": "si",
+    "voice": "espeak-si",
+    "quality": "robotic-fallback",
+    "name": "Sinhala",
+    "text": "ආයුබෝවන්, මෙය ඕපන් ඇනිමේට් හි රොබෝ හඬයි.",
+    "duration": 2.811701,
+    "meanDb": -18.9,
+    "maxDb": 0
+  },
+  {
+    "label": "sw-robotic",
+    "code": "sw",
+    "voice": "espeak-sw",
+    "quality": "robotic-fallback",
+    "name": "Swahili",
+    "text": "Habari za asubuhi, hii ni sauti ya roboti kutoka OpenAnimate.",
+    "duration": 4.628481,
+    "meanDb": -19.6,
+    "maxDb": -1.4
+  },
+  {
+    "label": "am-robotic",
+    "code": "am",
+    "voice": "espeak-am",
+    "quality": "robotic-fallback",
+    "name": "Amharic",
+    "text": "ሰላም፣ ይህ ከኦፕንአኒሜት የሮቦት ድምፅ ነው።",
+    "duration": 3.076281,
+    "meanDb": -21,
+    "maxDb": -3.2
+  },
+  {
+    "label": "ca-robotic",
+    "code": "ca",
+    "voice": "espeak-ca",
+    "quality": "robotic-fallback",
+    "name": "Catalan",
+    "text": "Bon dia, aquesta és la veu robòtica d'OpenAnimate.",
+    "duration": 2.766667,
+    "meanDb": -19.8,
+    "maxDb": -0.1
+  },
+  {
+    "label": "ga-robotic",
+    "code": "ga",
+    "voice": "espeak-ga",
+    "quality": "robotic-fallback",
+    "name": "Irish",
+    "text": "Dia duit, is é seo guth róbat OpenAnimate.",
+    "duration": 2.391519,
+    "meanDb": -19.1,
+    "maxDb": -1.3
+  },
+  {
+    "label": "he-robotic",
+    "code": "he",
+    "voice": "espeak-he",
+    "quality": "robotic-fallback",
+    "name": "Hebrew",
+    "text": "שלום, זהו קול הרובוט של אופן אנימייט.",
+    "duration": 2.692971,
+    "meanDb": -22.6,
+    "maxDb": -0.4
+  },
+  {
+    "label": "ku-robotic",
+    "code": "ku",
+    "voice": "espeak-ku",
+    "quality": "robotic-fallback",
+    "name": "Kurdish (Kurmanji)",
+    "text": "Silav, ev dengê robotê OpenAnimate ye.",
+    "duration": 2.529569,
+    "meanDb": -19.4,
+    "maxDb": -0.5
+  },
+  {
+    "label": "ur-human-contrast",
+    "code": "ur",
+    "voice": "piper-ur_PK-fasih",
+    "quality": "native",
+    "name": "Urdu",
+    "text": "السلام علیکم! آج ہم ایک خوبصورت کہانی سنیں گے۔",
+    "duration": 2.623855,
+    "meanDb": -15.7,
+    "maxDb": -0.5
+  }
+]

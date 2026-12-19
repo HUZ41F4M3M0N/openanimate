@@ -302,10 +302,16 @@ const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function mergeTone(preset, tone) {
   if (!tone) return preset;
   const base = preset || { pitch: 0, speed: 1, formant: "preserved", eq: "flat", fx: "none", volume: 0 };
+  // Quality overhaul: tone deltas are damped when stacked on a
+  // character preset (full strength on a neutral base), so combined
+  // pitch/speed stay in the natural range instead of multiplying out.
+  const stacked = Boolean(preset && (preset.id || preset.baseVoice));
+  const pitchDelta = stacked ? tone.pitchDelta * 0.6 : tone.pitchDelta;
+  const speedFactor = stacked ? 1 + (tone.speedFactor - 1) * 0.6 : tone.speedFactor;
   return {
     ...base,
-    pitch: clamp((Number(base.pitch) || 0) + tone.pitchDelta, -11, 12),
-    speed: clamp((Number(base.speed) || 1) * tone.speedFactor, 0.6, 1.6),
+    pitch: clamp((Number(base.pitch) || 0) + pitchDelta, -11, 12),
+    speed: clamp((Number(base.speed) || 1) * speedFactor, 0.6, 1.6),
     postVolume: clamp((Number(base.postVolume) || 0) + tone.volumeDb, -12, 4),
     eq2: tone.eq && tone.eq !== base.eq ? tone.eq : undefined,
     fx2: tone.fx && tone.fx !== "none" && tone.fx !== base.fx ? tone.fx : undefined,

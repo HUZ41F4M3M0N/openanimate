@@ -1,0 +1,49 @@
+{
+  "title": "My morning habit",
+  "brand": "OpenAnimate",
+  "template": "motivational",
+  "reelsDesign": "quote-reel",
+  "character": "gizmo",
+  "music": "cinematic-wide",
+  "hookText": "My morning habit",
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "Assalamualaikum friends, today I want to",
+      "label": "Part 1",
+      "narration": "Assalamualaikum friends, today I want to share one small habit that changed my mornings completely. I wake",
+      "pose": "wave",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "up early, drink a glass of",
+      "label": "Part 2",
+      "narration": "up early, drink a glass of water, and write three lines about my goal for the",
+      "pose": "point",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "day. It sounds too simple, but",
+      "label": "Part 3",
+      "narration": "day. It sounds too simple, but after thirty days, my focus became stronger and my excuses became weaker. Start tomorrow",
+      "pose": "idle",
+      "expression": "wow"
+    },
+    {
+      "role": "cta",
+      "headline": "morning, just ten minutes, and watch",
+      "label": "Part 4",
+      "narration": "morning, just ten minutes, and watch what happens to your whole day.",
+      "pose": "think",
+      "expression": "think"
+    }
+  ],
+  "_generate": {
+    "route": "voice",
+    "scenes": 4,
+    "transcript": true,
+    "note": "Your recording is the narration; captions from your transcript, split by scene duration."
+  }
+}

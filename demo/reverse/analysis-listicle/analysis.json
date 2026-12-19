@@ -1,0 +1,245 @@
+{
+  "kind": "video",
+  "source": "ref-listicle.mp4",
+  "width": 1080,
+  "height": 1920,
+  "aspect": 0.563,
+  "fps": 30,
+  "durationSeconds": 17.3,
+  "hasAudio": true,
+  "sceneCount": 4,
+  "cuts": [
+    4.03,
+    8.53,
+    13.07
+  ],
+  "pacing": {
+    "avgSceneSeconds": 4.33,
+    "fastestSceneSeconds": 4.03,
+    "slowestSceneSeconds": 4.54,
+    "cutsPerMinute": 10.4
+  },
+  "overall": {
+    "brightness": 0.549,
+    "contrast": 0.211,
+    "saturation": 0.33,
+    "captionBand": "top",
+    "captionPresence": 0.718,
+    "subjectCentroid": {
+      "x": 0.48,
+      "y": 0.52
+    },
+    "palette": [
+      {
+        "hex": "#d5ebf3",
+        "share": 0.105
+      },
+      {
+        "hex": "#312c33",
+        "share": 0.105
+      },
+      {
+        "hex": "#8b9297",
+        "share": 0.076
+      },
+      {
+        "hex": "#4f494a",
+        "share": 0.057
+      },
+      {
+        "hex": "#483734",
+        "share": 0.052
+      }
+    ],
+    "dark": false
+  },
+  "audio": {
+    "meanRms": 0.082,
+    "peakRms": 0.1551,
+    "loudnessDbApprox": -21.7,
+    "silenceShare": 0.03,
+    "onsetsPerMinute": 20.8,
+    "energy": 0.46
+  },
+  "scenes": [
+    {
+      "index": 1,
+      "start": 0,
+      "end": 4.03,
+      "duration": 4.03,
+      "averageColor": "#818b88",
+      "palette": [
+        {
+          "hex": "#d5ebf3",
+          "share": 0.105
+        },
+        {
+          "hex": "#312c33",
+          "share": 0.105
+        },
+        {
+          "hex": "#8b9297",
+          "share": 0.076
+        },
+        {
+          "hex": "#4f494a",
+          "share": 0.057
+        },
+        {
+          "hex": "#483734",
+          "share": 0.052
+        }
+      ],
+      "brightness": 0.536,
+      "contrast": 0.233,
+      "saturation": 0.235,
+      "edgeDensityByBand": {
+        "top": 21.37,
+        "center": 17.01,
+        "bottom": 21.21
+      },
+      "captionBand": "top",
+      "captionPresence": 0.76,
+      "subjectCentroid": {
+        "x": 0.46,
+        "y": 0.49
+      }
+    },
+    {
+      "index": 2,
+      "start": 4.03,
+      "end": 8.53,
+      "duration": 4.5,
+      "averageColor": "#968b76",
+      "palette": [
+        {
+          "hex": "#eed4b4",
+          "share": 0.142
+        },
+        {
+          "hex": "#302b30",
+          "share": 0.121
+        },
+        {
+          "hex": "#978878",
+          "share": 0.079
+        },
+        {
+          "hex": "#463332",
+          "share": 0.05
+        },
+        {
+          "hex": "#c8b39a",
+          "share": 0.041
+        }
+      ],
+      "brightness": 0.548,
+      "contrast": 0.237,
+      "saturation": 0.297,
+      "edgeDensityByBand": {
+        "top": 22.6,
+        "center": 14.2,
+        "bottom": 20.31
+      },
+      "captionBand": "top",
+      "captionPresence": 0.81,
+      "subjectCentroid": {
+        "x": 0.48,
+        "y": 0.46
+      }
+    },
+    {
+      "index": 3,
+      "start": 8.53,
+      "end": 13.07,
+      "duration": 4.54,
+      "averageColor": "#879279",
+      "palette": [
+        {
+          "hex": "#8d764e",
+          "share": 0.092
+        },
+        {
+          "hex": "#a9cbb5",
+          "share": 0.092
+        },
+        {
+          "hex": "#6e4c4a",
+          "share": 0.078
+        },
+        {
+          "hex": "#4f373a",
+          "share": 0.072
+        },
+        {
+          "hex": "#90a899",
+          "share": 0.059
+        }
+      ],
+      "brightness": 0.557,
+      "contrast": 0.183,
+      "saturation": 0.316,
+      "edgeDensityByBand": {
+        "top": 12.84,
+        "center": 17.66,
+        "bottom": 13.95
+      },
+      "captionBand": "center",
+      "captionPresence": 0.63,
+      "subjectCentroid": {
+        "x": 0.47,
+        "y": 0.53
+      }
+    },
+    {
+      "index": 4,
+      "start": 13.07,
+      "end": 17.3,
+      "duration": 4.23,
+      "averageColor": "#6e9884",
+      "palette": [
+        {
+          "hex": "#91d4c8",
+          "share": 0.097
+        },
+        {
+          "hex": "#749593",
+          "share": 0.072
+        },
+        {
+          "hex": "#513938",
+          "share": 0.07
+        },
+        {
+          "hex": "#6f4d46",
+          "share": 0.069
+        },
+        {
+          "hex": "#86b4ae",
+          "share": 0.065
+        }
+      ],
+      "brightness": 0.555,
+      "contrast": 0.189,
+      "saturation": 0.471,
+      "edgeDensityByBand": {
+        "top": 11.92,
+        "center": 18.61,
+        "bottom": 18.78
+      },
+      "captionBand": "bottom",
+      "captionPresence": 0.67,
+      "subjectCentroid": {
+        "x": 0.49,
+        "y": 0.58
+      }
+    }
+  ],
+  "guardrail": "Structure/style measurements only. No frames, audio, text, characters or logos are extracted or copied; the generated plan is original work in a similar style.",
+  "notExtracted": [
+    "narration/speech text",
+    "exact fonts",
+    "characters/brands/logos",
+    "frames or audio assets"
+  ]
+}

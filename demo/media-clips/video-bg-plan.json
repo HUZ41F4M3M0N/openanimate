@@ -1,0 +1,17 @@
+{
+  "title": "Media Video Background Test",
+  "template": "explainer",
+  "character": "pip",
+  "music": false,
+  "scenes": [
+    { "headline": "Real video, *behind* Pip", "label": "Media clips",
+      "narration": "This sunrise is a real video clip playing behind the character.",
+      "video": "assets/sunrise-clip.mp4", "mediaLayout": "video-background",
+      "mediaAudio": "keep", "mediaVolume": 70, "pose": "point", "expression": "grin" },
+    { "headline": "Trim, loop, *duck*", "label": "Clip audio",
+      "narration": "The clip sound stays, but it ducks under the narration automatically.",
+      "video": "assets/sunrise-clip.mp4", "mediaLayout": "video-card",
+      "mediaStart": 3, "mediaSpeed": 1.5, "mediaAudio": "keep", "mediaVolume": 70,
+      "pose": "wave", "expression": "smile" }
+  ]
+}

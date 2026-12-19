@@ -1,0 +1,5 @@
+# Ceramic mug: shelled cylinder + torus handle (original Sculta)
+mug = cyl(0.45, 0.9, segs=48)
+  | mat("ceramic", color=(0.95, 0.45, 0.25), roughness=0.35)
+  | shell(0.06)
+  | add(torus(0.26, 0.065, segs=32) | rot(90, 0, 0), at=(0.58, 0, 0))

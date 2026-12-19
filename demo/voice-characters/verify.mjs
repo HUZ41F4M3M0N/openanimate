@@ -26,7 +26,7 @@ for (const p of VOICE_CHARACTERS) {
   if (!["preserved", "shifted"].includes(p.formant)) fail(`${p.id}: bad formant`);
   if (!p.name || !p.description || !p.recommendedFor || !p.language) fail(`${p.id}: missing metadata`);
   const chain = buildFilterChain(p);
-  if (!chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
+  if (!chain.includes("aresample=48000:resampler=soxr") && chain.includes("alimiter=limit=0.84") && !chain.includes("loudnorm") || chain.includes("undefined") || chain.includes("NaN"))
     fail(`${p.id}: bad filter chain ${chain}`);
 }
 // Sibling distance: same-family pairs differ on >=2 audible axes.

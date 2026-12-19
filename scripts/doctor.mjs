@@ -4,6 +4,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { run } from "./lib/util.mjs";
+import { MUSIC } from "./lib/music.mjs";
+import { SFX } from "./lib/sfx.mjs";
+import { MEDIA_LAYOUTS } from "./lib/media.mjs";
+import { findSculta, loadSculta, scultaPresetIds, SCULTA_PRESETS } from "./lib/sculta.mjs";
+import { checkScultaOriginal } from "./lib/sculta-original.mjs";
+import { checkRea } from "./lib/rea.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 let ok = true;
@@ -37,12 +43,53 @@ for (const pkg of ["kokoro-js", "puppeteer", "hyperframes"]) {
     "run `npm install` in the OpenAnimate skill folder");
 }
 
+{
+  // Optional eSpeak robotic fallback (GPL-3.0-or-later component,
+  // Node 24+): never fail doctor when absent — core voices still work.
+  const present = fs.existsSync(path.join(nm, "@spelling-creator", "spellophone", "package.json"));
+  console.log(`${present ? "✓" : "○"} npm package @spelling-creator/spellophone${present
+    ? " (eSpeak robotic fallback voices" + (nodeMajor >= 24 ? ")" : " — needs Node 24+ to run)")
+    : " (optional, not installed — robotic fallback voices unavailable; npm install @spelling-creator/spellophone)"}`);
+}
+
 try {
   const stat = fs.statfsSync(root);
   const freeGB = (stat.bavail * stat.bsize) / 1e9;
   line(freeGB > 2, `free disk ${freeGB.toFixed(1)} GB`, "free up at least 2 GB for Chrome + voice model + renders");
 } catch { /* statfs unavailable on some platforms; skip */ }
 
+{
+  // Optional Sculta 3D companion: never fail doctor when absent —
+  // only plans using "sculta" scenes need it.
+  const found = findSculta();
+  if (!found) {
+    console.log(`○ sculta 3D companion not installed (optional; presets ${SCULTA_PRESETS.join(", ")} need it — install/clone Sculta next to OpenAnimate as ../sculta or set OPENANIMATE_SCULTA_PATH)`);
+  } else {
+    try {
+      const { mod, moduleFile } = await loadSculta();
+      console.log(`✓ sculta 3D companion: ${moduleFile} (presets: ${scultaPresetIds(mod).join(", ")})`);
+    } catch (e) {
+      console.log(`○ sculta 3D companion found at ${found.moduleFile} but not loadable yet: ${e.message}`);
+    }
+  }
+}
+{
+  // Optional ORIGINAL Sculta (wrong-nebula/sculta, GPL-3.0, external
+  // via npx sculta-3d): only "sculta3d" scenes need it. Never fail.
+  const orig = await checkScultaOriginal({ timeoutMs: 30000 });
+  console.log(orig.available
+    ? `✓ original Sculta (sculta3d): ${orig.version} via ${orig.via}`
+    : `○ original Sculta (sculta3d) not available yet (optional; first run downloads free npm package sculta-3d — needs internet once, or set OPENANIMATE_SCULTA3D_BIN)`);
+}
+{
+  const rea = await checkRea({ timeoutMs: 30000 });
+  console.log(rea.available
+    ? `✓ official REA (morluto/rea): ${rea.version} via ${rea.via} (JS/Electron + artifact evidence; native decompile needs Ghidra/Hopper/IDA provider; video content not analyzable by REA)`
+    : `○ official REA not available yet (optional; first run downloads free npm rea-agents — needs internet once, or set OPENANIMATE_REA_BIN)`);
+}
+console.log(`✓ media layouts: ${MEDIA_LAYOUTS.length} real photo/video presets (photos, clips, slideshows; remote media cached in ~/.cache/openanimate/media)`);
+console.log("✓ generate: prompt/message/voice/reference/rea routes, unlimited length (chunked render + resume manifest)");
+console.log(`✓ music library: ${MUSIC.length} generated loops · sfx library: ${SFX.length} synthesized effects (rendered on demand, cached)`);
 console.log(ok
   ? "\nAll good. First render downloads the free Kokoro voice model (~90 MB) and headless Chrome if missing."
   : "\nFix the ✗ items above, then run doctor again.");

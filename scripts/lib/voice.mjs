@@ -672,6 +672,7 @@ export const KOKORO_VOICES = [
 import { PIPER_VOICES as PIPER_BASE_VOICES } from "./voice-piper.mjs";
 import { ACCENT_EXTRA_VOICES } from "./voice-accents-extra.mjs";
 import { LANGUAGE_EXTRA_VOICES } from "./voice-languages-extra.mjs";
+import { ESPEAK_VOICES } from "./voice-espeak.mjs";
 export const PIPER_VOICES = [...PIPER_BASE_VOICES, ...ACCENT_EXTRA_VOICES];
 // Kokoro entries predate the engine field; stamp it here.
 for (const v of KOKORO_VOICES) { v.engine = "kokoro"; v.license = "Apache-2.0"; }
@@ -681,9 +682,41 @@ for (const v of KOKORO_VOICES) { v.engine = "kokoro"; v.license = "Apache-2.0"; 
 // credits). jf_alpha carries no such credit. Native Japanese text runs
 // through kuromoji (Apache-2.0) + IPADIC dictionary data (NAIST/ICOT
 // notice) — see lib/japanese-g2p.mjs.
-export const VOICES = [...KOKORO_VOICES, ...PIPER_VOICES, ...LANGUAGE_EXTRA_VOICES];
+// eSpeak robotic fallback voices (2026-12-19) join VOICES only — never
+// PIPER_VOICES, whose license allowlist they would fail (GPL optional
+// component, labelled robotic-fallback; see voice-espeak.mjs).
+export const VOICES = [...KOKORO_VOICES, ...PIPER_VOICES, ...LANGUAGE_EXTRA_VOICES, ...ESPEAK_VOICES];
 
 export const DEFAULT_VOICE = "af_heart";
+
+// Quality tiers (voice-quality overhaul, 2026-12-19). Honest ranking so
+// defaults/templates/characters use the best voices and users can see
+// what they are picking: studio (best free local voices), good,
+// basic (audibly synthetic — explicit use only, never a default),
+// robotic (eSpeak formant fallback, by design). Kokoro tiers come
+// from the upstream grades in the installed package; Piper from its
+// model quality variant; Indic/Enpe/Galician are "good".
+const GRADE_TIER = { A: "studio", "A-": "studio", "B-": "studio",
+  "C+": "good", C: "good", "C-": "basic", "D+": "basic", D: "basic",
+  "D-": "basic", "F+": "basic" };
+export const TIER_RANK = { studio: 3, good: 2, basic: 1, robotic: 0 };
+for (const v of VOICES) {
+  if (v.engine === "espeak") v.qualityTier = "robotic";
+  else if (v.engine === "kokoro")
+    v.qualityTier = v.grade ? (GRADE_TIER[v.grade] || "good") : "good";
+  else if (v.engine === "piper")
+    v.qualityTier = ["low", "x_low"].includes(v.quality) ? "basic" : "good";
+  else v.qualityTier = "good";
+}
+// Best default voice per language code (highest tier, then grade).
+export function bestVoiceForLanguage(languageCode, pool = null) {
+  const cands = (pool || VOICES).filter((v) =>
+    v.languageCode === languageCode || v.languageCode.startsWith(languageCode + "-"));
+  if (!cands.length) return null;
+  return [...cands].sort((a, b) =>
+    (TIER_RANK[b.qualityTier] - TIER_RANK[a.qualityTier]) ||
+    String(a.grade || "Z").localeCompare(String(b.grade || "Z")))[0];
+}
 
 const BY_ID = new Map(VOICES.map((v) => [v.id, v]));
 

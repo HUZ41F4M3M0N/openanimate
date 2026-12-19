@@ -1,0 +1,102 @@
+{
+  "title": "watering houseplants",
+  "brand": "OpenAnimate",
+  "template": "listicle",
+  "reelsDesign": "listicle-viral",
+  "theme": "typewriter",
+  "character": "pip",
+  "music": "ads-bright",
+  "hookStyle": "number-list",
+  "captionStyle": "sticker",
+  "reelsLayout": "full-character",
+  "progressStyle": "bar",
+  "safeZone": "reels",
+  "hookText": "The truth about watering houseplants",
+  "_reverseEngineered": {
+    "source": "ref-listicle.mp4",
+    "note": "Style/structure mapped from the reference; all text, characters and assets are original. Replace placeholder headlines/narration with your real script.",
+    "mapping": {
+      "template": {
+        "id": "listicle",
+        "confidence": 0.65,
+        "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+      },
+      "reelsDesign": {
+        "id": "listicle-viral",
+        "confidence": 0.65,
+        "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+      },
+      "hookStyle": {
+        "id": "number-list",
+        "confidence": 0.55,
+        "reason": "4 scenes at 4.33s avg, caption presence 0.718 -> listicle/viral pacing"
+      },
+      "captionStyle": {
+        "id": "sticker",
+        "confidence": 0.9,
+        "reason": "caption text edges strongest in top band (presence 0.718) -> sticker"
+      },
+      "reelsLayout": {
+        "id": "full-character",
+        "confidence": 0.5,
+        "reason": "subject centroid x=0.48 y=0.52 -> full-character"
+      },
+      "theme": {
+        "id": "typewriter",
+        "confidence": 0.86,
+        "reason": "palette #d5ebf3 #312c33 #8b9297 #4f494a #483734 closest to Typewriter (bg #ece7da, accent #2b2822)"
+      },
+      "music": {
+        "id": "ads-bright",
+        "family": "ads",
+        "confidence": 0.6,
+        "reason": "audio energy 0.46, onsets/min 20.8, brightness 0.549"
+      },
+      "character": {
+        "id": "pip",
+        "confidence": 0.4,
+        "reason": "original OpenAnimate character matching the mood — never the reference's character"
+      },
+      "progressStyle": {
+        "id": "bar",
+        "confidence": 0.5,
+        "reason": "steady pacing"
+      },
+      "safeZone": {
+        "id": "reels",
+        "confidence": 0.7,
+        "reason": "aspect 0.563"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "watering houseplants",
+      "narration": "Here is the one thing most people miss about watering houseplants.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.03
+    },
+    {
+      "role": "point",
+      "headline": "[point 1 headline]",
+      "narration": "First, look at watering houseplants from the simplest angle.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.5
+    },
+    {
+      "role": "point",
+      "headline": "[point 2 headline]",
+      "narration": "Second, notice what actually changes the result.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.54
+    },
+    {
+      "role": "cta",
+      "headline": "[your call to action headline]",
+      "narration": "Third, skip the part that wastes your time.",
+      "captionStyle": "sticker",
+      "referenceSceneSeconds": 4.23
+    }
+  ]
+}

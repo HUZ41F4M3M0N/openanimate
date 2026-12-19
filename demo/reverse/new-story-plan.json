@@ -1,0 +1,109 @@
+{
+  "title": "new-story",
+  "brand": "OpenAnimate",
+  "template": "story-classic",
+  "reelsDesign": "story-reel",
+  "theme": "graphite-etching",
+  "character": "hoot",
+  "music": "storybook-warm",
+  "hookStyle": "story-open",
+  "captionStyle": "bold-center",
+  "reelsLayout": "full-character",
+  "progressStyle": "segments",
+  "safeZone": "reels",
+  "hookText": "The truth about a lighthouse keeper",
+  "_reverseEngineered": {
+    "source": "ref-story.mp4",
+    "note": "Style/structure mapped from the reference; all text, characters and assets are original. Replace placeholder headlines/narration with your real script.",
+    "mapping": {
+      "template": {
+        "id": "story-classic",
+        "confidence": 0.65,
+        "reason": "center captions, soft saturation 0.255, gentle audio energy 0.35 -> story structure"
+      },
+      "reelsDesign": {
+        "id": "story-reel",
+        "confidence": 0.65,
+        "reason": "center captions, soft saturation 0.255, gentle audio energy 0.35 -> story structure"
+      },
+      "hookStyle": {
+        "id": "story-open",
+        "confidence": 0.55,
+        "reason": "center captions, soft saturation 0.255, gentle audio energy 0.35 -> story structure"
+      },
+      "captionStyle": {
+        "id": "bold-center",
+        "confidence": 0.9,
+        "reason": "caption text edges strongest in center band (presence 0.878) -> bold-center"
+      },
+      "reelsLayout": {
+        "id": "full-character",
+        "confidence": 0.5,
+        "reason": "subject centroid x=0.48 y=0.43 -> full-character"
+      },
+      "theme": {
+        "id": "graphite-etching",
+        "confidence": 0.76,
+        "reason": "palette #918d99 #aa979c #908ba5 #71798e #fbf5f3 closest to Graphite Etching (bg #656565, accent #8d9294)"
+      },
+      "music": {
+        "id": "storybook-warm",
+        "family": "storybook",
+        "confidence": 0.6,
+        "reason": "audio energy 0.35, onsets/min 18.4, brightness 0.526"
+      },
+      "character": {
+        "id": "pip",
+        "confidence": 0.4,
+        "reason": "original OpenAnimate character matching the mood \u2014 never the reference's character"
+      },
+      "progressStyle": {
+        "id": "segments",
+        "confidence": 0.5,
+        "reason": "fast pacing"
+      },
+      "safeZone": {
+        "id": "reels",
+        "confidence": 0.7,
+        "reason": "aspect 0.563"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "The *lighthouse* keeper",
+      "narration": "Every dawn, the keeper climbed the lighthouse stairs.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 5.87
+    },
+    {
+      "role": "point",
+      "headline": "Tea at *dawn*",
+      "narration": "He carried warm tea and watched the calm sea.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 3.9
+    },
+    {
+      "role": "point",
+      "headline": "The lamp *wakes*",
+      "narration": "At dusk he lit the great lamp by hand.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 3.8
+    },
+    {
+      "role": "point",
+      "headline": "Ships come *home*",
+      "narration": "Its light guided every ship safely home.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 3
+    },
+    {
+      "role": "cta",
+      "headline": "One slow *evening*",
+      "narration": "And the night stayed gentle, one slow evening.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 3
+    }
+  ]
+}

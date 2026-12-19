@@ -1,0 +1,14 @@
+{
+  "title": "Media Slideshow Test",
+  "template": "story",
+  "character": "pip",
+  "music": "storybook-warm",
+  "scenes": [
+    { "narration": "Four places, one small journey, and every photo gets its moment to shine.",
+      "photos": ["assets/sunrise.jpg", "assets/lake.jpg", "assets/forest.jpg", "assets/dusk.jpg"],
+      "mediaLayout": "slideshow-fade", "mediaTransition": "fade", "pose": "wave", "expression": "grin" },
+    { "narration": "Slideshows crossfade while the story keeps moving forward.",
+      "photos": ["assets/forest.jpg", "assets/dusk.jpg", "assets/sunrise.jpg"],
+      "mediaLayout": "photo-card", "mediaTransition": "slide", "pose": "point", "expression": "smile" }
+  ]
+}

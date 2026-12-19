@@ -1,0 +1,62 @@
+{
+  "title": "saving money habits",
+  "brand": "OpenAnimate",
+  "template": "case-study",
+  "reelsDesign": "business-reel",
+  "character": "bloop",
+  "music": "ads-bright",
+  "language": "en",
+  "hookText": "saving money habits",
+  "ctaText": "Share this",
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "saving money habits",
+      "narration": "Stop scrolling. What you think about saving money habits is about to change.",
+      "label": "saving money habits",
+      "pose": "wave",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Point 1",
+      "narration": "Point 1. Small daily steps in saving money habits beat big plans.",
+      "label": "Point 1",
+      "pose": "point",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "Point 2",
+      "narration": "Point 2. People fail at saving money habits when they copy others.",
+      "label": "Point 2",
+      "pose": "idle",
+      "expression": "wow"
+    },
+    {
+      "role": "lesson",
+      "headline": "The lesson",
+      "narration": "Remember: start saving money habits where you are. Keep going longer.",
+      "label": "The lesson",
+      "pose": "think",
+      "expression": "think"
+    },
+    {
+      "role": "cta",
+      "headline": "Your move",
+      "narration": "Share this with one friend who needs saving money habits today.",
+      "label": "Your move",
+      "pose": "surprised",
+      "expression": "happy-eyes"
+    }
+  ],
+  "_generate": {
+    "route": "prompt",
+    "prompt": "saving money habits",
+    "seed": "",
+    "language": "en",
+    "targetDuration": 24,
+    "scenes": 5,
+    "note": "Original scaffold narration about your topic — edit any scene in the plan, then re-render; only changed scenes re-render."
+  }
+}

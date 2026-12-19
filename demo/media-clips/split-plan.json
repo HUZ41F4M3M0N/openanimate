@@ -1,0 +1,14 @@
+{
+  "title": "Media Split Layout Test",
+  "template": "explainer",
+  "character": "pip",
+  "music": "happy-pop",
+  "scenes": [
+    { "headline": "Photo on top", "label": "Split layout",
+      "narration": "Split layouts put the photo on top and the presenter below.",
+      "photo": "assets/forest.jpg", "mediaLayout": "split-character-photo", "pose": "point", "expression": "grin" },
+    { "headline": "Card and *inset*", "label": "Frames",
+      "narration": "Cards and insets frame your media like a polished social post.",
+      "photo": "assets/lake.jpg", "mediaLayout": "photo-inset", "pose": "wave", "expression": "smile" }
+  ]
+}

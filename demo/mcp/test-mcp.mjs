@@ -30,7 +30,7 @@ await client.connect(transport);
 check("initialize handshake", true, JSON.stringify(client.getServerVersion()));
 
 const { tools } = await client.listTools();
-check("tools/list", tools.length === 8, tools.map((t) => t.name).join(", "));
+check("tools/list", tools.length === 14 && tools.some((t) => t.name === 'openanimate_edit_video') && tools.some((t) => t.name === 'openanimate_reverse_engineer') && tools.some((t) => t.name === 'openanimate_sculta') && tools.some((t) => t.name === 'openanimate_generate_video') && tools.some((t) => t.name === 'openanimate_sculta3d') && tools.some((t) => t.name === 'openanimate_rea'), tools.map((t) => t.name).join(", "));
 
 const call = async (name, args = {}, opts) => {
   const res = await client.callTool({ name, arguments: args }, undefined, opts);
@@ -41,9 +41,10 @@ const call = async (name, args = {}, opts) => {
 };
 
 let r = await call("openanimate_list_categories");
-check("list_categories", r.json?.categories?.voices?.count === 218 &&
+check("list_categories", r.json?.categories?.voices?.count === 246 &&
   r.json?.categories?.templates?.count === 1148 &&
-  r.json?.categories?.languages?.count === 49,
+  r.json?.categories?.languages?.count === 62 &&
+  r.json?.totalPresets === 20981,
   `total ${r.json?.totalPresets} presets`);
 
 r = await call("openanimate_search_presets", { category: "templates", query: "urdu", limit: 5 });
@@ -101,6 +102,67 @@ r = await call("openanimate_text_to_speech", {
 check("text_to_speech Urdu native", !r.res.isError && r.json?.durationSeconds > 1 &&
   fs.existsSync(r.json.audioPath),
   `${r.json?.voice}, ${r.json?.durationSeconds}s, ${r.json?.sizeKB} KB`);
+
+r = await call("openanimate_reverse_engineer", {
+  referenceFile: path.join(root, "demo", "reverse", "ref-horror.mp4"),
+  topic: "the last train home",
+});
+check("reverse_engineer horror reference", !r.res.isError &&
+  r.json?.mapping?.template?.id === "horror" &&
+  r.json?.plan?.scenes?.length >= 3,
+  `${r.json?.analysis?.sceneCount} scenes -> ${r.json?.mapping?.template?.id}/${r.json?.mapping?.music?.id}`);
+
+r = await call("openanimate_reverse_engineer", {
+  referenceFile: "https://example.com/video.mp4", topic: "x",
+});
+check("reverse_engineer rejects URL", r.res.isError === true, r.text.slice(0, 80));
+
+r = await call("openanimate_sculta", {});
+check("sculta lists presets/animations", r.json?.presets?.includes("robot-head") &&
+  r.json?.animations?.includes("turntable") && r.json?.sceneSnippetExample?.sculta?.preset === "robot-head",
+  `installed=${r.json?.scultaInstalled} presets=${r.json?.presets?.join(",")}`);
+if (r.json?.scultaInstalled) {
+  r = await call("openanimate_sculta", { preset: "trophy", animation: "bounce",
+    seconds: 1, fps: 5, width: 160, height: 160 });
+  check("sculta renders clip + snippet", !r.res.isError && r.json?.videoPath &&
+    fs.existsSync(r.json.videoPath) && r.json.frameCount === 5 &&
+    r.json.sceneSnippet?.sculta?.preset === "trophy",
+    `${r.json?.videoPath} (${r.json?.frameCount} frames, cached=${r.json?.cached})`);
+} else {
+  r = await call("openanimate_sculta", { preset: "trophy", seconds: 1, fps: 5, width: 160, height: 160 });
+  check("sculta missing companion errors helpfully", r.res.isError === true &&
+    /Sculta/.test(r.text), r.text.slice(0, 100));
+}
+
+r = await call("openanimate_sculta3d", {});
+check("sculta3d lists examples + engine", r.json?.examples?.includes("rocket") &&
+  r.json?.sceneSnippetExample?.sculta3d?.example === "rocket",
+  `engine=${JSON.stringify(r.json?.engine)}`);
+if (r.json?.engine?.available) {
+  r = await call("openanimate_sculta3d", { example: "trophy", animation: "kenburns", seconds: 2 });
+  check("sculta3d renders GLB + clip + snippet", !r.res.isError && r.json?.glbPath &&
+    r.json?.videoPath && r.json.sceneSnippet?.sculta3d?.example === "trophy",
+    r.json?.engine || r.text.slice(0, 80));
+}
+r = await call("openanimate_rea", {});
+check("rea lists engine/kinds", r.json?.kinds?.includes("video") &&
+  r.json?.repo?.includes("morluto/rea"),
+  `engine=${JSON.stringify(r.json?.engine)}`);
+if (r.json?.engine?.available) {
+  r = await call("openanimate_rea", {
+    target: path.join(root, "demo", "reverse", "ref-listicle.mp4"),
+    question: "How is this reference video structured?" });
+  check("rea video target: evidence + original plan", !r.res.isError &&
+    r.json?.kind === "video" && r.json?.facts?.length >= 3 &&
+    r.json?.plan?.scenes?.length >= 3 &&
+    /does not analyze video/.test((r.json?.limitations || []).join(" ")),
+    `${r.json?.kind} facts=${r.json?.facts?.length} scenes=${r.json?.plan?.scenes?.length}`);
+}
+r = await call("openanimate_rea", { target: "https://example.com/app" });
+check("rea rejects URL", r.res.isError === true, r.text.slice(0, 80));
+
+r = await call("openanimate_generate_video", {});
+check("generate_video rejects no route", r.res.isError === true, r.text.slice(0, 80));
 
 if (!skipRender) {
   const progress = [];

@@ -1,0 +1,116 @@
+{
+  "title": "the last train home",
+  "brand": "OpenAnimate",
+  "template": "horror",
+  "reelsDesign": "horror-reel",
+  "theme": "peridot-chamber",
+  "character": "hoot",
+  "music": "horror-dark",
+  "hookStyle": "warning",
+  "captionStyle": "bold-center",
+  "reelsLayout": "full-character",
+  "progressStyle": "segments",
+  "safeZone": "reels",
+  "hookText": "The truth about the last train home",
+  "_reverseEngineered": {
+    "source": "ref-horror.mp4",
+    "note": "Style/structure mapped from the reference; all text, characters and assets are original. Replace placeholder headlines/narration with your real script.",
+    "mapping": {
+      "template": {
+        "id": "horror",
+        "confidence": 0.65,
+        "reason": "dark dominant palette (brightness 0.106), low audio energy 0.37 -> horror mood"
+      },
+      "reelsDesign": {
+        "id": "horror-reel",
+        "confidence": 0.65,
+        "reason": "dark dominant palette (brightness 0.106), low audio energy 0.37 -> horror mood"
+      },
+      "hookStyle": {
+        "id": "warning",
+        "confidence": 0.55,
+        "reason": "dark dominant palette (brightness 0.106), low audio energy 0.37 -> horror mood"
+      },
+      "captionStyle": {
+        "id": "bold-center",
+        "confidence": 0.9,
+        "reason": "caption text edges strongest in center band (presence 0.925) -> bold-center"
+      },
+      "reelsLayout": {
+        "id": "full-character",
+        "confidence": 0.5,
+        "reason": "subject centroid x=0.5 y=0.52 -> full-character"
+      },
+      "theme": {
+        "id": "peridot-chamber",
+        "confidence": 0.54,
+        "reason": "palette #0d112b #0d3227 #080d1b #171646 #2e2e4e closest to Peridot Chamber (bg #0b0f24, accent #3946e7)"
+      },
+      "music": {
+        "id": "horror-dark",
+        "family": "horror",
+        "confidence": 0.6,
+        "reason": "audio energy 0.37, onsets/min 18.2, brightness 0.401"
+      },
+      "character": {
+        "id": "hoot",
+        "confidence": 0.4,
+        "reason": "original OpenAnimate character matching the mood — never the reference's character"
+      },
+      "progressStyle": {
+        "id": "segments",
+        "confidence": 0.5,
+        "reason": "fast pacing"
+      },
+      "safeZone": {
+        "id": "reels",
+        "confidence": 0.7,
+        "reason": "aspect 0.563"
+      }
+    }
+  },
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "the last train home",
+      "narration": "Here is the one thing most people miss about the last train home.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 3.87
+    },
+    {
+      "role": "point",
+      "headline": "[point 1 headline]",
+      "narration": "First, look at the last train home from the simplest angle.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 4.86
+    },
+    {
+      "role": "point",
+      "headline": "[point 2 headline]",
+      "narration": "Second, notice what actually changes the result.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 2.97
+    },
+    {
+      "role": "point",
+      "headline": "[point 3 headline]",
+      "narration": "Third, skip the part that wastes your time.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 3.57
+    },
+    {
+      "role": "point",
+      "headline": "[point 4 headline]",
+      "narration": "Here is the small step that makes it work.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 3.46
+    },
+    {
+      "role": "cta",
+      "headline": "[your call to action headline]",
+      "narration": "Most people stop here. Keep going one more step.",
+      "captionStyle": "bold-center",
+      "referenceSceneSeconds": 4.4
+    }
+  ]
+}

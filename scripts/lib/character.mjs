@@ -154,7 +154,8 @@ export const CHARACTERS = [
 ];
 
 export function characterSVG(id, opts = {}) {
-  const { pose = "idle", expression = "smile", t = 0, size = 420 } = opts || {};
+  const { pose = "idle", expression = "smile", t = 0, size = 420,
+    mouthViseme = null, mouthOpen = 0 } = opts || {};
   // ---- character definitions (kept inside for browser embedding) ----
   const DEFS = {
     pip:    { kind: "bean", body: "#17b3a0", dark: "#0d3b3b", arm: "#128a7d", w: 208, h: 258, top: 84, rx: 104, acc: "antenna", belly: true, faceY: 216, eyeDX: 40 },
@@ -292,13 +293,164 @@ export function characterSVG(id, opts = {}) {
   const ink = d.faceInk || "#17203a";
   const cx = d.faceX || 200, fy = d.faceY || 216, dx = d.eyeDX || 40;
 
-  const mouth = (mx, my, s = 1) => ({
-    smile: `<path d="M${mx - 14 * s} ${my} Q${mx} ${my + 14 * s} ${mx + 14 * s} ${my}" stroke="${ink}" stroke-width="${6 * s}" fill="none" stroke-linecap="round"/>`,
-    grin: `<path d="M${mx - 18 * s} ${my - 4 * s} Q${mx} ${my + 20 * s} ${mx + 18 * s} ${my - 4 * s} Q${mx} ${my + 6 * s} ${mx - 18 * s} ${my - 4 * s}Z" fill="${ink}"/>`,
-    wow: `<ellipse cx="${mx}" cy="${my + 6 * s}" rx="${11 * s}" ry="${14 * s}" fill="${ink}"/>`,
-    think: `<path d="M${mx - 10 * s} ${my + 6 * s} Q${mx + 2 * s} ${my} ${mx + 12 * s} ${my + 6 * s}" stroke="${ink}" stroke-width="${6 * s}" fill="none" stroke-linecap="round"/>`,
-    "happy-eyes": `<path d="M${mx - 16 * s} ${my - 2 * s} Q${mx} ${my + 16 * s} ${mx + 16 * s} ${my - 2 * s}" stroke="${ink}" stroke-width="${6 * s}" fill="none" stroke-linecap="round"/>`,
-  }[expression] || "");
+  // Speaking mouth (lip sync): viseme shapes replace the expression
+  // mouth while talking; "rest" falls back to the expression mouth,
+  // so pauses keep the smile/grin/think look. Expression still tints
+  // the speaking shape: wow = bigger, think = smaller/flatter,
+  // grin/happy-eyes = wider corners.
+  const visemeMouth = (mx, my, s = 1) => {
+    const o = Math.max(0.15, Math.min(1, mouthOpen || 0.5));
+    const wideK = expression === "grin" || expression === "happy-eyes" ? 1.18
+      : expression === "think" ? 0.82 : 1;
+    const tallK = expression === "wow" ? 1.25 : expression === "think" ? 0.7 : 1;
+    const tongue = (cy, rx, ry) =>
+      `<ellipse cx="${mx}" cy="${cy}" rx="${rx * s}" ry="${ry * s}" fill="#ff8fa3"/>`;
+    const openShape = (halfW, depth) => {
+      const w = halfW * wideK * s, dpt = depth * tallK * (0.45 + 0.55 * o) * s;
+      return `<path d="M${mx - w} ${my - 3 * s} Q${mx} ${my + 5 * s} ${mx + w} ${my - 3 * s} Q${mx + w * 0.72} ${my + dpt} ${mx} ${my + dpt} Q${mx - w * 0.72} ${my + dpt} ${mx - w} ${my - 3 * s}Z" fill="${ink}"/>` +
+        tongue(my + dpt - 4 * s, halfW * 0.42 * wideK, 4.5);
+    };
+    switch (mouthViseme) {
+      case "slight": return openShape(15, 13);
+      case "open": return openShape(19, 24);
+      case "wide": return openShape(24, 30);
+      case "round": {
+        const rx = (11 + 4 * o) * s, ry = (13 + 7 * o) * tallK * s;
+        return `<ellipse cx="${mx}" cy="${my + 6 * s}" rx="${rx}" ry="${ry}" fill="${ink}"/>` +
+          tongue(my + 6 * s + ry - 5 * s, 5.5, 3.5);
+      }
+      case "teeth": {
+        const w = 23 * wideK * s, h = (11 + 8 * o) * tallK * s;
+        return `<path d="M${mx - w} ${my - 4 * s} Q${mx} ${my + 3 * s} ${mx + w} ${my - 4 * s} L${mx + w * 0.8} ${my + h} Q${mx} ${my + h + 5 * s} ${mx - w * 0.8} ${my + h}Z" fill="${ink}"/>` +
+          `<path d="M${mx - w * 0.92} ${my - 3 * s} Q${mx} ${my + 3 * s} ${mx + w * 0.92} ${my - 3 * s} L${mx + w * 0.84} ${my + h * 0.42} Q${mx} ${my + h * 0.42 + 4 * s} ${mx - w * 0.84} ${my + h * 0.42}Z" fill="#ffffff"/>`;
+      }
+      case "fv": {
+        const w = 20 * wideK * s;
+        return `<path d="M${mx - w} ${my - 6 * s} Q${mx} ${my} ${mx + w} ${my - 6 * s} L${mx + w * 0.88} ${my + 4 * s} Q${mx} ${my + 9 * s} ${mx - w * 0.88} ${my + 4 * s}Z" fill="#ffffff" stroke="${ink}" stroke-width="${3 * s}"/>` +
+          `<path d="M${mx - w * 0.8} ${my + 9 * s} Q${mx} ${my + 15 * s} ${mx + w * 0.8} ${my + 9 * s}" stroke="${ink}" stroke-width="${5 * s}" fill="none" stroke-linecap="round"/>`;
+      }
+      default: return null;
+    }
+  };
+  const mouth = (mx, my, s = 1) => {
+    if (mouthViseme && mouthViseme !== "rest") {
+      const v = visemeMouth(mx, my, s);
+      if (v) return v;
+    }
+    return ({
+      smile: `<path d="M${mx - 14 * s} ${my} Q${mx} ${my + 14 * s} ${mx + 14 * s} ${my}" stroke="${ink}" stroke-width="${6 * s}" fill="none" stroke-linecap="round"/>`,
+      grin: `<path d="M${mx - 18 * s} ${my - 4 * s} Q${mx} ${my + 20 * s} ${mx + 18 * s} ${my - 4 * s} Q${mx} ${my + 6 * s} ${mx - 18 * s} ${my - 4 * s}Z" fill="${ink}"/>`,
+      wow: `<ellipse cx="${mx}" cy="${my + 6 * s}" rx="${11 * s}" ry="${14 * s}" fill="${ink}"/>`,
+      think: `<path d="M${mx - 10 * s} ${my + 6 * s} Q${mx + 2 * s} ${my} ${mx + 12 * s} ${my + 6 * s}" stroke="${ink}" stroke-width="${6 * s}" fill="none" stroke-linecap="round"/>`,
+      "happy-eyes": `<path d="M${mx - 16 * s} ${my - 2 * s} Q${mx} ${my + 16 * s} ${mx + 16 * s} ${my - 2 * s}" stroke="${ink}" stroke-width="${6 * s}" fill="none" stroke-linecap="round"/>`,
+    }[expression] || "");
+  };
+
+  // ---- Beak / bill / snout / frog / lips / fang jaw lip sync ----
+  // Same viseme track as mouth(): the jaw separates by an amount
+  // derived from the viseme + open energy. Rest (or no viseme) =
+  // closed expression beak/snout, exactly the original art.
+  // Shapes: rest closed · slight small gap · open gap · wide biggest
+  // gap + tongue · round narrow tip-gap (o/u/w) · teeth/fv chatter
+  // (small rapid-looking gap, teeth hint on jaw species).
+  const speaking = !!(mouthViseme && mouthViseme !== "rest");
+  const jawGap = (maxGap) => {
+    if (!speaking) return 0;
+    const base = { slight: 0.38, open: 0.72, wide: 1, round: 0.55, teeth: 0.42, fv: 0.3 }[mouthViseme] ?? 0.6;
+    const o = Math.max(0.15, Math.min(1, mouthOpen || 0.5));
+    const exprK = expression === "wow" ? 1.2 : expression === "think" ? 0.7 : 1;
+    return +(maxGap * base * (0.45 + 0.55 * o) * exprK).toFixed(2);
+  };
+  const jawWidthK = () => !speaking ? 1
+    : mouthViseme === "round" ? 0.74
+    : mouthViseme === "wide" ? 1.08
+    : (expression === "grin" || expression === "happy-eyes") ? 1.07 : 1;
+  const gapAttr = (g) => ` data-mouth-gap="${g}" data-viseme="${mouthViseme || "rest"}"`;
+  // Pointed beak (owl, penguin, chick, phoenix, generated birds):
+  // upper beak fixed, lower beak drops/rotates around the jaw hinge
+  // (front view: separation + slight tip tilt), dark mouth + tongue
+  // show in the gap. Rest silhouette = original triangle beak.
+  const beakArt = (bx, topY, halfW, h, col = "#ff9f43", lowerCol = null) => {
+    const g = jawGap(h * 0.85), wk = jawWidthK();
+    const w = halfW * wk, low = lowerCol || col;
+    const hingeY = topY + h * 0.52;
+    const interior = g > 1.5
+      ? `<path d="M${bx - w * 0.8} ${hingeY} Q${bx} ${hingeY + g * 0.35} ${bx + w * 0.8} ${hingeY} L${bx} ${hingeY + g + h * 0.34}Z" fill="#7a2e35"/>` +
+        (g > h * 0.42 ? `<ellipse cx="${bx}" cy="${hingeY + g * 0.72}" rx="${w * 0.34}" ry="${Math.max(2.5, g * 0.2)}" fill="#ff8fa3"/>` : "")
+      : "";
+    return `<g${gapAttr(g)}>` + interior +
+      `<path d="M${bx - w} ${topY} L${bx + w} ${topY} L${bx} ${topY + h * 0.66} Q${bx - w * 0.55} ${topY + h * 0.4} ${bx - w} ${topY}Z" fill="${col}"/>` +
+      `<g transform="translate(0 ${g}) rotate(${(g * 0.22).toFixed(2)} ${bx} ${hingeY})"><path d="M${bx - w * 0.8} ${hingeY - h * 0.06} Q${bx} ${hingeY + h * 0.16} ${bx + w * 0.8} ${hingeY - h * 0.06} L${bx} ${topY + h}Z" fill="${low}"/><path d="M${bx - w * 0.8} ${hingeY - h * 0.06} Q${bx} ${hingeY + h * 0.16} ${bx + w * 0.8} ${hingeY - h * 0.06}" stroke="#00000022" stroke-width="3" fill="none"/></g></g>`;
+  };
+  // Wide flat bill (duck, platypus, mallard, toucan): upper bill
+  // fixed with nostrils, lower bill drops, mouth interior between.
+  const billArt = (bx, cy, rx, ry, col = "#ff9f43", lineCol = "#d97b1f") => {
+    const g = jawGap(ry * 1.15), wk = jawWidthK();
+    const w = rx * wk;
+    const interior = g > 1.5
+      ? `<ellipse cx="${bx}" cy="${cy + g * 0.45}" rx="${w * 0.82}" ry="${ry * 0.42 + g * 0.42}" fill="#7a2e35"/>` +
+        (g > ry * 0.55 ? `<ellipse cx="${bx}" cy="${cy + g * 0.72}" rx="${w * 0.4}" ry="${Math.max(3, g * 0.22)}" fill="#ff8fa3"/>` : "")
+      : "";
+    return `<g${gapAttr(g)}>` + interior +
+      `<path d="M${bx - w} ${cy} A${w} ${ry} 0 0 1 ${bx + w} ${cy} Q${bx} ${cy + ry * 0.22} ${bx - w} ${cy}Z" fill="${col}"/>` +
+      `<circle cx="${bx - w * 0.34}" cy="${cy - ry * 0.42}" r="${Math.max(2.5, ry * 0.13)}" fill="${lineCol}"/><circle cx="${bx + w * 0.34}" cy="${cy - ry * 0.42}" r="${Math.max(2.5, ry * 0.13)}" fill="${lineCol}"/>` +
+      `<g transform="translate(0 ${g})"><path d="M${bx - w * 0.94} ${cy} Q${bx} ${cy + ry * 0.22} ${bx + w * 0.94} ${cy} A${w * 0.94} ${ry * 0.92} 0 0 1 ${bx - w * 0.94} ${cy}Z" fill="${col}"/>` +
+      (g <= 1.5 ? `<path d="M${bx - w * 0.92} ${cy} h${w * 1.84}" stroke="${lineCol}" stroke-width="6"/>` : `<path d="M${bx - w * 0.9} ${cy + 1} Q${bx} ${cy + ry * 0.24} ${bx + w * 0.9} ${cy + 1}" stroke="${lineCol}" stroke-width="4" fill="none"/>`) +
+      `</g></g>`;
+  };
+  // Snout/muzzle jaw (pig, cow, hippo, unicorn, dino/dragon muzzle):
+  // snout stays, a jaw drops below it revealing the mouth.
+  const snoutArt = (bx, cy, rx, ry, col = "#ffb3c9", nostrilCol = "#d96a8c", jawCol = null) => {
+    const g = jawGap(30);
+    const jaw = g > 1
+      ? `<path d="M${bx - rx * 0.78} ${cy + ry * 0.62} Q${bx} ${cy + ry * 0.95} ${bx + rx * 0.78} ${cy + ry * 0.62} Q${bx + rx * 0.6} ${cy + ry * 0.62 + g + 12} ${bx} ${cy + ry * 0.62 + g + 14} Q${bx - rx * 0.6} ${cy + ry * 0.62 + g + 12} ${bx - rx * 0.78} ${cy + ry * 0.62}Z" fill="#7a2e35"/>` +
+        (g > 13 ? `<ellipse cx="${bx}" cy="${cy + ry * 0.62 + g * 0.78}" rx="${rx * 0.36}" ry="${Math.max(3, g * 0.24)}" fill="#ff8fa3"/>` : "") +
+        (mouthViseme === "teeth" || mouthViseme === "fv"
+          ? `<path d="M${bx - rx * 0.62} ${cy + ry * 0.66} Q${bx} ${cy + ry * 0.92} ${bx + rx * 0.62} ${cy + ry * 0.66} L${bx + rx * 0.52} ${cy + ry * 0.66 + 9} Q${bx} ${cy + ry * 0.66 + 13} ${bx - rx * 0.52} ${cy + ry * 0.66 + 9}Z" fill="#ffffff"/>` : "") +
+        `<path d="M${bx - rx * 0.72} ${cy + ry * 0.62 + g + 8} Q${bx} ${cy + ry * 0.62 + g + 20} ${bx + rx * 0.72} ${cy + ry * 0.62 + g + 8} Q${bx} ${cy + ry * 0.62 + g + 26} ${bx - rx * 0.72} ${cy + ry * 0.62 + g + 8}Z" fill="${jawCol || col}"/>`
+      : "";
+    return `<g${gapAttr(g)}>` + jaw +
+      `<ellipse cx="${bx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col}"/>` +
+      `<circle cx="${bx - rx * 0.36}" cy="${cy}" r="${Math.max(4, ry * 0.23)}" fill="${nostrilCol}"/><circle cx="${bx + rx * 0.36}" cy="${cy}" r="${Math.max(4, ry * 0.23)}" fill="${nostrilCol}"/></g>`;
+  };
+  // Frog wide mouth: rest = wide smile arc; speaking = open mouth
+  // whose depth follows the jaw gap, tongue at wide/open.
+  const frogMouth = (bx, cy, halfW = 60) => {
+    const g = jawGap(38), wk = jawWidthK();
+    if (g <= 1) {
+      const depth = expression === "grin" || expression === "happy-eyes" ? 40 : expression === "think" ? 22 : 34;
+      return `<g${gapAttr(0)}><path d="M${bx - halfW} ${cy} Q${bx} ${cy + depth} ${bx + halfW} ${cy}" stroke="${ink}" stroke-width="8" fill="none" stroke-linecap="round"/></g>`;
+    }
+    const w = halfW * wk, dpt = 10 + g;
+    return `<g${gapAttr(g)}><path d="M${bx - w} ${cy} Q${bx} ${cy + 12} ${bx + w} ${cy} Q${bx + w * 0.74} ${cy + dpt} ${bx} ${cy + dpt} Q${bx - w * 0.74} ${cy + dpt} ${bx - w} ${cy}Z" fill="#7a2e35"/>` +
+      (g > 14 ? `<ellipse cx="${bx}" cy="${cy + dpt - 7}" rx="${w * 0.42}" ry="${Math.max(3.5, g * 0.2)}" fill="#ff8fa3"/>` : "") +
+      (mouthViseme === "teeth" || mouthViseme === "fv"
+        ? `<path d="M${bx - w * 0.8} ${cy + 3} Q${bx} ${cy + 12} ${bx + w * 0.8} ${cy + 3} L${bx + w * 0.72} ${cy + 13} Q${bx} ${cy + 18} ${bx - w * 0.72} ${cy + 13}Z" fill="#ffffff"/>` : "") +
+      `</g>`;
+  };
+  // Pink lips (fish/seahorse/crab generated): lips part around a
+  // dark mouth; round viseme puckers narrower.
+  const lipsArt = (bx, cy, rx = 30, ry = 17, col = "#ff8fb5") => {
+    const g = jawGap(26), wk = jawWidthK();
+    const w = rx * wk;
+    if (g <= 1) return `<g${gapAttr(0)}><ellipse cx="${bx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${col}"/><path d="M${bx - rx * 0.72} ${cy} Q${bx} ${cy + 5} ${bx + rx * 0.72} ${cy}" stroke="#d96a8c" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+    return `<g${gapAttr(g)}><ellipse cx="${bx}" cy="${cy + g * 0.4}" rx="${w * 0.78}" ry="${ry * 0.5 + g * 0.45}" fill="#7a2e35"/>` +
+      (g > 12 ? `<ellipse cx="${bx}" cy="${cy + g * 0.68}" rx="${w * 0.38}" ry="${Math.max(3, g * 0.22)}" fill="#ff8fa3"/>` : "") +
+      `<path d="M${bx - w} ${cy} Q${bx - w * 0.4} ${cy - ry * 1.15} ${bx} ${cy - ry * 0.55} Q${bx + w * 0.4} ${cy - ry * 1.15} ${bx + w} ${cy} Q${bx} ${cy + ry * 0.3} ${bx - w} ${cy}Z" fill="${col}"/>` +
+      `<g transform="translate(0 ${g})"><path d="M${bx - w} ${cy} Q${bx} ${cy + ry * 0.3} ${bx + w} ${cy} Q${bx + w * 0.45} ${cy + ry * 1.2} ${bx} ${cy + ry * 1.2} Q${bx - w * 0.45} ${cy + ry * 1.2} ${bx - w} ${cy}Z" fill="${col}"/></g></g>`;
+  };
+  // Fang jaw (dragon, dino, shark, generated fangs/crocodile):
+  // upper fangs fixed; lower jaw + lower fangs drop when speaking.
+  const fangJaw = (bx, topY, halfW = 34) => {
+    const g = jawGap(30), wk = jawWidthK();
+    const w = halfW * wk;
+    const upper = `<path d="M${bx - w} ${topY} l${w * 0.32} 20 l${w * 0.32} -20 M${bx + w * 0.36} ${topY} l${w * 0.32} 20 l${w * 0.32} -20" fill="#ffffff"/>`;
+    if (g <= 1) return `<g${gapAttr(0)}>${upper}</g>`;
+    return `<g${gapAttr(g)}><path d="M${bx - w * 1.05} ${topY + 4} Q${bx} ${topY + 16} ${bx + w * 1.05} ${topY + 4} Q${bx + w * 0.8} ${topY + g + 16} ${bx} ${topY + g + 18} Q${bx - w * 0.8} ${topY + g + 16} ${bx - w * 1.05} ${topY + 4}Z" fill="#7a2e35"/>` +
+      (g > 14 ? `<ellipse cx="${bx}" cy="${topY + g + 8}" rx="${w * 0.42}" ry="${Math.max(3.5, g * 0.22)}" fill="#ff8fa3"/>` : "") +
+      upper +
+      `<g transform="translate(0 ${g})"><path d="M${bx - w * 0.72} ${topY + 22} l${w * 0.26} -16 l${w * 0.26} 16 M${bx + w * 0.2} ${topY + 22} l${w * 0.26} -16 l${w * 0.26} 16" fill="#ffffff"/></g></g>`;
+  };
   const eyes = (ex, ey, edx, s = 1, eyeInk = ink) => expression === "happy-eyes"
     ? `<path d="M${ex - edx - 14 * s} ${ey + 2 * s} Q${ex - edx} ${ey - 12 * s} ${ex - edx + 14 * s} ${ey + 2 * s}" stroke="${eyeInk}" stroke-width="${7 * s}" fill="none" stroke-linecap="round"/><path d="M${ex + edx - 14 * s} ${ey + 2 * s} Q${ex + edx} ${ey - 12 * s} ${ex + edx + 14 * s} ${ey + 2 * s}" stroke="${eyeInk}" stroke-width="${7 * s}" fill="none" stroke-linecap="round"/>`
     : `<g transform="translate(${ex - edx} ${ey}) scale(1 ${blink})"><ellipse rx="${17 * s}" ry="${21 * s}" fill="#fff"/><circle cx="${3 * s}" cy="${3 * s}" r="${8.5 * s}" fill="${eyeInk}"/><circle cx="${6 * s}" cy="0" r="${3 * s}" fill="#fff"/></g><g transform="translate(${ex + edx} ${ey}) scale(1 ${blink})"><ellipse rx="${17 * s}" ry="${21 * s}" fill="#fff"/><circle cx="${3 * s}" cy="${3 * s}" r="${8.5 * s}" fill="${eyeInk}"/><circle cx="${6 * s}" cy="0" r="${3 * s}" fill="#fff"/></g>`;
@@ -373,7 +525,7 @@ export function characterSVG(id, opts = {}) {
       bodyShape = `<ellipse cx="200" cy="322" rx="78" ry="46" fill="${d.body}"/><ellipse cx="200" cy="328" rx="46" ry="32" fill="${d.belly}"/>`;
     } else if (sp === "owl") {
       ears = `<path d="M112 118 L96 62 L158 92Z" fill="${d.body}"/><path d="M288 118 L304 62 L242 92Z" fill="${d.body}"/>`;
-      extra = `<ellipse cx="200" cy="292" rx="62" ry="56" fill="${d.belly}"/><path d="M162 272 q12 14 24 0 q12 14 24 0 q12 14 24 0 M174 300 q12 14 24 0 q12 14 24 0" stroke="${d.dark}" stroke-width="6" fill="none" opacity="0.5"/><path d="M186 226 h28 l-14 18Z" fill="#ffb020"/>`;
+      extra = `<ellipse cx="200" cy="292" rx="62" ry="56" fill="${d.belly}"/><path d="M162 272 q12 14 24 0 q12 14 24 0 q12 14 24 0 M174 300 q12 14 24 0 q12 14 24 0" stroke="${d.dark}" stroke-width="6" fill="none" opacity="0.5"/>` + beakArt(200, 222, 19, 26, "#ffb020", "#e09a10") + ``;
       head = `<ellipse cx="200" cy="222" rx="112" ry="132" fill="${d.body}"/><circle cx="156" cy="196" r="42" fill="#fff6e8"/><circle cx="244" cy="196" r="42" fill="#fff6e8"/>`;
     } else if (sp === "frog") {
       const eyeBump = (ex) => `<circle cx="${ex}" cy="128" r="34" fill="${d.body}"/><g transform="translate(${ex} 128) scale(1 ${blink})"><circle r="24" fill="#fff"/><circle cx="4" cy="3" r="12" fill="${ink}"/><circle cx="8" cy="-2" r="4" fill="#fff"/></g>`;
@@ -396,14 +548,16 @@ export function characterSVG(id, opts = {}) {
       head = `<circle cx="200" cy="226" r="96" fill="${d.body}" stroke="${d.outline}" stroke-width="5"/>`;
       bodyShape = `<ellipse cx="200" cy="334" rx="68" ry="36" fill="${d.body}" stroke="${d.outline}" stroke-width="5"/>`;
     } else if (sp === "penguin") {
-      extra = `<ellipse cx="200" cy="276" rx="66" ry="78" fill="${d.belly}"/><path d="M178 222 h44 l-22 24Z" fill="#ff9f43"/>`;
+      extra = `<ellipse cx="200" cy="276" rx="66" ry="78" fill="${d.belly}"/>` + beakArt(200, 218, 27, 30, "#ff9f43", "#e8852f");
       head = `<ellipse cx="200" cy="224" rx="104" ry="130" fill="${d.body}"/><ellipse cx="200" cy="196" rx="72" ry="62" fill="#ffffff"/>`;
     }
     const mouthY = sp === "frog" ? 252 : sp === "penguin" ? 258 : fy + 44;
+    const speciesMouth = sp === "frog" ? frogMouth(200, 238, 62)
+      : (sp === "penguin" || sp === "owl") ? "" : mouth(200, mouthY, 0.9);
     inner = ears + capsuleArms(96, 262, 86, 30, d.arm, d.body) + bodyShape + head + extra +
       cheeks(200, fy + 34, dx + 30) + brows(200, fy, dx) +
       (d.noEyes ? "" : eyes(200, fy, dx, sp === "owl" ? 0.95 : 1)) +
-      (sp === "penguin" ? "" : mouth(200, mouthY, sp === "frog" ? 1.5 : 0.9)) +
+      speciesMouth +
       feet(362, 50, sp === "penguin" ? "#ff9f43" : d.dark, 34);
   } else if (K === "boba") {
     inner = `<line x1="238" y1="150" x2="282" y2="52" stroke="#ff5f9e" stroke-width="26" stroke-linecap="round"/>` +
@@ -466,7 +620,14 @@ export function characterSVG(id, opts = {}) {
     const px = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
     const armL = `<g transform="rotate(${armsA.l} 118 238)">${px(98, 232, 40, 96, d.arm)}${px(98, 328, 40, 28, "#f7c873")}</g>`;
     const armR = `<g transform="rotate(${armsA.r} 282 238)">${px(262, 232, 40, 96, d.arm)}${px(262, 328, 40, 28, "#f7c873")}</g>`;
-    const mouthPx = expression === "wow" ? px(188, 196, 24, 28, ink)
+    const mouthPx = mouthViseme && mouthViseme !== "rest"
+      ? (mouthViseme === "round" ? px(188, 194, 24, 30, ink)
+        : mouthViseme === "wide" ? px(168, 196, 64, 28, ink) + px(184, 212, 32, 12, "#ff8fa3")
+        : mouthViseme === "teeth" ? px(172, 196, 56, 14, "#ffffff") + px(172, 210, 56, 10, ink)
+        : mouthViseme === "fv" ? px(176, 194, 48, 12, "#ffffff") + px(182, 208, 36, 8, ink)
+        : mouthViseme === "slight" ? px(184, 200, 32, 12, ink)
+        : px(180, 196, 40, 22, ink) + px(190, 208, 20, 10, "#ff8fa3"))
+      : expression === "wow" ? px(188, 196, 24, 28, ink)
       : expression === "grin" ? px(172, 196, 56, 16, ink) + px(184, 212, 32, 12, ink)
       : expression === "think" ? px(188, 204, 32, 10, ink)
       : px(176, 196, 12, 12, ink) + px(188, 208, 24, 10, ink) + px(212, 196, 12, 12, ink);
@@ -557,7 +718,7 @@ export function characterSVG(id, opts = {}) {
     const nose = (col = "#ff7aa5", cy = 236) => `<ellipse cx="200" cy="${cy}" rx="13" ry="9" fill="${col}"/>`;
     if (sp === "dog") {
       ears = `<ellipse cx="104" cy="196" rx="34" ry="78" fill="${d.dark}" transform="rotate(14 104 196)"/><ellipse cx="296" cy="196" rx="34" ry="78" fill="${d.dark}" transform="rotate(-14 296 196)"/>`;
-      head = headC(102, 206); extra = muzzle() + nose("#33334d", 234) + `<path d="M188 262 q12 26 24 0 q-2 30 -12 30 q-10 0 -12 -30" fill="#ff8fb5"/>`;
+      head = headC(102, 206); extra = muzzle() + nose("#33334d", 234) + (speaking ? "" : `<path d="M188 262 q12 26 24 0 q-2 30 -12 30 q-10 0 -12 -30" fill="#ff8fb5"/>`);
       bodyShape = `<ellipse cx="200" cy="332" rx="74" ry="38" fill="${d.body}"/>`; mouthY = 256;
     } else if (sp === "bear" || sp === "koala" || sp === "mouse" || sp === "pig" || sp === "sheep" || sp === "cow") {
       const er = sp === "koala" ? 46 : sp === "mouse" ? 42 : 36;
@@ -565,8 +726,8 @@ export function characterSVG(id, opts = {}) {
       if (sp === "cow") ears += `<path d="M126 104 Q96 70 74 84 Q92 116 124 122Z" fill="#f3d9b8"/><path d="M274 104 Q304 70 326 84 Q308 116 276 122Z" fill="#f3d9b8"/>`;
       if (sp === "sheep") ears = `<g fill="${d.body}" stroke="${d.outline}" stroke-width="4">${[130,165,200,235,270].map(x=>`<circle cx="${x}" cy="${118 - Math.abs(200-x)*0.18}" r="34"/>`).join("")}</g><ellipse cx="102" cy="196" rx="20" ry="42" fill="${d.dark}" transform="rotate(20 102 196)"/><ellipse cx="298" cy="196" rx="20" ry="42" fill="${d.dark}" transform="rotate(-20 298 196)"/>`;
       head = sp === "sheep" ? `<ellipse cx="200" cy="222" rx="84" ry="92" fill="${d.dark}"/>` : headC(104, 210);
-      if (sp === "pig") extra = `<ellipse cx="200" cy="244" rx="40" ry="30" fill="#ffb3c9"/><circle cx="186" cy="244" r="7" fill="#d96a8c"/><circle cx="214" cy="244" r="7" fill="#d96a8c"/>`;
-      else if (sp === "cow") extra = `<ellipse cx="140" cy="168" rx="34" ry="26" fill="${d.dark}" opacity="0.85"/><ellipse cx="200" cy="252" rx="52" ry="36" fill="#ffd9e2"/><circle cx="182" cy="250" r="8" fill="#d96a8c"/><circle cx="218" cy="250" r="8" fill="#d96a8c"/>`;
+      if (sp === "pig") extra = snoutArt(200, 244, 40, 30);
+      else if (sp === "cow") extra = `<ellipse cx="140" cy="168" rx="34" ry="26" fill="${d.dark}" opacity="0.85"/>` + snoutArt(200, 252, 52, 36, "#ffd9e2");
       else if (sp === "koala") extra = `<ellipse cx="200" cy="226" rx="24" ry="32" fill="#4a4a5a"/>`;
       else if (sp === "mouse") extra = muzzle("#ffe3ec", 250, 36, 26) + nose("#ff7aa5", 238) + `<path d="M120 248 L66 238 M122 264 L72 272 M280 248 L334 238 M278 264 L328 272" stroke="#c9c9d6" stroke-width="5" stroke-linecap="round"/><path d="M300 340 Q368 330 362 272" stroke="#ffb3c9" stroke-width="14" fill="none" stroke-linecap="round"/>`;
       else extra = muzzle() + nose("#33334d", 236);
@@ -628,8 +789,8 @@ export function characterSVG(id, opts = {}) {
     } else if (sp === "chick" || sp === "duck") {
       head = headC(102, 216);
       extra = sp === "chick"
-        ? `<path d="M176 122 Q186 78 214 70 Q210 106 196 120 Q222 92 246 104 Q226 132 200 128Z" fill="${d.dark}"/><path d="M182 240 h36 l-18 22Z" fill="#ff9f43"/>`
-        : `<ellipse cx="200" cy="248" rx="46" ry="28" fill="#ff9f43"/><path d="M158 248 h84" stroke="#d97b1f" stroke-width="6"/>`;
+        ? `<path d="M176 122 Q186 78 214 70 Q210 106 196 120 Q222 92 246 104 Q226 132 200 128Z" fill="${d.dark}"/>` + beakArt(200, 236, 22, 28, "#ff9f43", "#e8852f")
+        : billArt(200, 248, 47, 28);
       bodyShape = `<ellipse cx="200" cy="338" rx="72" ry="34" fill="${d.body}"/>`; mouthY = 282; mouthS = 0.7;
     } else if (sp === "raccoon") {
       ears = `<path d="M118 132 L106 62 L178 98Z" fill="${d.body}"/><path d="M282 132 L294 62 L222 98Z" fill="${d.body}"/>`;
@@ -643,7 +804,7 @@ export function characterSVG(id, opts = {}) {
     } else if (sp === "dino") {
       ears = `<g fill="${d.dark}">${[150,190,230,268].map((x,i)=>`<path d="M${x-24} ${118-i*4} L${x} ${66-i*2} L${x+24} ${118-i*4}Z"/>`).join("")}</g>`;
       head = `<ellipse cx="200" cy="222" rx="100" ry="108" fill="${d.body}"/>`;
-      extra = `<ellipse cx="200" cy="306" rx="58" ry="48" fill="${d.belly}"/><ellipse cx="200" cy="252" rx="46" ry="30" fill="${d.belly}"/><circle cx="184" cy="244" r="6" fill="${d.dark}"/><circle cx="216" cy="244" r="6" fill="${d.dark}"/><path d="M168 272 l10 16 l10 -16 M212 272 l10 16 l10 -16" fill="#ffffff"/>`;
+      extra = `<ellipse cx="200" cy="306" rx="58" ry="48" fill="${d.belly}"/>` + snoutArt(200, 252, 46, 30, d.belly, d.dark, d.belly) + fangJaw(200, 270, 34);
       mouthY = 286; mouthS = 0.8;
     } else if (sp === "shark" || sp === "whale") {
       head = `<ellipse cx="200" cy="238" rx="122" ry="104" fill="${d.body}"/>`;
@@ -656,10 +817,12 @@ export function characterSVG(id, opts = {}) {
       bodyShape = `<ellipse cx="200" cy="334" rx="76" ry="38" fill="${d.body}"/>`;
     }
     const noFaceEyes = ["crab"].includes(sp);
+    const jawSpecies = ["duck", "chick", "pig", "cow", "dino"].includes(sp);
+    const animal2Mouth = jawSpecies ? "" : sp === "shark" ? fangJaw(200, 262, 52) : mouth(cx, mouthY, mouthS);
     inner = ears + capsuleArms(98, 268, 84, 30, d.arm, d.body) + bodyShape + head + extra +
       cheeks(cx, fy + 34, dx + 30) + brows(cx, fy, dx) +
       (noFaceEyes || d.noEyes ? "" : eyes(cx, fy, dx, 1)) +
-      mouth(cx, mouthY, mouthS) +
+      animal2Mouth +
       feet(364, 50, sp === "duck" || sp === "chick" ? "#ff9f43" : d.dark, 34);
   } else if (K === "food") {
     const s = d.shape; let art = "", mY = fy + 40;
@@ -720,20 +883,20 @@ export function characterSVG(id, opts = {}) {
     if (role === "hero") inner = `<path d="M116 280 Q52 330 66 392 L150 372 Q132 320 140 286Z" fill="#c22e3e"/><path d="M284 280 Q348 330 334 392 L250 372 Q268 320 260 286Z" fill="#c22e3e"/>` + inner;
   } else if (K === "fantasy") {
     const s = d.species; let art = "", mY = fy + 42;
-    if (s === "dragon") art = `<path d="M104 250 Q34 210 44 128 Q104 150 126 214Z" fill="${d.dark}"/><path d="M296 250 Q366 210 356 128 Q296 150 274 214Z" fill="${d.dark}"/><path d="M138 122 L118 62 L176 100Z" fill="#ffe9c9"/><path d="M262 122 L282 62 L224 100Z" fill="#ffe9c9"/><ellipse cx="200" cy="240" rx="104" ry="116" fill="${d.body}"/><ellipse cx="200" cy="302" rx="58" ry="54" fill="#ffe9c9"/><path d="M154 292 h92 M158 322 h84" stroke="${d.dark}" stroke-width="7" opacity="0.5"/><ellipse cx="200" cy="252" rx="42" ry="28" fill="${d.belly}"/><circle cx="184" cy="246" r="6" fill="${d.dark}"/><circle cx="216" cy="246" r="6" fill="${d.dark}"/><path d="M172 272 l10 16 l10 -16 M208 272 l10 16 l10 -16" fill="#fff"/>`;
-    else if (s === "unicorn") art = `<path d="M200 26 L224 118 L176 118Z" fill="#ffd93b"/><path d="M186 78 h28 M180 100 h40" stroke="#e0a81f" stroke-width="7"/><path d="M104 220 Q84 96 168 82 Q130 150 142 220Z" fill="#ff8fb5"/><path d="M296 220 Q316 96 232 82 Q270 150 258 220Z" fill="#8b7cf0"/><ellipse cx="200" cy="232" rx="96" ry="112" fill="#ffffff" stroke="#ecd9f2" stroke-width="6"/><ellipse cx="200" cy="282" rx="46" ry="34" fill="#ffd9e2"/><circle cx="184" cy="278" r="7" fill="#d96a8c"/><circle cx="216" cy="278" r="7" fill="#d96a8c"/><path d="M126 170 l10 22 M274 170 l-10 22" stroke="#ffb3c9" stroke-width="8" stroke-linecap="round"/>`;
+    if (s === "dragon") art = `<path d="M104 250 Q34 210 44 128 Q104 150 126 214Z" fill="${d.dark}"/><path d="M296 250 Q366 210 356 128 Q296 150 274 214Z" fill="${d.dark}"/><path d="M138 122 L118 62 L176 100Z" fill="#ffe9c9"/><path d="M262 122 L282 62 L224 100Z" fill="#ffe9c9"/><ellipse cx="200" cy="240" rx="104" ry="116" fill="${d.body}"/><ellipse cx="200" cy="302" rx="58" ry="54" fill="#ffe9c9"/><path d="M154 292 h92 M158 322 h84" stroke="${d.dark}" stroke-width="7" opacity="0.5"/>` + snoutArt(200, 252, 42, 28, d.belly, d.dark, d.belly) + fangJaw(200, 270, 32);
+    else if (s === "unicorn") art = `<path d="M200 26 L224 118 L176 118Z" fill="#ffd93b"/><path d="M186 78 h28 M180 100 h40" stroke="#e0a81f" stroke-width="7"/><path d="M104 220 Q84 96 168 82 Q130 150 142 220Z" fill="#ff8fb5"/><path d="M296 220 Q316 96 232 82 Q270 150 258 220Z" fill="#8b7cf0"/><ellipse cx="200" cy="232" rx="96" ry="112" fill="#ffffff" stroke="#ecd9f2" stroke-width="6"/>` + snoutArt(200, 282, 46, 34, "#ffd9e2") + `<path d="M126 170 l10 22 M274 170 l-10 22" stroke="#ffb3c9" stroke-width="8" stroke-linecap="round"/>`;
     else if (s === "ghost") art = `<path d="M96 356 L96 208 Q96 96 200 92 Q304 96 304 208 L304 356 L262 322 L226 356 L200 326 L174 356 L138 322Z" fill="#ffffff" stroke="#d6e6f7" stroke-width="6" stroke-linejoin="round"/>`;
     else if (s === "alien") art = `<path d="M168 104 Q150 58 116 48 M232 104 Q250 58 284 48" stroke="${d.body}" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="114" cy="46" r="16" fill="#2ee6a8"/><circle cx="286" cy="46" r="16" fill="#2ee6a8"/><path d="M200 84 C282 84 316 168 300 244 C286 316 246 356 200 356 C154 356 114 316 100 244 C84 168 118 84 200 84Z" fill="${d.body}"/><ellipse cx="152" cy="208" rx="30" ry="42" fill="#17203a" transform="rotate(-18 152 208)"/><ellipse cx="248" cy="208" rx="30" ry="42" fill="#17203a" transform="rotate(18 248 208)"/><circle cx="142" cy="192" r="9" fill="#fff"/><circle cx="238" cy="192" r="9" fill="#fff"/>`;
     else if (s === "mermaid") art = `<path d="M132 330 Q200 286 268 330 Q316 306 330 352 Q268 392 200 360 Q132 392 70 352 Q84 306 132 330Z" fill="#2ee6a8"/><path d="M140 300 L260 300 L248 344 Q200 326 152 344Z" fill="#17b3a0"/><path d="M104 268 Q88 92 200 84 Q312 92 296 268 L258 268 Q272 150 200 140 Q128 150 142 268Z" fill="#ff5f6d"/><circle cx="200" cy="196" r="84" fill="#ffd9b3"/><path d="M150 292 q50 -26 100 0 l-8 34 q-42 -20 -84 0Z" fill="#ff8fb5"/><polygon points="262,110 268,128 287,129 272,141 277,160 262,149 247,160 252,141 237,129 256,128" fill="#ffd93b"/>`;
     else if (s === "fairy") art = `<ellipse cx="96" cy="206" rx="62" ry="96" fill="#dff3ff" opacity="0.85" transform="rotate(26 96 206)"/><ellipse cx="304" cy="206" rx="62" ry="96" fill="#ffe3f2" opacity="0.9" transform="rotate(-26 304 206)"/><path d="M128 366 L158 282 Q200 264 242 282 L272 366 Q236 338 200 362 Q164 338 128 366Z" fill="#ff8fb5"/><circle cx="200" cy="192" r="88" fill="#ffd9b3"/><path d="M112 190 Q104 84 200 80 Q296 84 288 190 Q282 118 226 116 Q160 104 128 146 Q114 162 112 190Z" fill="#ffd93b"/><circle cx="200" cy="74" r="20" fill="#ffd93b"/><path d="M292 286 L338 214" stroke="#b26a00" stroke-width="10" stroke-linecap="round"/><polygon points="344,178 352,202 378,204 358,220 364,246 344,231 324,246 330,220 310,204 336,202" fill="#ffd93b"/>`;
     else if (s === "monster") art = `<path d="M140 116 L118 52 L182 92Z" fill="#ffd93b"/><path d="M260 116 L282 52 L218 92Z" fill="#ffd93b"/><path d="M200 92 C286 92 322 168 314 252 C306 330 260 362 200 362 C140 362 94 330 86 252 C78 168 114 92 200 92Z" fill="${d.body}"/><circle cx="200" cy="196" r="52" fill="#ffffff"/><circle cx="200" cy="200" r="26" fill="${ink}"/><circle cx="210" cy="188" r="9" fill="#fff"/><path d="M146 292 q54 34 108 0 l-12 30 h-84Z" fill="#5a2e7a"/><path d="M166 302 l10 20 l10 -20 M214 302 l10 20 l10 -20" fill="#fff"/>`;
     else if (s === "yeti") art = `<path d="M200 66 C292 66 330 150 322 244 C316 326 264 364 200 364 C136 364 84 326 78 244 C70 150 108 66 200 66Z" fill="#eef6ff" stroke="#c9dcf2" stroke-width="6"/><ellipse cx="200" cy="216" rx="82" ry="78" fill="#ffd9b3"/><path d="M118 190 Q200 128 282 190 Q268 118 200 112 Q132 118 118 190Z" fill="#ffffff"/><ellipse cx="200" cy="262" rx="40" ry="28" fill="#ffedd6"/>`;
-    else if (s === "phoenix") art = `<path d="M108 262 Q30 226 38 132 Q104 160 126 226Z" fill="#ff7a3d"/><path d="M292 262 Q370 226 362 132 Q296 160 274 226Z" fill="#ff7a3d"/><path d="M164 108 Q150 52 104 40 Q140 96 178 112 Q184 48 232 30 Q226 92 200 116 Q238 66 290 74 Q244 122 200 122Z" fill="#ffb020"/><ellipse cx="200" cy="242" rx="92" ry="112" fill="#ff8a3d"/><ellipse cx="200" cy="300" rx="54" ry="52" fill="#ffd93b"/><path d="M176 240 h48 l-24 30Z" fill="#e63b4e"/><path d="M160 348 q-16 34 -44 40 M200 356 v42 M240 348 q16 34 44 40" stroke="#ff7a3d" stroke-width="18" fill="none" stroke-linecap="round"/>`;
+    else if (s === "phoenix") art = `<path d="M108 262 Q30 226 38 132 Q104 160 126 226Z" fill="#ff7a3d"/><path d="M292 262 Q370 226 362 132 Q296 160 274 226Z" fill="#ff7a3d"/><path d="M164 108 Q150 52 104 40 Q140 96 178 112 Q184 48 232 30 Q226 92 200 116 Q238 66 290 74 Q244 122 200 122Z" fill="#ffb020"/><ellipse cx="200" cy="242" rx="92" ry="112" fill="#ff8a3d"/><ellipse cx="200" cy="300" rx="54" ry="52" fill="#ffd93b"/>` + beakArt(200, 236, 28, 36, "#e63b4e", "#c22e3e") + `<path d="M160 348 q-16 34 -44 40 M200 356 v42 M240 348 q16 34 44 40" stroke="#ff7a3d" stroke-width="18" fill="none" stroke-linecap="round"/>`;
     else art = `<circle cx="200" cy="238" r="112" fill="${d.body}"/>`;
     const alienEyes = s === "alien" || s === "monster";
     inner = capsuleArms(100, 272, 82, 29) + art +
       cheeks(cx, fy + 34, dx + 30) + (alienEyes ? "" : brows(cx, fy, dx) + eyes(cx, fy, dx, 1)) +
-      (s === "dragon" || s === "monster" || s === "phoenix" ? "" : mouth(cx, mY, 0.95)) +
+      (s === "dragon" || s === "monster" || s === "phoenix" || s === "unicorn" ? "" : mouth(cx, mY, 0.95)) +
       feet(366, 50, d.dark, 32);
   } else if (K === "object") {
     const s = d.shape; let art = "";
@@ -973,18 +1136,18 @@ export function characterSVG(id, opts = {}) {
       const mz = d.muzzle;
       const muzzleArt = !mz ? "" :
         mz === "muzzle" ? `<ellipse cx="200" cy="${fy+48}" rx="44" ry="32" fill="${belly}"/><ellipse cx="200" cy="${fy+38}" rx="14" ry="10" fill="#33334d"/>`
-        : mz === "snout" ? `<ellipse cx="200" cy="${fy+46}" rx="42" ry="32" fill="#ffb3c9"/><circle cx="185" cy="${fy+46}" r="7" fill="#d96a8c"/><circle cx="215" cy="${fy+46}" r="7" fill="#d96a8c"/>`
-        : mz === "beak" ? `<path d="M176 ${fy+34} h48 l-24 30Z" fill="#ff9f43"/>`
-        : mz === "bill" ? `<ellipse cx="200" cy="${fy+46}" rx="48" ry="28" fill="#ff9f43"/><path d="M156 ${fy+46} h88" stroke="#d97b1f" stroke-width="6"/>`
+        : mz === "snout" ? snoutArt(200, fy + 46, 42, 32)
+        : mz === "beak" ? beakArt(200, fy + 32, 25, 32, "#ff9f43", "#e8852f")
+        : mz === "bill" ? billArt(200, fy + 46, 48, 28)
         : mz === "trunk" ? `<path d="M182 ${fy+30} Q178 ${fy+104} 208 ${fy+122} Q234 ${fy+134} 246 ${fy+110}" stroke="${body}" stroke-width="42" fill="none" stroke-linecap="round"/>`
         : mz === "whiskers" ? `<path d="M118 ${fy+42} L62 ${fy+32} M120 ${fy+58} L68 ${fy+68} M282 ${fy+42} L338 ${fy+32} M280 ${fy+58} L332 ${fy+68}" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.9"/><path d="M190 ${fy+38} h20 l-10 11Z" fill="#ff7aa5"/>`
-        : mz === "fangs" ? `<path d="M168 ${fy+52} l11 20 l11 -20 M210 ${fy+52} l11 20 l11 -20" fill="#ffffff"/>`
-        : mz === "tongue" ? `<path d="M186 ${fy+58} q14 30 28 0 q-2 34 -14 34 q-12 0 -14 -34" fill="#ff8fb5"/>`
+        : mz === "fangs" ? fangJaw(200, fy + 50, 34)
+        : mz === "tongue" ? (speaking ? "" : `<path d="M186 ${fy+58} q14 30 28 0 q-2 34 -14 34 q-12 0 -14 -34" fill="#ff8fb5"/>`)
         : mz === "nose" ? `<ellipse cx="200" cy="${fy+40}" rx="15" ry="11" fill="${dark}"/>`
-        : mz === "frog" ? `<path d="M140 ${fy+44} Q200 ${fy+78} 260 ${fy+44}" stroke="${ink}" stroke-width="8" fill="none" stroke-linecap="round"/>`
-        : mz === "lips" ? `<ellipse cx="200" cy="${fy+48}" rx="30" ry="17" fill="#ff8fb5"/>`
+        : mz === "frog" ? frogMouth(200, fy + 44, 60)
+        : mz === "lips" ? lipsArt(200, fy + 48, 30, 17)
         : "";
-      const hideMouth = ["beak","bill","snout","frog","lips"].includes(mz);
+      const hideMouth = ["beak","bill","snout","frog","lips","fangs"].includes(mz);
       const accBefore = ["longHair","scarfHair","afro","ponytail","buns","spikyHair","curlyHair","mohawk","tuft"].includes(d.acc);
       inner = tailArt + wingsArt + earsArt +
         capsuleArms(d.armX || 100, d.armY || 272, 82, 29, d.arm || dark, body) +

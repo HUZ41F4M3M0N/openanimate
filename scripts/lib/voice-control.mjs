@@ -340,15 +340,21 @@ export function applyControls(preset, resolved) {
   const out = { ...base };
   const p = resolved.preset;
   if (p) {
+    // Quality overhaul: a controls PRESET stacked on a character/tone
+    // preset is damped (pitch/speed/EQ/echo at half strength) so
+    // template defaults stop burying the voice; volume intent and
+    // direct user numbers below stay exact.
+    const stacked = Boolean(preset && (preset.id || preset.baseVoice || preset.toneId));
+    const k = stacked ? 0.5 : 1;
     out.postVolume = clamp(p.volumeDb, -24, 6);
-    out.speed = clamp((Number(base.speed) || 1) * p.speedFactor, 0.5, 2.0);
-    out.pitch = clamp((Number(base.pitch) || 0) + p.pitchDelta, -12, 12);
+    out.speed = clamp((Number(base.speed) || 1) * (1 + (p.speedFactor - 1) * k), 0.5, 2.0);
+    out.pitch = clamp((Number(base.pitch) || 0) + p.pitchDelta * k, -12, 12);
     if (p.eq && p.eq !== "flat") out.eq3 = p.eq;
     if (p.fx && p.fx !== "none") out.fx3 = p.fx;
     out.pauseProfile = p.pauseProfile;
     out.pauseScale = p.pauseScale;
-    out.bass = p.bass; out.treble = p.treble; out.brightness = p.brightness;
-    out.echo = p.echo; out.reverb = p.reverb;
+    out.bass = p.bass * k; out.treble = p.treble * k; out.brightness = p.brightness * k;
+    out.echo = p.echo * k; out.reverb = p.reverb * k;
     out.controlsId = p.id;
   }
   const d = resolved.direct || {};

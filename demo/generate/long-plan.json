@@ -1,0 +1,310 @@
+{
+  "title": "the complete story of small habits",
+  "brand": "OpenAnimate",
+  "template": "urdu-kahani",
+  "reelsDesign": "kids-reel",
+  "character": "lulu",
+  "music": "kids-bounce",
+  "language": "en",
+  "hookText": "the complete story of small habits",
+  "ctaText": "Share this",
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "the complete story of small habits",
+      "narration": "Stop scrolling. What you think about the complete story of small habits is about to change.",
+      "label": "the complete story of small habits",
+      "pose": "wave",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Point 1",
+      "narration": "Point 1. Small daily steps in the complete story of small habits beat big plans.",
+      "label": "Point 1",
+      "pose": "point",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "Point 2",
+      "narration": "Point 2. People fail at the complete story of small habits when they copy others.",
+      "label": "Point 2",
+      "pose": "idle",
+      "expression": "wow"
+    },
+    {
+      "role": "example",
+      "headline": "Picture this",
+      "narration": "Week one of the complete story of small habits feels slow. Then it starts compounding.",
+      "label": "Picture this",
+      "pose": "think",
+      "expression": "think"
+    },
+    {
+      "role": "point",
+      "headline": "Point 3",
+      "narration": "Point 3. The rule for the complete story of small habits: easy to start, hard to quit.",
+      "label": "Point 3",
+      "pose": "surprised",
+      "expression": "happy-eyes"
+    },
+    {
+      "role": "twist",
+      "headline": "But wait",
+      "narration": "But wait. The biggest the complete story of small habits mistake is stopping too soon.",
+      "label": "But wait",
+      "pose": "celebrate",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Point 4",
+      "narration": "Point 4. In the complete story of small habits, clarity comes first. Speed comes second.",
+      "label": "Point 4",
+      "pose": "walk",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "Point 5",
+      "narration": "Point 5. Consistency in the complete story of small habits looks boring, until it looks like magic.",
+      "label": "Point 5",
+      "pose": "wave",
+      "expression": "wow"
+    },
+    {
+      "role": "chapter",
+      "headline": "Chapter 2",
+      "narration": "Chapter 2. Now we go deeper into the complete story of small habits. This part surprises everyone.",
+      "label": "Chapter 2",
+      "pose": "point",
+      "expression": "think"
+    },
+    {
+      "role": "point",
+      "headline": "Point 6",
+      "narration": "Point 6. Before spending on the complete story of small habits, understand what you really want.",
+      "label": "Point 6",
+      "pose": "idle",
+      "expression": "happy-eyes"
+    },
+    {
+      "role": "point",
+      "headline": "Point 7",
+      "narration": "Point 7. Small daily steps in the complete story of small habits beat big plans.",
+      "label": "Point 7",
+      "pose": "think",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Point 8",
+      "narration": "Point 8. People fail at the complete story of small habits when they copy others.",
+      "label": "Point 8",
+      "pose": "surprised",
+      "expression": "smile"
+    },
+    {
+      "role": "twist",
+      "headline": "But wait",
+      "narration": "But wait. The biggest the complete story of small habits mistake is stopping too soon.",
+      "label": "But wait",
+      "pose": "celebrate",
+      "expression": "wow"
+    },
+    {
+      "role": "example",
+      "headline": "Picture this",
+      "narration": "Week one of the complete story of small habits feels slow. Then it starts compounding.",
+      "label": "Picture this",
+      "pose": "walk",
+      "expression": "think"
+    },
+    {
+      "role": "point",
+      "headline": "Point 9",
+      "narration": "Point 9. The rule for the complete story of small habits: easy to start, hard to quit.",
+      "label": "Point 9",
+      "pose": "wave",
+      "expression": "happy-eyes"
+    },
+    {
+      "role": "point",
+      "headline": "Point 10",
+      "narration": "Point 10. In the complete story of small habits, clarity comes first. Speed comes second.",
+      "label": "Point 10",
+      "pose": "point",
+      "expression": "grin"
+    },
+    {
+      "role": "chapter",
+      "headline": "Chapter 3",
+      "narration": "Chapter 3. Now we go deeper into the complete story of small habits. This part surprises everyone.",
+      "label": "Chapter 3",
+      "pose": "idle",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "Point 11",
+      "narration": "Point 11. Consistency in the complete story of small habits looks boring, until it looks like magic.",
+      "label": "Point 11",
+      "pose": "think",
+      "expression": "wow"
+    },
+    {
+      "role": "example",
+      "headline": "Picture this",
+      "narration": "Week one of the complete story of small habits feels slow. Then it starts compounding.",
+      "label": "Picture this",
+      "pose": "surprised",
+      "expression": "think"
+    },
+    {
+      "role": "twist",
+      "headline": "But wait",
+      "narration": "But wait. The biggest the complete story of small habits mistake is stopping too soon.",
+      "label": "But wait",
+      "pose": "celebrate",
+      "expression": "happy-eyes"
+    },
+    {
+      "role": "point",
+      "headline": "Point 12",
+      "narration": "Point 12. Before spending on the complete story of small habits, understand what you really want.",
+      "label": "Point 12",
+      "pose": "walk",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Point 13",
+      "narration": "Point 13. Small daily steps in the complete story of small habits beat big plans.",
+      "label": "Point 13",
+      "pose": "wave",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "Point 14",
+      "narration": "Point 14. People fail at the complete story of small habits when they copy others.",
+      "label": "Point 14",
+      "pose": "point",
+      "expression": "wow"
+    },
+    {
+      "role": "example",
+      "headline": "Picture this",
+      "narration": "Week one of the complete story of small habits feels slow. Then it starts compounding.",
+      "label": "Picture this",
+      "pose": "idle",
+      "expression": "think"
+    },
+    {
+      "role": "chapter",
+      "headline": "Chapter 4",
+      "narration": "Chapter 4. Now we go deeper into the complete story of small habits. This part surprises everyone.",
+      "label": "Chapter 4",
+      "pose": "think",
+      "expression": "happy-eyes"
+    },
+    {
+      "role": "point",
+      "headline": "Point 15",
+      "narration": "Point 15. The rule for the complete story of small habits: easy to start, hard to quit.",
+      "label": "Point 15",
+      "pose": "surprised",
+      "expression": "grin"
+    },
+    {
+      "role": "twist",
+      "headline": "But wait",
+      "narration": "But wait. The biggest the complete story of small habits mistake is stopping too soon.",
+      "label": "But wait",
+      "pose": "celebrate",
+      "expression": "smile"
+    },
+    {
+      "role": "point",
+      "headline": "Point 16",
+      "narration": "Point 16. In the complete story of small habits, clarity comes first. Speed comes second.",
+      "label": "Point 16",
+      "pose": "walk",
+      "expression": "wow"
+    },
+    {
+      "role": "example",
+      "headline": "Picture this",
+      "narration": "the complete story of small habits is like a tree. Water the roots every day.",
+      "label": "Picture this",
+      "pose": "wave",
+      "expression": "think"
+    },
+    {
+      "role": "point",
+      "headline": "Point 17",
+      "narration": "Point 17. Consistency in the complete story of small habits looks boring, until it looks like magic.",
+      "label": "Point 17",
+      "pose": "point",
+      "expression": "happy-eyes"
+    },
+    {
+      "role": "point",
+      "headline": "Point 18",
+      "narration": "Point 18. Before spending on the complete story of small habits, understand what you really want.",
+      "label": "Point 18",
+      "pose": "idle",
+      "expression": "grin"
+    },
+    {
+      "role": "point",
+      "headline": "Point 19",
+      "narration": "Point 19. Small daily steps in the complete story of small habits beat big plans.",
+      "label": "Point 19",
+      "pose": "think",
+      "expression": "smile"
+    },
+    {
+      "role": "chapter",
+      "headline": "Chapter 5",
+      "narration": "Chapter 5. Now we go deeper into the complete story of small habits. This part surprises everyone.",
+      "label": "Chapter 5",
+      "pose": "surprised",
+      "expression": "wow"
+    },
+    {
+      "role": "example",
+      "headline": "Picture this",
+      "narration": "Week one of the complete story of small habits feels slow. Then it starts compounding.",
+      "label": "Picture this",
+      "pose": "celebrate",
+      "expression": "think"
+    },
+    {
+      "role": "lesson",
+      "headline": "The lesson",
+      "narration": "Remember: start the complete story of small habits where you are. Keep going longer.",
+      "label": "The lesson",
+      "pose": "walk",
+      "expression": "happy-eyes"
+    },
+    {
+      "role": "cta",
+      "headline": "Your move",
+      "narration": "Share this with one friend who needs the complete story of small habits today.",
+      "label": "Your move",
+      "pose": "wave",
+      "expression": "grin"
+    }
+  ],
+  "_generate": {
+    "route": "prompt",
+    "prompt": "the complete story of small habits",
+    "seed": "",
+    "language": "en",
+    "targetDuration": null,
+    "scenes": 36,
+    "note": "Original scaffold narration about your topic — edit any scene in the plan, then re-render; only changed scenes re-render."
+  }
+}

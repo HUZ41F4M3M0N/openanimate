@@ -29,6 +29,15 @@
 // Japanese became native-text — 49 languages, 49 native. Still not
 // offered (no license-safe small native voice): Indonesian, Korean,
 // Thai, Malay, Filipino, Pashto, Sindhi, Sinhala.
+// eSpeak robotic fallback step (2026-12-19, Huzaifa approved): 12 of
+// those missing languages — Indonesian, Korean, Thai, Malay, Sindhi,
+// Sinhala, Swahili, Amharic, Catalan, Irish, Hebrew, Kurdish
+// (Kurmanji) — now speak native text through eSpeak NG formant
+// synthesis: ROBOTIC, not natural. 62 languages = 50 natural native +
+// 12 robotic-fallback, never "62 native". Every robotic language,
+// preset and warning carries quality "robotic-fallback". Filipino,
+// Pashto, Hausa and Yoruba have no eSpeak voice either and stay
+// unsupported.
 import { VOICES, getVoice } from "./voice.mjs";
 import { EQ_PROFILES, FX_CHAINS } from "./audio-fx.mjs";
 import { PAUSE_PROFILES } from "./voice-tone.mjs";
@@ -85,6 +94,24 @@ const LANG_DEFS = [
   ["or", "Odia", "ଓଡ଼ିଆ", "Odia", "ltr", "ସମସ୍ତଙ୍କୁ ନମସ୍କାର, ଆଜି ଆମେ ଏକ ସୁନ୍ଦର କାହାଣୀ ଶୁଣିବା।", 32],
   ["as", "Assamese", "অসমীয়া", "Bengali", "ltr", "সকলোকে নমস্কাৰ, আজি আমি এটা ধুনীয়া কাহিনী শুনিম।", 32],
   ["gl", "Galician", "Galego", "Latin", "ltr", "Ola a todos, hoxe imos escoitar unha historia moi bonita.", 24],
+  // Zubaanen-accents-2 step (2026-12-19): Icelandic Piper voices
+  // (Talrómur, CC BY 4.0, trained from scratch).
+  ["is", "Icelandic", "Íslenska", "Latin", "ltr", "Halló öll, í dag hlustum við á fallega sögu.", 24],
+  // eSpeak robotic fallback step (2026-12-19), appended for seed
+  // stability: native text, robotic formant voice (quality
+  // "robotic-fallback" below), NOT natural speakers.
+  ["id", "Indonesian", "Bahasa Indonesia", "Latin", "ltr", "Selamat pagi, ini adalah suara robot dari OpenAnimate.", 24],
+  ["ko", "Korean", "한국어", "Hangul", "ltr", "안녕하세요, 이것은 오픈애니메이트의 로봇 목소리입니다.", 24],
+  ["th", "Thai", "ไทย", "Thai", "ltr", "สวัสดีครับ นี่คือเสียงหุ่นยนต์จากโอเพนแอนิเมท", 24],
+  ["ms", "Malay", "Bahasa Melayu", "Latin", "ltr", "Selamat pagi, ini ialah suara robot daripada OpenAnimate.", 24],
+  ["sd", "Sindhi", "سنڌي", "Arabic", "rtl", "السلام عليڪم، هيءَ اوپن اينيميٽ جي روبوٽ آواز آهي.", 24],
+  ["si", "Sinhala", "සිංහල", "Sinhala", "ltr", "ආයුබෝවන්, මෙය ඕපන් ඇනිමේට් හි රොබෝ හඬයි.", 24],
+  ["sw", "Swahili", "Kiswahili", "Latin", "ltr", "Habari za asubuhi, hii ni sauti ya roboti kutoka OpenAnimate.", 24],
+  ["am", "Amharic", "አማርኛ", "Ethiopic", "ltr", "ሰላም፣ ይህ ከኦፕንአኒሜት የሮቦት ድምፅ ነው።", 24],
+  ["ca", "Catalan", "Català", "Latin", "ltr", "Bon dia, aquesta és la veu robòtica d'OpenAnimate.", 24],
+  ["ga", "Irish", "Gaeilge", "Latin", "ltr", "Dia duit, is é seo guth róbat OpenAnimate.", 24],
+  ["he", "Hebrew", "עברית", "Hebrew", "rtl", "שלום, זהו קול הרובוט של אופן אנימייט.", 24],
+  ["ku", "Kurdish (Kurmanji)", "Kurdî", "Latin", "ltr", "Silav, ev dengê robotê OpenAnimate ye.", 24],
 ];
 
 // Caption font stacks per script (system Noto where available).
@@ -101,6 +128,11 @@ const SCRIPT_FONTS = {
   Odia: '"Noto Sans Oriya","Noto Sans",sans-serif',
   Han: '"Noto Sans CJK SC","Noto Serif CJK SC","Noto Sans",sans-serif',
   Japanese: '"Noto Sans CJK JP","Noto Serif CJK JP","Noto Sans",sans-serif',
+  Thai: '"Noto Sans Thai","Noto Sans",sans-serif',
+  Hangul: '"Noto Sans CJK KR","Noto Sans KR","Noto Sans",sans-serif',
+  Sinhala: '"Noto Sans Sinhala","Noto Sans",sans-serif',
+  Ethiopic: '"Noto Sans Ethiopic","Noto Sans",sans-serif',
+  Hebrew: '"Noto Sans Hebrew","Noto Sans",sans-serif',
   Greek: '"Noto Sans",sans-serif', Cyrillic: '"Noto Sans",sans-serif',
   Latin: '"Poppins","Inter","Noto Sans",sans-serif',
 };
@@ -109,20 +141,27 @@ const SCRIPT_FONTS = {
 // native text (Piper/Indic/Enpe/VITS), or it is Kokoro English, or
 // Kokoro Japanese (native G2P front-end, Step 5). Kokoro Hindi stays
 // accent-English only — the ja condition must not widen to hi.
+// "espeak" counts for ROUTING (it does speak the native text), but it
+// is robotic formant synthesis: nativeVoiceCount below counts natural
+// voices only, roboticVoiceCount/quality expose the fallback honestly.
 const isNativeVoice = (code, v) =>
-  ["piper", "indic-tiny", "enpe-tr", "vits-grapheme"].includes(v.engine) ||
+  ["piper", "indic-tiny", "enpe-tr", "vits-grapheme", "espeak"].includes(v.engine) ||
   code === "en" || (code === "ja" && v.engine === "kokoro");
 
 export const LANGUAGES = LANG_DEFS.map(([code, name, nativeName, script, direction, sample, presetCount]) => {
   const voices = VOICES.filter((v) => v.languageCode === code || v.languageCode.startsWith(code + "-"));
   const nativeVoices = voices.filter((v) => isNativeVoice(code, v));
+  const roboticVoices = voices.filter((v) => v.engine === "espeak");
+  const naturalVoices = nativeVoices.filter((v) => v.engine !== "espeak");
   return {
     id: code, code, name, nativeName, script, direction, sample, presetCount,
     variants: [...new Set(voices.map((v) => v.languageCode))],
-    voices: voices.map((v) => ({ id: v.id, engine: v.engine, gender: v.gender || null, languageCode: v.languageCode })),
+    voices: voices.map((v) => ({ id: v.id, engine: v.engine, gender: v.gender || null, languageCode: v.languageCode, quality: v.quality || null })),
     voiceCount: voices.length,
     nativeTextSupport: nativeVoices.length > 0,
-    nativeVoiceCount: nativeVoices.length,
+    nativeVoiceCount: naturalVoices.length,
+    roboticVoiceCount: roboticVoices.length,
+    quality: roboticVoices.length && !naturalVoices.length ? "robotic-fallback" : "native",
     captionFont: SCRIPT_FONTS[script],
     family: code,
   };
@@ -135,9 +174,10 @@ export function getLanguage(code) {
   return langByCode.get(c) || langByCode.get(c.split("-")[0]) || null;
 }
 
+// No natural voice AND no eSpeak robotic voice (verified 2026-12-19):
+// Filipino, Pashto, Hausa, Yoruba stay unsupported — never faked.
 export const UNSUPPORTED_LANGUAGES = [
-  "Indonesian (id)", "Korean (ko)", "Thai (th)", "Malay (ms)",
-  "Filipino/Tagalog (tl)", "Pashto (ps)", "Sindhi (sd)", "Sinhala (si)",
+  "Filipino/Tagalog (tl)", "Pashto (ps)", "Hausa (ha)", "Yoruba (yo)",
 ];
 
 // --- Language presets -------------------------------------------------------
@@ -196,6 +236,21 @@ const SIGNATURES = [
   // Japanese native step (2026-12-18, Step 5), appended likewise.
   ["japanese", "ja", "jf_alpha", "story"],
   ["japanese-male", "ja", "jm_kumo", "documentary"],
+  ["icelandic", "is", "piper-is_IS-salka", "story"],
+  ["icelandic-narrator", "is", "piper-is_IS-bui", "documentary"],
+  // eSpeak robotic fallback signatures (2026-12-19), appended likewise.
+  ["indonesian-robotic", "id", "espeak-id", "story"],
+  ["korean-robotic", "ko", "espeak-ko", "story"],
+  ["thai-robotic", "th", "espeak-th", "story"],
+  ["malay-robotic", "ms", "espeak-ms", "story"],
+  ["sindhi-robotic", "sd", "espeak-sd", "story"],
+  ["sinhala-robotic", "si", "espeak-si", "story"],
+  ["swahili-robotic", "sw", "espeak-sw", "story"],
+  ["amharic-robotic", "am", "espeak-am", "story"],
+  ["catalan-robotic", "ca", "espeak-ca", "story"],
+  ["irish-robotic", "ga", "espeak-ga", "story"],
+  ["hebrew-robotic", "he", "espeak-he", "story"],
+  ["kurdish-robotic", "ku", "espeak-ku", "story"],
 ];
 
 function mulberry32(seed) {
@@ -237,10 +292,14 @@ function makePreset(lang, name, baseVoice, delivery, pitchDelta, speedFactor,
     narrationLanguage: nativeText ? voice.languageCode : "en",
     nativeText,
     baseVoice, engine: voice.engine, gender: voice.gender || null,
+    quality: voice.engine === "espeak" ? "robotic-fallback"
+      : nativeText ? "native" : "accent-english",
     delivery: delivery.id,
     pitchDelta: round(pitchDelta, 0.5), speedFactor: round(speedFactor, 0.02),
     volumeDb: round(volumeDb, 0.5), eq, fx, pauseProfile,
-    description: nativeText
+    description: voice.engine === "espeak"
+      ? `${lang.name} narration in native text with a robotic fallback voice — formant synthesis, not natural speech (${voice.id} base voice), ${delivery.label.toLowerCase()} delivery.`
+      : nativeText
       ? `${lang.name} narration in native text (${voice.id} base voice), ${delivery.label.toLowerCase()} delivery.`
       : `${lang.name}: English narration in a ${lang.name.split(" ")[0]} accent (${voice.id} base voice), ${delivery.label.toLowerCase()} delivery.${lang.nativeTextSupport ? "" : " Native-script text is NOT supported."}`,
     recommendedFor: `${lang.name} videos, ${delivery.label.toLowerCase()} scenes`,
@@ -325,6 +384,9 @@ const SCRIPT_RANGES = [
   ["Malayalam", /[\u0D00-\u0D7F]/g],
   ["Kannada", /[\u0C80-\u0CFF]/g],
   ["Odia", /[\u0B00-\u0B7F]/g],
+  ["Sinhala", /[\u0D80-\u0DFF]/g],
+  ["Ethiopic", /[\u1200-\u137F]/g],
+  ["Hebrew", /[\u0590-\u05FF]/g],
   ["Latin", /[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]/g],
 ];
 export function detectScript(text) {
@@ -353,6 +415,11 @@ export function detectLanguage(text) {
   });
   if (!script) return result("en", "low", "no letters detected; defaulting to English");
   if (script === "Arabic") {
+    // Sindhi distinctive letters first (before Urdu/Persian): Sindhi
+    // robotic fallback (2026-12-19). Pashto text has none of these and
+    // falls through without crashing (Pashto stays unsupported).
+    if (has(t, "ڀڄڇڏڍڳڻڪ"))
+      return result("sd", "high", "Sindhi-specific letters (robotic fallback voice)");
     if (has(t, "ےھٹڈڑں") || stopScore(ws, ["ہم", "ہے", "ہیں", "ایک", "کہانی", "آج"]) >= 2)
       return result("ur", "high", "Urdu-specific letters/stopwords");
     if (has(t, "پچگژ") || stopScore(ws, ["به", "یک", "امروز", "داستان", "می"]) >= 2)
@@ -370,7 +437,7 @@ export function detectLanguage(text) {
   if (script === "Greek") return result("el", "high", "Greek script");
   if (script === "Kana") return result("ja", "high", "Japanese kana");
   if (script === "Han") return result("zh", "high", "Han characters");
-  if (script === "Hangul") return result("ko", "high", "Korean script — not supported (no base voice)");
+  if (script === "Hangul") return result("ko", "high", "Hangul script (Korean robotic fallback voice)");
   if (script === "Bengali") {
     if (has(t, "ৰৱ") || stopScore(ws, ["সকলোকে", "আজি", "আমি", "এটা", "ধুনীয়া", "কাহিনী"]) >= 2)
       return result("as", "high", "Assamese letters/stopwords in Bengali script");
@@ -382,7 +449,10 @@ export function detectLanguage(text) {
   if (script === "Malayalam") return result("ml", "high", "Malayalam script");
   if (script === "Kannada") return result("kn", "high", "Kannada script");
   if (script === "Odia") return result("or", "high", "Odia script");
-  if (script === "Thai") return result("th", "high", "Thai script — not supported (no base voice)");
+  if (script === "Sinhala") return result("si", "high", "Sinhala script (robotic fallback voice)");
+  if (script === "Ethiopic") return result("am", "high", "Ethiopic script (Amharic robotic fallback voice)");
+  if (script === "Hebrew") return result("he", "high", "Hebrew script (robotic fallback voice)");
+  if (script === "Thai") return result("th", "high", "Thai script (robotic fallback voice)");
   if (script === "Cyrillic") {
     if (has(t, "әғқңөұүһӘҒҚҢӨҰҮҺ")) return result("kk", "high", "Kazakh-specific letters");
     if (has(t, "іїєґІЇЄҐ") || stopScore(ws, ["всім", "сьогодні", "гарну", "історію"]) >= 1)
@@ -393,6 +463,16 @@ export function detectLanguage(text) {
   }
   // Latin script: diacritic + stopword heuristics, low confidence.
   const latin = [
+    // eSpeak robotic fallback languages (2026-12-19). Indonesian vs
+    // Malay share most words — distinctive stopwords decide
+    // (id adalah/tidak/mendengarkan vs ms ialah/boleh/mendengar).
+    ["id", null, ["adalah", "tidak", "mendengarkan", "dari", "suara", "selamat", "pagi", "cerita", "kita", "akan", "hari", "ini"]],
+    ["ms", null, ["ialah", "boleh", "mendengar", "daripada", "suara", "selamat", "pagi", "cerita", "kita", "akan", "hari", "ini"]],
+    ["sw", null, ["habari", "asubuhi", "hii", "sauti", "roboti", "kutoka", "leo", "tutasikiliza", "hadithi", "nzuri"]],
+    ["ca", /[àèéíïòóúüç]/i, ["bon", "aquesta", "veu", "avui", "història", "escoltarem", "robòtica"]],
+    ["ga", /[áéíóú]/i, ["dia", "duit", "daoibh", "inniu", "scéal", "seo", "guth", "róbat", "éistfimid", "álainn"]],
+    ["ku", /[çêîşû]/i, ["silav", "ev", "dengê", "robotê", "ye", "îro", "emê", "guhdarî", "çîrokeke", "xweşik"]],
+    ["is", /[þð]/i, ["halló", "öll", "í", "dag", "hlustum", "fallega", "sögu", "og", "við"]],
     ["vi", /[đơưảãạắằẳẵặấầẩẫậẻẽẹếềểễệỉịọốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i, ["xin", "chào", "chúng", "hôm", "nay"]],
     ["pl", /[łąćęńśźż]/i, ["cześć", "dziś", "pięknej"]],
     ["hu", /[őű]/i, ["sziasztok", "mindenkinek", "történetet"]],
@@ -462,6 +542,9 @@ export function resolveLanguage(plan, scene, cliLanguage = null, narration = "")
     preset = pickPreset(lang.code, gender, value);
   }
   const lang = langByCode.get(preset.language);
+  if (preset.quality === "robotic-fallback")
+    warnings.push(`language ${lang.code}: robotic fallback voice (eSpeak NG formant ` +
+      `synthesis) — not a natural human voice; intelligibility varies`);
   // Mismatch guard: narration script vs chosen language (warn, not fail).
   const text = narration || scene?.narration || "";
   if (text) {
@@ -488,12 +571,27 @@ function pickPreset(code, gender, variant = null) {
     const g = pool.filter((p) => p.gender === gender);
     if (g.length) pool = g;
   }
-  return pool.find((p) => p.delivery === "story") || pool[0];
+  // Quality overhaul: default to the best-tier base voice available
+  // (story delivery preferred), never a basic/robotic voice when a
+  // better one speaks the language.
+  const tierOf = (p) => ({ studio: 3, good: 2, basic: 1, robotic: 0 })[
+    getVoice(p.baseVoice)?.qualityTier] ?? 2;
+  const story = pool.filter((p) => p.delivery === "story");
+  const ranked = [...(story.length ? story : pool)]
+    .sort((a, b) => tierOf(b) - tierOf(a));
+  return ranked[0];
 }
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export function mergeLanguage(preset, langPreset) {
   if (!langPreset) return preset;
+  // Quality overhaul: language layer chooses the base voice; when a
+  // character preset or accent already shaped the voice, do not stack
+  // a second pitch/speed/EQ/FX delivery on top (accent+language used
+  // to double-count the same friendly delivery: +2 semitones).
+  if (preset && (preset.id || preset.baseVoice || preset.accentId))
+    return { ...preset, pauseProfile: preset.pauseProfile || langPreset.pauseProfile,
+      languageId: langPreset.id };
   const base = preset || { pitch: 0, speed: 1, formant: "preserved", eq: "flat", fx: "none", volume: 0 };
   return {
     ...base,

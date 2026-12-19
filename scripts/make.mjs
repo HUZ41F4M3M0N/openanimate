@@ -20,7 +20,14 @@ import { isValidAccent, accentError, resolveAccent, mergeAccent } from "./lib/vo
 import { isValidLanguage, languageError, resolveLanguage, mergeLanguage } from "./lib/language.mjs";
 import { isValidVideoTemplate, videoTemplateError } from "./lib/video-template.mjs";
 import { isValidReelsDesign, reelsDesignError } from "./lib/reels-design.mjs";
-import { captureStills, muxAudio, renderVideo } from "./render.mjs";
+import { captureStills, mixFinalAudio, muxAudio, renderVideo } from "./render.mjs";
+import { ensureMusicFile, isValidMusic, musicError } from "./lib/music.mjs";
+import { ensureSfxFile, isValidSfx, sfxError } from "./lib/sfx.mjs";
+import { resolveAudioPlan } from "./lib/audio-plan.mjs";
+import { buildLipSyncTrack } from "./lib/lip-sync.mjs";
+import { resolveMedia, isValidMediaLayout, mediaLayoutError } from "./lib/media.mjs";
+import { resolveSculta, SCULTA_PRESETS, SCULTA_ANIMATIONS, SCULTA_PLACEMENTS } from "./lib/sculta.mjs";
+import { resolveScultaOriginal, SCULTA3D_EXAMPLE_IDS } from "./lib/sculta-original.mjs";
 
 const args = process.argv.slice(2);
 const planFile = args.find((a) => !a.startsWith("--"));
@@ -33,7 +40,7 @@ const engine = opt("--engine", "auto");
 const userAudio = opt("--audio", null);
 
 if (!planFile) {
-  console.error("Usage: node scripts/make.mjs plan.json [--template urdu-kahani] [--reels-design listicle-viral] [--stills] [--out dir] [--engine auto|hyperframes|chrome] [--audio file.wav] [--voice af_heart] [--voice-character pip-voice] [--tone happy] [--controls cinema] [--accent british] [--language ur] [--volume 80] [--speed 1.1] [--pitch 2]");
+  console.error("Usage: node scripts/make.mjs plan.json [--template urdu-kahani] [--reels-design listicle-viral] [--stills] [--out dir] [--engine auto|hyperframes|chrome] [--audio file.wav] [--voice af_heart] [--voice-character pip-voice] [--tone happy] [--controls cinema] [--accent british] [--language ur] [--volume 80] [--speed 1.1] [--pitch 2] [--lip-sync|--no-lip-sync] [--music happy-pop|--no-music] [--music-volume 22] [--sfx-volume 50] [--no-sfx] [--voice-space studio|natural|wide] [--photo file.jpg] [--video file.mp4] [--media-layout ken-burns-story] [--sculta robot-head] [--sculta-animation turntable] [--sculta-placement card] [--sculta3d rocket]");
   process.exit(2);
 }
 
@@ -46,6 +53,73 @@ if (cliReelsDesign && !isValidReelsDesign(cliReelsDesign)) {
   console.error(reelsDesignError(cliReelsDesign)); process.exit(2);
 }
 const plan = validatePlan(readJSON(planFile), { cliTemplate, cliReelsDesign });
+// Real media CLI overrides (plan-level defaults for every scene).
+const cliMediaLayout = opt("--media-layout", null);
+if (cliMediaLayout && !isValidMediaLayout(cliMediaLayout)) {
+  console.error(mediaLayoutError(cliMediaLayout)); process.exit(2);
+}
+if (cliMediaLayout) plan.mediaLayout = cliMediaLayout;
+const cliPhoto = opt("--photo", null);
+const cliVideo = opt("--video", null);
+if (cliPhoto && cliVideo) { console.error("set only one of --photo / --video"); process.exit(2); }
+if (cliPhoto) { plan.photo = cliPhoto; delete plan.video; delete plan.photos; }
+if (cliVideo) { plan.video = cliVideo; delete plan.photo; delete plan.photos; }
+// Sculta 3D CLI overrides (plan-level default; scene sculta wins).
+const cliSculta = opt("--sculta", null);
+const cliScultaAnimation = opt("--sculta-animation", null);
+const cliScultaPlacement = opt("--sculta-placement", null);
+if (cliSculta && !SCULTA_PRESETS.includes(cliSculta)) {
+  console.error(`--sculta must be one of ${SCULTA_PRESETS.join("|")}`); process.exit(2);
+}
+if (cliScultaAnimation && !SCULTA_ANIMATIONS.includes(cliScultaAnimation)) {
+  console.error(`--sculta-animation must be one of ${SCULTA_ANIMATIONS.join("|")}`); process.exit(2);
+}
+if (cliScultaPlacement && !SCULTA_PLACEMENTS.includes(cliScultaPlacement)) {
+  console.error(`--sculta-placement must be one of ${SCULTA_PLACEMENTS.join("|")}`); process.exit(2);
+}
+if (cliSculta || cliScultaAnimation || cliScultaPlacement) {
+  plan.sculta = { ...(plan.sculta || {}) };
+  if (cliSculta) { plan.sculta.preset = cliSculta; delete plan.sculta.recipe; }
+  if (cliScultaAnimation) plan.sculta.animation = cliScultaAnimation;
+  if (cliScultaPlacement) plan.sculta.placement = cliScultaPlacement;
+  if (!plan.sculta.preset && !plan.sculta.recipe) {
+    console.error("--sculta-animation/--sculta-placement need a preset: add --sculta <preset> or a plan/scene sculta field");
+    process.exit(2);
+  }
+  delete plan.photo; delete plan.photos; delete plan.video;
+}
+// Original Sculta (wrong-nebula/sculta, external GPL-3.0 via npx
+// sculta-3d) CLI override: --sculta3d <example> plan-level default.
+const cliSculta3d = opt("--sculta3d", null);
+if (cliSculta3d && !SCULTA3D_EXAMPLE_IDS.includes(cliSculta3d)) {
+  console.error(`--sculta3d must be one of ${SCULTA3D_EXAMPLE_IDS.join("|")} (or use a plan/scene "sculta3d" script)`); process.exit(2);
+}
+if (cliSculta3d) {
+  plan.sculta3d = { example: cliSculta3d };
+  delete plan.sculta; delete plan.photo; delete plan.photos; delete plan.video;
+}
+// Lip sync: ON by default; plan/scene "lipSync": false opts out,
+// CLI --lip-sync/--no-lip-sync beats the plan default (scene wins).
+if (args.includes("--no-lip-sync")) plan.lipSync = false;
+if (args.includes("--lip-sync")) plan.lipSync = true;
+const cliMusicRaw = opt("--music", null);
+if (cliMusicRaw && !isValidMusic(cliMusicRaw)) { console.error(musicError(cliMusicRaw)); process.exit(2); }
+const cliAudio = {};
+if (args.includes("--no-music")) cliAudio.music = false;
+else if (cliMusicRaw) cliAudio.music = cliMusicRaw;
+if (args.includes("--no-sfx")) cliAudio.sfx = false;
+for (const [flag, field] of [["--music-volume", "musicVolume"], ["--sfx-volume", "sfxVolume"]]) {
+  const v = opt(flag, null);
+  if (v !== null) {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0 || n > 100) { console.error(`${flag} must be a number 0-100`); process.exit(2); }
+    cliAudio[field] = n;
+  }
+}
+const cliVoiceSpace = opt("--voice-space", null);
+if (cliVoiceSpace && !["studio", "natural", "wide"].includes(cliVoiceSpace)) {
+  console.error("--voice-space must be studio, natural or wide"); process.exit(2);
+}
 const cliVoice = opt("--voice", null);
 const voice = cliVoice || plan.voice || "af_heart";
 if (!isValidVoice(voice)) { console.error(voiceError(voice)); process.exit(2); }
@@ -146,8 +220,35 @@ writeJSON(path.join(workDir, "timeline.json"), {
   cards: timeline.cards,
 });
 
+// 2a) Background music + SFX plan (template defaults, plan/scene
+// fields, CLI overrides). Files render on demand into the cache.
+const audioPlan = resolveAudioPlan(plan, timeline, cliAudio);
+console.log(`[openanimate] music: ${audioPlan.musicId || "none"}${audioPlan.musicId ? ` (volume ${audioPlan.musicVolume})` : ""} · sfx cues: ${audioPlan.cues.length}${audioPlan.cues.length ? ` (${audioPlan.cues.map((c) => `${c.id}@${c.at.toFixed(1)}s`).join(", ")})` : ""}`);
+
+// 2b) Lip sync track: audio energy + word letters → viseme frames.
+const lipSyncTracks = await buildLipSyncTrack(plan, timeline, sceneChunks);
+const lipScenes = lipSyncTracks.filter((t) => t.frames).length;
+console.log(`[openanimate] lip sync: ${lipScenes}/${plan.scenes.length} scenes`);
+
+// 2c) Sculta 3D: pre-render preset/recipe frames to cached clips,
+// handed to the media path below as scene.video.
+const sculta = await resolveSculta(plan, timeline, workDir,
+  path.dirname(path.resolve(planFile)));
+if (sculta.any) console.log(`[openanimate] sculta: ${sculta.scenes.filter(Boolean).length}/${plan.scenes.length} scenes with Sculta 3D`);
+
+// 2c2) Original Sculta: Sculta-Pipe -> GLB + studio views -> clip.
+const sculta3d = await resolveScultaOriginal(plan, timeline, workDir,
+  path.dirname(path.resolve(planFile)));
+if (sculta3d.any) console.log(`[openanimate] sculta3d: ${sculta3d.scenes.filter(Boolean).length}/${plan.scenes.length} scenes with original Sculta`);
+
+// 2d) Real photos/video clips: download/cache, validate, normalize.
+const media = await resolveMedia(plan, timeline, workDir,
+  path.dirname(path.resolve(planFile)));
+const mediaScenes = media.scenes.filter(Boolean).length;
+if (mediaScenes) console.log(`[openanimate] media: ${mediaScenes}/${plan.scenes.length} scenes with real photos/video`);
+
 // 3) Composition HTML (deterministic __seek timeline).
-const html = buildHTML(plan, timeline);
+const html = buildHTML(plan, timeline, lipSyncTracks, media.scenes);
 const htmlFile = path.join(workDir, "composition.html");
 fs.writeFileSync(htmlFile, html);
 
@@ -169,14 +270,22 @@ const { engine: usedEngine } = await renderVideo(htmlFile, silentFile, {
 console.log(`[openanimate] rendered with engine: ${usedEngine}`);
 
 const outFile = path.join(outDir, `${slug}.mp4`);
+const mixOpts = {
+  musicFile: audioPlan.musicId ? await ensureMusicFile(audioPlan.musicId) : null,
+  musicVolume: audioPlan.musicVolume,
+  musicVolumeSegments: audioPlan.musicVolumeSegments,
+  sfxVolume: audioPlan.sfxVolume,
+  voiceSpace: cliVoiceSpace || plan.voiceSpace || "natural",
+  sfxCues: await Promise.all(audioPlan.cues.map(async (cue) => ({
+    ...cue, file: await ensureSfxFile(cue.id),
+  }))),
+  clipAudioCues: media.clipAudioCues,
+};
 if (userAudio) {
-  const { run } = await import("./lib/util.mjs");
-  await run("ffmpeg", ["-y", "-i", silentFile, "-i", path.resolve(userAudio),
-    "-filter_complex", "[1:a]loudnorm=I=-14:TP=-1.5:LRA=11[a]",
-    "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k",
-    "-t", timeline.duration.toFixed(3), "-movflags", "+faststart", outFile]);
+  await mixFinalAudio({ videoFile: silentFile, narrationFile: path.resolve(userAudio),
+    duration: timeline.duration, outFile, workDir: path.join(workDir, "mux"), ...mixOpts });
 } else {
-  await muxAudio(silentFile, sceneChunks, timeline, outFile, path.join(workDir, "mux"));
+  await muxAudio(silentFile, sceneChunks, timeline, outFile, path.join(workDir, "mux"), mixOpts);
 }
 fs.writeFileSync(path.join(outDir, `${slug}.srt`), timeline.srt);
 

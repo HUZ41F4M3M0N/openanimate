@@ -1,0 +1,51 @@
+{
+  "title": "Sculta 3D in OpenAnimate",
+  "template": "explainer",
+  "brand": "OpenAnimate",
+  "voice": "af_heart",
+  "music": "happy-pop",
+  "scenes": [
+    {
+      "headline": "Meet *Sculta 3D*",
+      "label": "Step 7",
+      "sub": "A free 3D companion, linked in.",
+      "pose": "wave",
+      "expression": "grin",
+      "narration": "Meet Sculta, the free 3D companion now linked with OpenAnimate. This robot head is turning in real 3D.",
+      "sculta": {
+        "preset": "robot-head",
+        "animation": "turntable",
+        "placement": "card"
+      },
+      "hookText": "Meet Sculta 3D"
+    },
+    {
+      "headline": "It *bounces* too",
+      "label": "Presets",
+      "sub": "Rocket, trophy, tree, house and more.",
+      "pose": "point",
+      "expression": "wow",
+      "narration": "Pick a preset like this rocket, choose bounce or spin, and it plays behind your captions and character.",
+      "sculta": {
+        "preset": "rocket",
+        "animation": "bounce",
+        "placement": "background"
+      }
+    },
+    {
+      "headline": "Free. *Forever.*",
+      "label": "Open source",
+      "sub": "Captions, voice and music included.",
+      "pose": "celebrate",
+      "expression": "happy-eyes",
+      "narration": "Voice, captions, lip sync and music all keep working over the 3D object. Free, open source, on your computer.",
+      "sculta": {
+        "preset": "trophy",
+        "animation": "spin",
+        "placement": "card"
+      },
+      "ctaText": "Try Sculta free"
+    }
+  ],
+  "reelsDesign": "hook-heavy-bold"
+}

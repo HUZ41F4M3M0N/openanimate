@@ -47,7 +47,29 @@ const SKIES = {
   night: ["#0b1030", "#1c2450", "#2c3a6e"],
 };
 
-function explainerScene(scene, i, total, bg, design, shapes, reelsLayout) {
+// Real photo/video layer (Step 3). cfg is the resolved media config
+// from lib/media.mjs (files already normalized in the work dir).
+function mediaLayer(cfg) {
+  if (!cfg) return "";
+  const fit = `object-fit:${cfg.fit};object-position:${esc(cfg.position)}`;
+  let inner = "";
+  if (cfg.kind === "video") {
+    inner = `<video class="media-el" muted playsinline preload="auto" src="file://${esc(cfg.files[0])}" style="${fit}"></video>`;
+  } else if (cfg.kind === "slideshow") {
+    inner = cfg.files.map((f, k) =>
+      `<img class="media-el media-slide" data-slide="${k}" src="file://${esc(f)}" style="${fit}">`).join("");
+  } else {
+    inner = `<img class="media-el" src="file://${esc(cfg.files[0])}" style="${fit}">`;
+  }
+  const scrim = cfg.overlay !== "none"
+    ? `<div class="media-scrim media-overlay-${cfg.overlay}" style="opacity:${(cfg.overlayOpacity / 100).toFixed(2)}"></div>` : "";
+  const cap = cfg.caption ? `<div class="media-caption">${esc(cfg.caption)}</div>` : "";
+  return `<div class="media-wrap media-layout-${cfg.layout} media-frame-${cfg.frame}" data-media="1"><div class="media-inner">${inner}</div>${scrim}${cap}</div>`;
+}
+const mediaClasses = (cfg) => cfg
+  ? ` has-media media-scene-${cfg.layout}${cfg.character ? "" : " media-nochar"}` : "";
+
+function explainerScene(scene, i, total, bg, design, shapes, reelsLayout, media) {
   const items = (scene.items || [])
     .map((it, k) => `<div class="check-item" data-stagger="${k}"><span class="tick">✓</span><span>${accent(it)}</span></div>`)
     .join("");
@@ -62,8 +84,8 @@ function explainerScene(scene, i, total, bg, design, shapes, reelsLayout) {
   const cta = scene.cta
     ? `<div class="cta-btn" data-stagger="1">${esc(scene.cta)}</div>`
     : "";
-  return `<section class="scene explainer${bg ? " has-bg" : ""}${designClasses(design)}" data-scene="${i}">
-    ${bg ? `<div class="bg-wrap" data-bg="${esc(bg)}"></div><div class="bg-scrim"></div>` : ""}${shapesLayer(shapes)}
+  return `<section class="scene explainer${bg ? " has-bg" : ""}${designClasses(design)}${mediaClasses(media)}" data-scene="${i}">
+    ${media ? mediaLayer(media) : bg ? `<div class="bg-wrap" data-bg="${esc(bg)}"></div><div class="bg-scrim"></div>` : ""}${shapesLayer(shapes)}
     <div class="eyebrow" data-stagger="0">${esc(scene.label || "")}</div>
     <h1 class="headline" data-stagger="1">${accent(scene.headline || "")}</h1>
     ${scene.sub ? `<p class="sub" data-stagger="2">${accent(scene.sub)}</p>` : ""}
@@ -74,7 +96,7 @@ function explainerScene(scene, i, total, bg, design, shapes, reelsLayout) {
   </section>`;
 }
 
-function storyScene(scene, i, bg, design, total, shapes, reelsLayout) {
+function storyScene(scene, i, bg, design, total, shapes, reelsLayout, media) {
   const sky = SKIES[scene.sky] || SKIES.day;
   const night = scene.sky === "night" || scene.sky === "dusk";
   const stars = night
@@ -100,8 +122,9 @@ function storyScene(scene, i, bg, design, total, shapes, reelsLayout) {
       <path d="M0 1470 Q 320 1360 640 1450 T 1080 1430 V1920 H0 Z" fill="#14532d"/>
       <rect y="1560" width="1080" height="360" fill="#0f3d24"/>
     </svg>`;
-  return `<section class="scene story${designClasses(design)}" data-scene="${i}">
-    ${backdrop}${shapesLayer(shapes)}
+  const mediaIsBackdrop = media && ["background", "background-clean", "full-caption", "split-top", "split-bottom"].includes(media.layout);
+  return `<section class="scene story${designClasses(design)}${mediaClasses(media)}" data-scene="${i}">
+    ${mediaIsBackdrop ? mediaLayer(media) : backdrop + mediaLayer(media)}${shapesLayer(shapes)}
     ${props}
     ${design ? designExtra(scene, design, i, total) : ""}
     ${isDuoDesign(design) || ["dialogue-split", "comparison-split"].includes(reelsLayout) ? `<div class="pip-wrap2"></div>` : ""}
@@ -110,7 +133,7 @@ function storyScene(scene, i, bg, design, total, shapes, reelsLayout) {
   </section>`;
 }
 
-export function buildHTML(plan, timeline) {
+export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = null) {
   // Legacy: plan.style = "explainer"|"story" (template). New: plan.style
   // may be a drawing-style id; then template comes from plan.template
   // (default explainer). plan.look is an alias for the drawing style.
@@ -129,7 +152,8 @@ export function buildHTML(plan, timeline) {
       const design = s.design || plan.design || null;
       const shapes = s.shapes ?? plan.shapes ?? null;
       const reelsLayout = s.reelsLayout || reels?.layout || null;
-      return template === "story" ? storyScene(s, i, bg, design, total, shapes, reelsLayout) : explainerScene(s, i, total, bg, design, shapes, reelsLayout);
+      const media = mediaScenes?.[i] || null;
+      return template === "story" ? storyScene(s, i, bg, design, total, shapes, reelsLayout, media) : explainerScene(s, i, total, bg, design, shapes, reelsLayout, media);
     })
     .join("\n");
 
@@ -154,7 +178,22 @@ export function buildHTML(plan, timeline) {
       hookStyle: scenes[i].hookStyle || reels?.hookStyle || null,
       role: scenes[i].role || null,
       label: scenes[i].label || null,
+      // Lip sync: compact viseme track (2 chars per 50 ms frame,
+      // see lib/lip-sync.mjs) + who is speaking this scene.
+      lip: lipSyncTracks?.[i]?.frames || null,
+      lipStep: lipSyncTracks?.[i]?.step || 0.05,
+      speaker: lipSyncTracks?.[i]?.speaker ||
+        (scenes[i].speaker === "character2" ? "character2" : "character"),
       animations: sceneAnimations(plan, scenes[i]),
+      media: mediaScenes?.[i] ? {
+        kind: mediaScenes[i].kind, layout: mediaScenes[i].layout,
+        motion: mediaScenes[i].motion, amount: mediaScenes[i].motionAmount,
+        transition: mediaScenes[i].transition,
+        slideSeconds: mediaScenes[i].slideSeconds,
+        slideCount: mediaScenes[i].files.length,
+        clipDuration: mediaScenes[i].clipDuration || null,
+        speed: mediaScenes[i].speed, loop: mediaScenes[i].loop,
+      } : null,
     })),
     cards: timeline.cards, // [{start,end,words:[{w,start,end}]}]
   };
@@ -180,7 +219,7 @@ export function buildHTML(plan, timeline) {
   .bg-scrim { position:absolute; inset:0; background:linear-gradient(180deg, rgba(10,10,36,.42) 0%, rgba(10,10,36,.18) 46%, rgba(10,10,36,.34) 100%); }
   .has-bg .headline, .has-bg .sub { text-shadow:0 4px 26px rgba(0,0,0,.55); }
   .has-bg .card, .has-bg .check-item { background:rgba(12,12,40,.55); }
-  .explainer > *:not(.bg-wrap):not(.bg-scrim):not(.pip-wrap):not(.shapes-layer):not(.anim-textfx) { position:relative; z-index:2; }
+  .explainer > *:not(.bg-wrap):not(.bg-scrim):not(.media-wrap):not(.pip-wrap):not(.shapes-layer):not(.anim-textfx) { position:relative; z-index:2; }
   .explainer > .pip-wrap { position:absolute; }
   .scene.active { display:block; }
   /* Explainer */
@@ -230,6 +269,51 @@ ${THEME_CSS}
 ${STYLE_CSS}
 ${SHAPE_CSS}
 ${ANIM_CSS}
+
+  /* ---- Real media layer (photos / video clips / slideshow) ---- */
+  .media-wrap { position:absolute; z-index:1; overflow:hidden; background:#0d0b26; }
+  .media-inner { position:absolute; inset:0; overflow:hidden; }
+  .media-el { position:absolute; inset:0; width:100%; height:100%; display:block; will-change:transform,opacity; }
+  .media-scrim { position:absolute; inset:0; pointer-events:none; }
+  .media-overlay-dark { background:#07071c; }
+  .media-overlay-light { background:#ffffff; }
+  .media-overlay-gradient { background:linear-gradient(180deg, rgba(7,7,28,.88) 0%, rgba(7,7,28,.25) 42%, rgba(7,7,28,.30) 62%, rgba(7,7,28,.92) 100%); }
+  .media-caption { position:absolute; left:0; right:0; bottom:26px; z-index:3; text-align:center;
+    font-size:44px; font-weight:700; color:#241a00; }
+  .media-layout-background, .media-layout-background-clean, .media-layout-full-caption { inset:0; }
+  .media-layout-card { left:76px; right:76px; top:640px; height:740px; border-radius:40px; }
+  .story .media-layout-card { top:330px; height:860px; }
+  .media-layout-inset { right:64px; top:620px; width:430px; height:560px; border-radius:36px; z-index:3; }
+  .media-layout-split-top { left:0; right:0; top:0; height:1000px; }
+  .media-layout-split-bottom { left:0; right:0; bottom:0; height:880px; }
+  .media-layout-polaroid { left:150px; right:150px; top:360px; height:1020px; background:#fff;
+    padding:34px 34px 150px; border-radius:18px; transform:rotate(-2deg);
+    box-shadow:0 34px 90px rgba(0,0,0,.5); }
+  .media-layout-polaroid .media-inner { position:relative; width:100%; height:100%; }
+  .media-layout-circle { left:150px; top:330px; width:780px; height:780px; border-radius:50%; }
+  .media-layout-arch { left:130px; right:130px; top:300px; height:1080px; border-radius:410px 410px 36px 36px; }
+  .media-frame-rounded { border-radius:40px; }
+  .media-frame-border { border:10px solid rgba(255,255,255,.9); }
+  .media-frame-shadow { box-shadow:0 34px 90px rgba(0,0,0,.55); }
+  .media-frame-ring { box-shadow:0 0 0 12px #FFB020, 0 30px 80px rgba(0,0,0,.5); }
+  .media-frame-glass { border:3px solid rgba(255,255,255,.55); box-shadow:inset 0 0 0 6px rgba(255,255,255,.18), 0 30px 80px rgba(0,0,0,.45); }
+  .media-frame-neon { box-shadow:0 0 0 6px #2EE6A8, 0 0 44px rgba(46,230,168,.75), 0 30px 80px rgba(0,0,0,.5); }
+  .media-frame-double { border:6px solid rgba(255,255,255,.9); outline:6px solid rgba(255,176,32,.85); outline-offset:12px; }
+  .has-media .headline, .has-media .sub, .has-media .eyebrow { text-shadow:0 4px 26px rgba(0,0,0,.6); }
+  .media-nochar .pip-wrap, .media-nochar .pip-wrap2 { display:none !important; }
+  .has-media .pip-wrap, .has-media .pip-wrap2 { z-index:5; }
+  .story.media-scene-split-top .story-pip { width:460px; height:460px; }
+  .story.media-scene-polaroid .story-pip { width:380px; height:380px; }
+  .media-scene-card .pip-wrap, .media-scene-polaroid .pip-wrap,
+  .media-scene-circle .pip-wrap, .media-scene-arch .pip-wrap { width:350px; height:350px; bottom:190px; }
+  .media-scene-split-top.explainer { padding-top:1060px; }
+  .media-scene-split-top .headline { font-size:88px; }
+  .media-scene-split-top .pip-wrap { width:380px; height:380px; bottom:170px; }
+  .media-scene-split-bottom .pip-wrap { width:360px; height:360px; bottom:760px; }
+  .story.media-scene-split-top .story-pip { bottom:210px; }
+  .story.media-scene-card .story-pip { bottom:340px; width:420px; height:420px; }
+  .story.media-scene-polaroid .story-pip,
+  .story.media-scene-circle .story-pip, .story.media-scene-arch .story-pip { bottom:250px; width:420px; height:420px; }
 
   /* ---- Reels Designs layer (original short-form treatments) ---- */
   #stage.reels-on #brand { top:calc(var(--safe-top) - 92px); left:var(--safe-left); }
@@ -437,11 +521,25 @@ function renderSceneContents(idx, local) {
       node.style.opacity = clamp01(p);
       node.style.transform = 'translateY(' + ((1 - easeOut((local - 0.08 - k * 0.16) / 0.5)) * 56) + 'px) scale(' + (0.94 + 0.06 * clamp01(p)) + ')';
     });
+    // Lip sync: decode this frame's viseme (2-char code per 50 ms).
+    // Only the speaking character's mouth moves; in duo scenes the
+    // listener keeps the expression mouth. If character2 speaks but
+    // no second character is on screen, the main character speaks.
+    const pip2El = el.querySelector('.pip-wrap2');
+    let lipViseme = null, lipOpen = 0;
+    if (sc.lip) {
+      const fi = Math.floor(local / (sc.lipStep || 0.05));
+      const code = sc.lip[fi * 2];
+      lipViseme = { r: 'rest', s: 'slight', o: 'open', w: 'wide', O: 'round', t: 'teeth', f: 'fv' }[code] || 'rest';
+      lipOpen = Number(sc.lip[fi * 2 + 1] || 0) / 9;
+    }
+    const mainSpeaks = sc.speaker !== 'character2' || !pip2El;
     // Pip (regenerated per frame: pose/expression/blink/bob are pure f(t))
     const pipWrap = el.querySelector('.pip-wrap');
     if (pipWrap) {
       const size = pipWrap.offsetWidth || (pipWrap.classList.contains('story-pip') ? 520 : 430);
-      pipWrap.innerHTML = CHAR(sc.character, { pose: sc.pose, expression: sc.expression, t: local, size });
+      pipWrap.innerHTML = CHAR(sc.character, { pose: sc.pose, expression: sc.expression, t: local, size,
+        mouthViseme: mainSpeaks ? lipViseme : null, mouthOpen: mainSpeaks ? lipOpen : 0 });
       if (el.classList.contains('dz-variant')) { /* design CSS places the character */ }
       else if (pipWrap.dataset.walk === '1') {
         const span = sc.end - sc.start;
@@ -453,11 +551,86 @@ function renderSceneContents(idx, local) {
       const enter = easeBack(local / 0.55);
       pipWrap.style.opacity = clamp01(enter);
     }
-    const pip2 = el.querySelector('.pip-wrap2');
+    const pip2 = pip2El;
     if (pip2) {
-      pip2.innerHTML = CHAR(sc.character2 || sc.character, { pose: sc.pose === 'point' ? 'wave' : 'point', expression: 'grin', t: local, size: pip2.offsetWidth || 440 });
+      pip2.innerHTML = CHAR(sc.character2 || sc.character, { pose: sc.pose === 'point' ? 'wave' : 'point', expression: 'grin', t: local, size: pip2.offsetWidth || 440,
+        mouthViseme: mainSpeaks ? null : lipViseme, mouthOpen: mainSpeaks ? 0 : lipOpen });
       pip2.style.opacity = clamp01(easeBack(local / 0.55));
     }
+}
+
+// Real media: Ken Burns motion, slideshow transitions, deterministic
+// video seek. Returns a promise when a video seek is in flight so
+// frame capture waits for the exact frame.
+function mediaTransform(motion, p, amount) {
+  const a = 0.05 + (amount / 100) * 0.25; // scale travel
+  const pan = 3.2 * (0.4 + amount / 100); // % travel
+  switch (motion) {
+    case "zoom-in": return "scale(" + (1 + a * p).toFixed(4) + ")";
+    case "zoom-out": return "scale(" + (1 + a * (1 - p)).toFixed(4) + ")";
+    case "pan-left": return "scale(1.16) translateX(" + (pan * (0.5 - p)).toFixed(3) + "%)";
+    case "pan-right": return "scale(1.16) translateX(" + (-pan * (0.5 - p)).toFixed(3) + "%)";
+    case "pan-up": return "scale(1.16) translateY(" + (pan * (0.5 - p)).toFixed(3) + "%)";
+    case "pan-down": return "scale(1.16) translateY(" + (-pan * (0.5 - p)).toFixed(3) + "%)";
+    case "zoom-pan-left": return "scale(" + (1.08 + a * p).toFixed(4) + ") translateX(" + (pan * 0.7 * (0.5 - p)).toFixed(3) + "%)";
+    case "zoom-pan-right": return "scale(" + (1.08 + a * p).toFixed(4) + ") translateX(" + (-pan * 0.7 * (0.5 - p)).toFixed(3) + "%)";
+    case "drift": return "scale(" + (1.06 + a * 0.8 * p).toFixed(4) + ") translate(" + (pan * 0.6 * (0.5 - p)).toFixed(3) + "%, " + (pan * 0.45 * (p - 0.5)).toFixed(3) + "%)";
+    default: return "";
+  }
+}
+function updateMedia(idx, local) {
+  const sc = DATA.scenes[idx];
+  if (!sc.media) return null;
+  const wrap = sceneEls[idx].querySelector(".media-wrap");
+  if (!wrap) return null;
+  const dur = Math.max(0.01, sc.end - sc.start);
+  const p = clamp01(local / dur);
+  const m = sc.media;
+  if (m.kind === "slideshow") {
+    const slides = wrap.querySelectorAll(".media-slide");
+    const slideDur = m.slideSeconds || dur / Math.max(1, m.slideCount);
+    const pos = local / slideDur;
+    const cur = Math.min(m.slideCount - 1, Math.floor(pos));
+    const frac = pos - cur;
+    const fadeWin = Math.min(0.5 / slideDur, 0.45);
+    slides.forEach((img, k) => {
+      let opacity = 0, extra = "";
+      if (k === cur) {
+        opacity = 1;
+        if (m.transition === "fade" && cur > 0 && frac < fadeWin) opacity = frac / fadeWin;
+        if (m.transition === "slide" && cur > 0 && frac < fadeWin)
+          extra = " translateX(" + ((1 - frac / fadeWin) * 100).toFixed(2) + "%)";
+        if (m.transition === "zoom" && frac < fadeWin) {
+          const zp = frac / fadeWin;
+          opacity = zp; extra = " scale(" + (1.18 - 0.18 * zp).toFixed(4) + ")";
+        }
+      } else if (k === cur - 1 && m.transition === "fade" && frac < fadeWin) {
+        opacity = 1 - frac / fadeWin;
+      }
+      img.style.opacity = String(clamp01(opacity));
+      img.style.zIndex = k === cur ? "2" : "1";
+      const slideP = k === cur ? clamp01(frac) : 0;
+      img.style.transform = mediaTransform(m.motion, slideP, m.amount) + extra;
+    });
+    return null;
+  }
+  const el = wrap.querySelector(".media-el");
+  if (!el) return null;
+  el.style.transform = mediaTransform(m.motion, p, m.amount);
+  if (m.kind !== "video") return null;
+  let clipT = local * (m.speed || 1);
+  if (m.clipDuration) {
+    clipT = m.loop ? clipT % m.clipDuration
+      : Math.min(clipT, Math.max(0, m.clipDuration - 0.05));
+  }
+  if (Math.abs(el.currentTime - clipT) < 0.02 && el.readyState >= 2) return null;
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; el.removeEventListener("seeked", finish); resolve(); } };
+    el.addEventListener("seeked", finish);
+    setTimeout(finish, 900);
+    try { el.currentTime = clipT; } catch (e) { finish(); }
+  });
 }
 window.__duration = DATA.duration;
 window.__seek = function (t) {
@@ -478,6 +651,9 @@ window.__seek = function (t) {
   }
   const el = sceneEls[idx];
   renderSceneContents(idx, local);
+  const mediaPromises = [];
+  const mp = updateMedia(idx, local);
+  if (mp) mediaPromises.push(mp);
   // transitions: previous scene stays visible underneath at its end state
   const trans = (scene.animations || []).find(a => {
     const d = ANIM_DEFS[a.id];
@@ -491,6 +667,8 @@ window.__seek = function (t) {
     prevEl.style.zIndex = '0'; el.style.zIndex = '1';
     renderSceneContents(idx - 1, DATA.scenes[idx - 1].end - DATA.scenes[idx - 1].start - 0.001);
     renderSceneContents(idx, local);
+    const mpPrev = updateMedia(idx - 1, DATA.scenes[idx - 1].end - DATA.scenes[idx - 1].start - 0.001);
+    if (mpPrev) mediaPromises.push(mpPrev);
   } else {
     sceneEls.forEach((n, i) => { if (i !== idx) n.classList.remove('active'); });
     el.style.zIndex = '';
@@ -598,6 +776,7 @@ window.__seek = function (t) {
         (frac * 360).toFixed(1) + 'deg, rgba(255,255,255,.22) 0deg)"><span>' + (idx + 1) + '</span></div>';
     } else reelsProgressEl.innerHTML = '';
   }
+  if (mediaPromises.length) return Promise.all(mediaPromises);
 };
 window.__seek(0);
 window.__ready = true;

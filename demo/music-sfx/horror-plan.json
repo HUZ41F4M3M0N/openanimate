@@ -1,0 +1,3 @@
+{"brand":"OpenAnimate","template":"horror","title":"Music Test — The Old House","music":"horror-dark","musicVolume":45,"speed":1.25,"scenes":[
+{"narration":"The old house had been empty for thirty years.","sfx":[{"id":"thunder","at":"start"}]},
+{"narration":"Some doors should stay closed forever.","sfx":[{"id":"heartbeat","at":"word:2"},{"id":"boom","at":"word:5"}]}]}

@@ -1,0 +1,4 @@
+{"brand":"OpenAnimate","character":"wally","character2":"pip","design":"vs-split","template":"explainer","title":"Beak Lip Sync Duo Test","voiceCast":true,"scenes":[
+{"expression":"grin","headline":"Wally speaks","narration":"Hi Pip! Only my bill moves when I am speaking.","pose":"wave","speaker":"character"},
+{"expression":"smile","headline":"Pip speaks","narration":"Correct, Wally. Now I am speaking, so only my mouth moves.","pose":"point","speaker":"character2"},
+{"expression":"happy-eyes","headline":"Wally again","narration":"Wonderful! The listener stays quiet, beak closed, with a happy smile.","pose":"celebrate","speaker":"character"}]}
