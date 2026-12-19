@@ -38,7 +38,7 @@ check("missing-engine error honest + install guidance",
 const engine = await checkRea();
 check("live REA engine", engine.available, engine.version || engine.error);
 if (engine.available) {
-  const ref = path.join(root, "demo", "reverse", "ref-listicle.mp4");
+  const ref = path.join(root, "demo", "reverse", "new-listicle.mp4");
   const r = await analyzeWithRea(ref, { question: "How is this reference video structured, scene by scene?", topic: "Inside a reference video" });
   check("video target kind + facts", r.kind === "video" && r.facts.length >= 4, r.facts[0]);
   check("REA byte-entropy evidence real", !!r.evidence && JSON.stringify(r.evidence).length > 200);

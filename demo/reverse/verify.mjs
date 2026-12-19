@@ -13,11 +13,14 @@ const check = (name, ok, detail = "") => {
   console.log(`${ok ? "✓" : "✗"} ${name}${detail ? " — " + detail : ""}`);
   if (!ok) fail++;
 };
-const CASES = [
+const ALL_CASES = [
   { file: "ref-listicle.mp4", topic: "watering houseplants", expectTemplate: ["listicle", "explainer-classic"] },
   { file: "ref-story.mp4", topic: "a lighthouse keeper", expectTemplate: ["story-classic", "explainer-classic", "listicle"] },
   { file: "ref-horror.mp4", topic: "the last train home", expectTemplate: ["horror", "story-classic"] },
 ];
+// Published installs ship new-listicle.mp4, not the large ref-*.mp4 sources.
+const CASES = ALL_CASES.filter((c) => fs.existsSync(path.join(here, c.file)));
+if (!CASES.length) CASES.push({ file: "new-listicle.mp4", topic: "watering houseplants", expectTemplate: ["listicle", "explainer-classic", "story-classic"] });
 for (const c of CASES) {
   const file = path.join(here, c.file);
   if (!fs.existsSync(file)) { check(`${c.file} exists`, false); continue; }
