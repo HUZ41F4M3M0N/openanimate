@@ -94,7 +94,7 @@ function fullEntry(x) {
   return out;
 }
 
-const server = new McpServer({ name: "openanimate", version: "5.0.0" });
+const server = new McpServer({ name: "openanimate", version: "5.0.1" });
 
 // ---- list_categories -------------------------------------------------
 server.registerTool("openanimate_list_categories", {

@@ -4,10 +4,12 @@ description: Make a finished vertical animated video (MP4, 1080x1920) from a top
 license: MIT
 compatibility: Requires Node.js 20+, FFmpeg, and internet on first run (downloads free voice model + headless Chrome). Works in Claude Code, Antigravity, Codex, Cursor and other Agent Skills tools.
 metadata:
-  version: "5.0.0"
+  version: "5.0.1"
   author: OpenAnimate contributors
 ---
 
+> Demo media note: old demo videos/sheets/samplers are not shipped (v5.0.1, keeps install light); demo scripts/plans/verifies remain and regenerate them locally.
+>
 > Human-readable guide: `OpenAnimate-Guide-v5.pdf` in this folder (beginner setup, all libraries, MCP configs).
 
 # OpenAnimate — free animation videos from a topic
@@ -253,7 +255,7 @@ Generated ids are descriptive (`animal-red-panda-scout`, `job-nurse-akosua`,
 Match character to topic (food video → kawaii family, gaming → `kub`/`pix`
 or blocky, kids story → animal family, business → profession family).
 Ask the user if they have a preference; otherwise pick one and tell them.
-Contact sheets: `demo/characters/characters-part1.png` … `part17.png`
+Contact sheets: regenerable with demo scripts (not shipped, keeps install light).
 (64 per sheet) and `characters-poses.png`
 (regenerate with `node demo/characters/make-sheets.mjs`).
 
@@ -873,8 +875,7 @@ Browse: `node scripts/list.mjs voices` (filter by language prefix, e.g.
 `voices ur`, or by engine `voices piper` / `voices espeak`). Registry:
 `scripts/lib/voice.mjs` + `scripts/lib/voice-piper.mjs` +
 `scripts/lib/voice-languages-extra.mjs` + `scripts/lib/voice-espeak.mjs`. Samples:
-`demo/voices/samples/`; test videos `demo/voices/voices-test.mp4` and
-`demo/voices/piper-test.mp4`.
+`demo/voices/samples/`; test videos regenerable with demo scripts (not shipped).
 
 Set `"voice": "<id>"` at plan level (default `af_heart`), override per
 scene with `"voice"` on a scene (dialogue between characters), or pass

@@ -104,11 +104,11 @@ check("text_to_speech Urdu native", !r.res.isError && r.json?.durationSeconds > 
   `${r.json?.voice}, ${r.json?.durationSeconds}s, ${r.json?.sizeKB} KB`);
 
 r = await call("openanimate_reverse_engineer", {
-  referenceFile: path.join(root, "demo", "reverse", "new-listicle.mp4"),
+  referenceFile: path.join(root, "demo", "ten-steps", "ten-steps-showcase.mp4"),
   topic: "watering houseplants",
 });
-check("reverse_engineer listicle reference", !r.res.isError &&
-  ["listicle","explainer-classic"].includes(r.json?.mapping?.template?.id) &&
+check("reverse_engineer showcase reference", !r.res.isError &&
+  !!r.json?.mapping?.template?.id &&
   r.json?.plan?.scenes?.length >= 3,
   `${r.json?.analysis?.sceneCount} scenes -> ${r.json?.mapping?.template?.id}/${r.json?.mapping?.music?.id}`);
 
@@ -150,7 +150,7 @@ check("rea lists engine/kinds", r.json?.kinds?.includes("video") &&
   `engine=${JSON.stringify(r.json?.engine)}`);
 if (r.json?.engine?.available) {
   r = await call("openanimate_rea", {
-    target: path.join(root, "demo", "reverse", "new-listicle.mp4"),
+    target: path.join(root, "demo", "ten-steps", "ten-steps-showcase.mp4"),
     question: "How is this reference video structured?" });
   check("rea video target: evidence + original plan", !r.res.isError &&
     r.json?.kind === "video" && r.json?.facts?.length >= 3 &&

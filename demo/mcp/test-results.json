@@ -1,10 +1,10 @@
 {
-  "when": "2026-12-21T15:56:07.659Z",
+  "when": "2026-12-21T17:50:58.863Z",
   "results": [
     {
       "name": "initialize handshake",
       "ok": true,
-      "detail": "{\"name\":\"openanimate\",\"version\":\"5.0.0\"}"
+      "detail": "{\"name\":\"openanimate\",\"version\":\"5.0.1\"}"
     },
     {
       "name": "tools/list",
@@ -59,12 +59,12 @@
     {
       "name": "text_to_speech Urdu native",
       "ok": true,
-      "detail": "piper-ur_PK-fasih, 3.22s, 151 KB"
+      "detail": "piper-ur_PK-fasih, 3.07s, 144 KB"
     },
     {
-      "name": "reverse_engineer listicle reference",
+      "name": "reverse_engineer showcase reference",
       "ok": true,
-      "detail": "8 scenes -> listicle/ads-bright"
+      "detail": "6 scenes -> horror/horror-dark"
     },
     {
       "name": "reverse_engineer rejects URL",

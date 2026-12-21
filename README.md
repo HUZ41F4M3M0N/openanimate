@@ -10,6 +10,9 @@ support the open Agent Skills (SKILL.md) format.
 
 📖 **New here? Read the [OpenAnimate Guide v5](OpenAnimate-Guide-v5.pdf)** — beginner setup, templates, reels designs, lip sync, music/SFX, real media, voices, 62 languages, editing, reverse/REA/Sculta, unlimited generation and MCP configs, step by step.
 
+
+> **Install stays light (v5.0.1):** old demo videos/sheets/samplers and superseded guides were removed from the repo (206 MB). Demo scripts, plans, verify scripts and audits remain — every sheet/video can be regenerated locally. One showcase remains: `demo/ten-steps/ten-steps-showcase.mp4`.
+
 ## What you get
 
 - **Two styles:** Explainer/List (big headlines, numbered sections,
@@ -32,9 +35,7 @@ support the open Agent Skills (SKILL.md) format.
   precedence; legacy `"explainer"`/`"story"` still mean layout only),
   scaffold a starter plan with
   `node scripts/template.mjs urdu-kahani --topic "your topic"`, and
-  browse with `node scripts/list.mjs templates [family]`. Sheet:
-  `demo/templates/templates-sheet.png`; test videos in
-  `demo/templates/out/`.
+  browse with `node scripts/list.mjs templates [family]`. Demo sheet/videos are regenerable with the demo scripts (not shipped).
 - **1,120 Reels Designs** — original short-form design recipes across
   20 families (hook-heavy, listicle, story, facts, quiz, motivational,
   comedy, horror, educational, ads, news, Urdu, kids, sports, business,
@@ -53,8 +54,7 @@ support the open Agent Skills (SKILL.md) format.
   precedence, and explicit fields (`hookText`, `captionStyle`,
   `progressStyle`, `ctaStyle`, `ctaKeyword`, `safeZone`, …) override the
   preset. Browse with `node scripts/list.mjs reels-designs [family]`.
-  Sheet: `demo/reels-designs/reels-designs-sheet.png`; test videos in
-  `demo/reels-designs/`. These are design recipes — they do not promise
+  Demo sheet/videos are regenerable with the demo scripts (not shipped). These are design recipes — they do not promise
   views, reach or any algorithm result, and safe zones are conservative
   design approximations (platform interfaces change), not official
   platform specifications.
@@ -70,8 +70,7 @@ support the open Agent Skills (SKILL.md) format.
   mascots, not 965 hand-drawn illustrations). All code-drawn, identical
   in every frame, same 7 poses / 5 expressions for each. Pick with
   `"character": "draco"` in the plan JSON (default `pip`); list every id
-  with `node scripts/list.mjs characters`. Contact sheets:
-  `demo/characters/characters-part1.png` … `part17.png` (64 per sheet).
+  with `node scripts/list.mjs characters`. Contact sheets are regenerable with the demo scripts (not shipped).
 - **Lip sync (cartoon-style, on by default)** — the speaking
   character's mouth moves with the narration: 7 viseme shapes (rest,
   slight, open, wide, round "O", teeth, teeth-on-lip for F/V) driven
@@ -158,9 +157,7 @@ support the open Agent Skills (SKILL.md) format.
   backgrounds a plan uses are embedded in its HTML. Pick with
   `"background": "corner-cafe"` in the plan JSON, per plan or per scene;
   omit it for the default stage; list ids with
-  `node scripts/list.mjs backgrounds`. See
-  `demo/backgrounds/backgrounds-part1.png` … `part30.png` (36 per sheet)
-  and `demo/backgrounds/backgrounds-compose.png`.
+  `node scripts/list.mjs backgrounds`. Contact/compose sheets are regenerable with the demo scripts (not shipped).
 - **1,050 original designs** — layout/composition for every scene:
   character left/right/centre/close-up/corner/peek/duo presenter,
   speech/chat/podcast dialogue, checklist/quiz/poll/fact/tip cards,
@@ -174,9 +171,7 @@ support the open Agent Skills (SKILL.md) format.
   repeat within a family). Pick with `"design": "quiz-card"` in the
   plan JSON, per plan or per scene; omit it for the classic look. Duo
   designs take a `"character2"`. List ids with
-  `node scripts/list.mjs designs`. See
-  `demo/designs/designs-part1.png` … `part30.png` (36 per sheet) and
-  `demo/designs/designs-compose.png`.
+  `node scripts/list.mjs designs`. Contact/compose sheets are regenerable with the demo scripts (not shipped).
 - **1,050 original themes** — colour palette + font mood + gradient
   style + panel treatment + caption colours for the whole video:
   120 hand-built core themes (dark premium, light clean, bold viral,
@@ -192,8 +187,7 @@ support the open Agent Skills (SKILL.md) format.
   omit it for the original indigo/amber/mint look. Every theme is
   contrast-checked (text ≥ 4.5:1, accent words ≥ 3.2:1) so headlines
   and captions stay readable. List ids with
-  `node scripts/list.mjs themes`. See `demo/themes/themes-part1.png` …
-  `part30.png` and `demo/themes/themes-compose.png`.
+  `node scripts/list.mjs themes`. Sheets are regenerable with the demo scripts (not shipped).
 - **1,056 original styles** — the drawing look over the whole scene:
   110 hand-built core styles (ink outlines, hand-drawn, paint, print,
   pixel/retro, material, glow/glass, photo/film, poster,
@@ -211,9 +205,8 @@ support the open Agent Skills (SKILL.md) format.
   in the plan JSON, per plan or per scene (older plans' `"style":
   "explainer"|"story"` template choice still works; use `"template"`
   alongside a drawing style). Captions stay readable in every style.
-  List ids with `node scripts/list.mjs styles`. See
-  `demo/styles/styles-part1.png` … `part30.png` and
-  `demo/styles/styles-compose.png`.
+  List ids with `node scripts/list.mjs styles`. Sheets are
+  regenerable with the demo scripts (not shipped).
 - **1,051 original shapes** — 117 core shapes plus 934 generated
   family shapes: decorative vector elements placed in the scene,
   behind character/text/captions. Families: geometry (100), stars
@@ -234,9 +227,7 @@ support the open Agent Skills (SKILL.md) format.
   `top-right`, `bottom-left`, `bottom-right`, `left`, `right`, `top`,
   `bottom`, `center-behind`; sizes `xs|s|m|l|xl` or pixels. Shapes
   take the theme accent colours by default and drift gently. See
-  `demo/shapes/shapes-part1.png` … `part30.png` and
-  `demo/shapes/shapes-compose.png`; test video
-  `demo/shapes/shapes-1051-test.mp4`.
+  Sheets/test video are regenerable with the demo scripts (not shipped).
 - **1,063 original animations** — how everything moves, as a pure
   function of scene time (deterministic frame capture): entrances
   (pop, bounce, elastic, flip, wipe…), exits, emphasis loops
@@ -257,9 +248,7 @@ support the open Agent Skills (SKILL.md) format.
   text generators, transition/camera generators, particle glyph ×
   motion effects), not hand-choreographed one by one; browse with
   `node scripts/list.mjs animations`. See
-  `demo/animations/animations-part1.png` … `part54.png` and
-  `demo/animations/animations-compose.png`; test video
-  `demo/animations/animations-1063-test.mp4`.
+  Sheets/test video are regenerable with the demo scripts (not shipped).
 - **248 free local voices** (224 natural incl. 2 original signature blends + 24 robotic fallback), selectable per plan or per scene
   (`node scripts/list.mjs voices`), caption timing from measured
   speech: 54 Kokoro-82M voices (Apache-2.0; American/British English,
