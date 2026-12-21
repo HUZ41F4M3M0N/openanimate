@@ -676,6 +676,35 @@ import { ESPEAK_VOICES } from "./voice-espeak.mjs";
 export const PIPER_VOICES = [...PIPER_BASE_VOICES, ...ACCENT_EXTRA_VOICES];
 // Kokoro entries predate the engine field; stamp it here.
 for (const v of KOKORO_VOICES) { v.engine = "kokoro"; v.license = "Apache-2.0"; }
+
+// Signature voices (Mouth step, 2026-12-21): original identities made
+// by blending Kokoro style vectors (Apache-2.0 code + weights; no real
+// person cloned or imitated). The blend recipe is frozen here so the
+// same voice is reproducible across videos/machines: same engine,
+// same component voices, same ratios. English narration; Kokoro has
+// no Urdu and weak Hindi — Urdu signature narration stays on the
+// Fasih/Aegis-based presets (licence chain flagged, demo/mouth/audit.md),
+// honestly a related voice, not literally the same speaker.
+export const SIGNATURE_VOICES = [
+  {
+    id: "signature-female",
+    name: "Noor — OpenAnimate signature female (original blend)",
+    language: "English", languageCode: "en-US", accent: "American",
+    gender: "female", grade: "A", traits: "warm, energetic signature narrator",
+    family: "signature", engine: "kokoro-signature", license: "Apache-2.0",
+    blend: [["af_heart", 0.5], ["af_bella", 0.3], ["bf_emma", 0.2]],
+    recommendedUse: "consistent signature narration across a channel/series",
+  },
+  {
+    id: "signature-male",
+    name: "Rayan — OpenAnimate signature male (original blend)",
+    language: "English", languageCode: "en-US", accent: "American",
+    gender: "male", grade: "C+", traits: "steady signature narrator",
+    family: "signature", engine: "kokoro-signature", license: "Apache-2.0",
+    blend: [["am_fenrir", 0.45], ["am_puck", 0.3], ["am_michael", 0.25]],
+    recommendedUse: "consistent signature narration across a channel/series",
+  },
+];
 // Japanese voice data credits (Step 5 audit, 2026-12-18): jf_gongitsune,
 // jf_nezumi, jf_tebukuro and jm_kumo derive from Koniwa "tnc" data,
 // CC BY 3.0 — attribution required (recorded here and in README/SKILL
@@ -685,7 +714,7 @@ for (const v of KOKORO_VOICES) { v.engine = "kokoro"; v.license = "Apache-2.0"; 
 // eSpeak robotic fallback voices (2026-12-19) join VOICES only — never
 // PIPER_VOICES, whose license allowlist they would fail (GPL optional
 // component, labelled robotic-fallback; see voice-espeak.mjs).
-export const VOICES = [...KOKORO_VOICES, ...PIPER_VOICES, ...LANGUAGE_EXTRA_VOICES, ...ESPEAK_VOICES];
+export const VOICES = [...KOKORO_VOICES, ...SIGNATURE_VOICES, ...PIPER_VOICES, ...LANGUAGE_EXTRA_VOICES, ...ESPEAK_VOICES];
 
 export const DEFAULT_VOICE = "af_heart";
 
@@ -702,7 +731,7 @@ const GRADE_TIER = { A: "studio", "A-": "studio", "B-": "studio",
 export const TIER_RANK = { studio: 3, good: 2, basic: 1, robotic: 0 };
 for (const v of VOICES) {
   if (v.engine === "espeak") v.qualityTier = "robotic";
-  else if (v.engine === "kokoro")
+  else if (v.engine === "kokoro" || v.engine === "kokoro-signature")
     v.qualityTier = v.grade ? (GRADE_TIER[v.grade] || "good") : "good";
   else if (v.engine === "piper")
     v.qualityTier = ["low", "x_low"].includes(v.quality) ? "basic" : "good";

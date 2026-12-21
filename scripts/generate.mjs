@@ -43,8 +43,10 @@ Routes (pick one):
 
 Length (prompt/reference): --duration seconds | --scenes n | --long
   No upper limit. Default is a 6-scene reel; --long is ~3 minutes (28 scenes).
-Voice: --transcript file.txt for word captions (without it, captions
-  show scene headlines only — speech is never faked/transcribed).
+Voice: --transcript file.txt for word captions. Without it, Ears
+  (whisper.cpp companion, if downloaded) auto-transcribes a draft for
+  captions; --no-transcribe opts out. Without either, captions show
+  scene headlines only — speech is never faked.
 Media on any route: --photo img.jpg | --video clip.mp4
 Style: --language en|ur --seed text --template id --reels-design id
        --character id --music id|--no-music --title "My title"
@@ -69,7 +71,7 @@ const FLAGS = ["--prompt", "--message", "--message-file", "--voice",
   "--fps", "--chunk-scenes", "--max-chunks"];
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
-  if (["--long", "--no-music", "--no-render", "--fresh"].includes(a)) opt[a] = true;
+  if (["--long", "--no-music", "--no-render", "--fresh", "--no-transcribe"].includes(a)) opt[a] = true;
   else if (FLAGS.includes(a)) {
     if (i + 1 >= args.length) { console.error(`${a} needs a value`); process.exit(2); }
     opt[a] = args[++i];
@@ -116,12 +118,33 @@ try {
     const segDir = ensureDir(path.join(outDir, "work", "voice-segments"));
     const extracted = await extractVoiceSegments(opt["--voice"], segments, segDir);
     sceneAudioFiles = extracted.map((s) => ({ file: s.file, duration: s.duration }));
-    const transcript = opt["--transcript"]
+    let transcript = opt["--transcript"]
       ? fs.readFileSync(opt["--transcript"], "utf8") : null;
-    plan = voicePlan({ segments: extracted, transcript,
+    let transcriptSource = transcript ? "file" : null;
+    if (!transcript && !opt["--no-transcribe"]) {
+      // Ears: auto-transcribe for captions when the whisper.cpp
+      // companion is installed; graceful headline-only fallback.
+      try {
+        const { checkEars, transcribe } = await import("./lib/ears.mjs");
+        const earsLang = ["ur", "hi", "en"].includes(opt["--language"])
+          ? opt["--language"] : "auto";
+        if ((await checkEars()).available) {
+          const { result } = await transcribe(opt["--voice"],
+            { language: earsLang, outDir: path.join(outDir, "work", "ears") });
+          if (result.text) {
+            transcript = result.text;
+            transcriptSource = "ears";
+            console.log(`[openanimate-generate] Ears transcribed your recording (${result.language}, ${result.words.length} words, draft — correct in plan): ${result.text.slice(0, 120)}`);
+          }
+        }
+      } catch (e) {
+        console.log(`[openanimate-generate] Ears auto-transcribe unavailable (${e.message}) — headline captions only.`);
+      }
+    }
+    plan = voicePlan({ segments: extracted, transcript, transcriptSource,
       title: opt["--title"], ...common });
     if (!transcript)
-      console.log("[openanimate-generate] no transcript: captions will show scene headlines only (speech is not transcribed or faked). Add --transcript file.txt for word captions.");
+      console.log("[openanimate-generate] no transcript: captions will show scene headlines only (speech is not transcribed or faked). Add --transcript file.txt, or run `node scripts/ears.mjs --download` once for auto captions.");
   } else if (route === "rea") {
     const r = await analyzeWithRea(opt["--rea"], {
       question: opt["--question"] || "", topic: opt["--topic"] || opt["--title"] });

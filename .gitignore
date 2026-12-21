@@ -106,3 +106,8 @@ demo/voice-quality/voice-quality-round2-test.mp4
 !demo/reverse/analysis-*/report.md
 !demo/sculta-original/examples/
 !demo/sculta-original/examples/*.sculta
+!demo/eyes/eyes-proof.mp4
+!demo/ears/ears-proof.mp4
+!demo/mouth/mouth-proof.mp4
+
+!demo/ten-steps/ten-steps-showcase.mp4

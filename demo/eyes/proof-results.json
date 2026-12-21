@@ -1,0 +1,216 @@
+{
+  "engine": {
+    "available": true,
+    "version": "version: 1.2.0-dev (build 13565, commit 223a76a1f)"
+  },
+  "mode": "both",
+  "runs": [
+    {
+      "label": "reference",
+      "source": "ref-listicle.mp4",
+      "durationSeconds": 17.3,
+      "framesScanned": 519,
+      "scanSeconds": 2.89,
+      "cuts": [
+        {
+          "time": 8.53,
+          "score": 32.2
+        },
+        {
+          "time": 13.07,
+          "score": 18.8
+        }
+      ],
+      "captionChanges": [
+        {
+          "time": 4.03,
+          "score": 18.7
+        },
+        {
+          "time": 6.57,
+          "score": 14.4
+        },
+        {
+          "time": 10.77,
+          "score": 13
+        }
+      ],
+      "keyframes": 13,
+      "issues": [],
+      "totalSeconds": 134.36,
+      "understanding": [
+        {
+          "image": "contact-sheet-1.jpg",
+          "times": [
+            0.1,
+            0.5,
+            2.5,
+            4.13,
+            6.67,
+            8.5,
+            8.68,
+            10.87,
+            12.5
+          ],
+          "seconds": 64.2,
+          "label": "AI-guess (small local model, verify before trusting)",
+          "result": {
+            "summary": "The video shows a sequence of steps involving mistakes, energy drain, screen issues, and support for chairs. It highlights the progression from errors to solutions.",
+            "visibleText": [
+              "00:00.100.110 - tailor",
+              "00:00.500.500 - 1",
+              "00:00.250.500 - 3 desk mistakes",
+              "00:00.413 - tail.2",
+              "00:00.667.67 - screen too low",
+              "00:00.868.67 - Question (Part 2)",
+              "00:00.108.67 - Chair with no support",
+              "00:00.125.0 - no back support"
+            ],
+            "changes": "The video starts with mistakes and then addresses them by draining energy, adjusting screen height, providing chair support to ensure stability.",
+            "issues": [
+              "Visual inconsistencies in the steps are present",
+              "Some text is partially obscured or unclear"
+            ]
+          }
+        },
+        {
+          "image": "contact-sheet-2.jpg",
+          "times": [
+            13.22,
+            14.5,
+            15.5,
+            17.1
+          ],
+          "seconds": 57.6,
+          "label": "AI-guess (small local model, verify before trusting)",
+          "result": {
+            "summary": "The video shows a sequence of animated frames with characters and text, indicating different stages or tasks. The visual content changes across timestamps, suggesting progression through an interactive or educational process.",
+            "visibleText": [
+              "13.223",
+              "00:00:13.233",
+              "4   Point 3",
+              "Fix one today",
+              "14.500",
+              "00:00:14.500",
+              "Fix one today",
+              "4   Point 3"
+            ],
+            "changes": "The timestamps and text indicate a sequence of steps or tasks, with the content changing from 'fix one today' to 'save this for later', suggesting progression through an interactive activity.",
+            "issues": [
+              "Slight visual blurring in some frames",
+              "Inconsistent color schemes between different sections"
+            ]
+          }
+        }
+      ],
+      "modelError": null
+    },
+    {
+      "label": "created",
+      "source": "new-listicle.mp4",
+      "durationSeconds": 21.73,
+      "framesScanned": 652,
+      "scanSeconds": 3.25,
+      "cuts": [
+        {
+          "time": 4,
+          "score": 17.1
+        },
+        {
+          "time": 8.8,
+          "score": 35.7
+        },
+        {
+          "time": 13.6,
+          "score": 22.6
+        }
+      ],
+      "captionChanges": [],
+      "keyframes": 16,
+      "issues": [
+        {
+          "kind": "frozen",
+          "start": 7.27,
+          "end": 8.47,
+          "seconds": 1.2,
+          "detail": "picture frozen (frame-diff ~0) for 1.2s — intentional hold or stuck render?"
+        },
+        {
+          "kind": "frozen",
+          "start": 16.8,
+          "end": 18.03,
+          "seconds": 1.23,
+          "detail": "picture frozen (frame-diff ~0) for 1.23s — intentional hold or stuck render?"
+        }
+      ],
+      "totalSeconds": 134.38,
+      "understanding": [
+        {
+          "image": "contact-sheet-1.jpg",
+          "times": [
+            0.1,
+            0.5,
+            2.5,
+            4.15,
+            4.5,
+            6.5,
+            8.5,
+            8.95,
+            9.5
+          ],
+          "seconds": 61.4,
+          "label": "AI-guess (small local model, verify before trusting)",
+          "result": {
+            "summary": "The video illustrates a series of steps and considerations for water gardening, highlighting mistakes to avoid. Visuals show tools like scissors and plants with text indicating actions or warnings.",
+            "visibleText": [
+              "0.1: The truth about watering houseplants",
+              "0.5: The truth about watering houseplants",
+              "2.5: Watering houseplants",
+              "4.15: Three watering mistakes that",
+              "4.5: watering mistakes that",
+              "6.5: hurt houseplants.",
+              "8.5: Check the soil first.",
+              "9.5: Drainage matters"
+            ],
+            "changes": "The video progresses through different stages of water gardening, emphasizing correct actions and warnings against common mistakes such as not checking the soil or neglecting drainage.",
+            "issues": [
+              "Visuals are somewhat simplistic with minimal detail",
+              "Text is clear but lacks context for complex processes"
+            ]
+          }
+        },
+        {
+          "image": "contact-sheet-2.jpg",
+          "times": [
+            11.5,
+            13.5,
+            13.75,
+            15.5,
+            17.5,
+            19.5,
+            21.53
+          ],
+          "seconds": 58.3,
+          "label": "AI-guess (small local model, verify before trusting)",
+          "result": {
+            "summary": "The video shows a sequence of animated steps for 'Drainage matters' and 'drain, check, then water.' The visual elements include targets, plants, and text instructions. Over time, the focus shifts from drainage to checking and watering.",
+            "visibleText": [
+              "Drainage matters",
+              "drainage the roots.",
+              "check, drain, water.",
+              "Light, then water.",
+              "Check then, drain, water. (Save this for later)",
+              "Your plants will thank"
+            ],
+            "changes": "The sequence progresses from focusing on drainage to checking and watering, with visual elements like targets and plant illustrations changing accordingly.",
+            "issues": [
+              "Slight blurriness in some frames",
+              "Progressive shift of focus"
+            ]
+          }
+        }
+      ],
+      "modelError": null
+    }
+  ]
+}

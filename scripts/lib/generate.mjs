@@ -357,8 +357,8 @@ export async function extractVoiceSegments(file, segments, outDir) {
   return files;
 }
 
-export function voicePlan({ segments, transcript, title, seed = "", template,
-  reelsDesign, character, music, language } = {}) {
+export function voicePlan({ segments, transcript, transcriptSource = null,
+  title, seed = "", template, reelsDesign, character, music, language } = {}) {
   const style = pickStyle(title || "voice message", seed);
   const totalDur = segments.reduce((a, s) => a + (s.duration ?? (s.end - s.start)), 0);
   let texts = null;
@@ -389,7 +389,8 @@ export function voicePlan({ segments, transcript, title, seed = "", template,
       headline: texts ? texts[i].split(/\s+/).slice(0, 4).join(" ") : `Part ${i + 1}`,
       label: `Part ${i + 1}`,
       // With a transcript: real captions. Without: headline-only
-      // captions — transcription is NOT faked (no bundled local STT).
+      // captions — transcription is never faked; Ears (whisper.cpp,
+      // external companion) supplies a draft transcript when installed.
       narration: texts ? texts[i] : `Part ${i + 1}`,
       pose: POSES[i % POSES.length],
       expression: EXPRESSIONS[i % EXPRESSIONS.length],
@@ -397,8 +398,10 @@ export function voicePlan({ segments, transcript, title, seed = "", template,
     _generate: { route: "voice", scenes: segments.length,
       transcript: !!texts,
       note: texts
-        ? "Your recording is the narration; captions from your transcript, split by scene duration."
-        : "Your recording is the narration. No transcript supplied, so captions show scene headlines only — speech was NOT transcribed or faked. Add --transcript file.txt for word captions." },
+        ? transcriptSource === "ears"
+          ? "Your recording is the narration; captions from Ears (whisper.cpp draft transcript — correct mistakes in the plan). Split by scene duration."
+          : "Your recording is the narration; captions from your transcript, split by scene duration."
+        : "Your recording is the narration. No transcript supplied and Ears not available, so captions show scene headlines only — speech was NOT transcribed or faked. Add --transcript file.txt, or run `node scripts/ears.mjs --download` once for auto captions." },
   };
 }
 

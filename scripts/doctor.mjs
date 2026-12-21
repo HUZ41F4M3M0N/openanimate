@@ -10,6 +10,15 @@ import { MEDIA_LAYOUTS } from "./lib/media.mjs";
 import { findSculta, loadSculta, scultaPresetIds, SCULTA_PRESETS } from "./lib/sculta.mjs";
 import { checkScultaOriginal } from "./lib/sculta-original.mjs";
 import { checkRea } from "./lib/rea.mjs";
+import { checkEyes } from "./lib/eyes.mjs";
+import { checkEars } from "./lib/ears.mjs";
+import { checkMouth } from "./lib/mouth.mjs";
+import { checkBrain } from "./lib/brain.mjs";
+import { checkRealSounds } from "./lib/real-sounds.mjs";
+import { checkRomanUrdu } from "./lib/roman-urdu.mjs";
+import { checkKaraoke } from "./lib/karaoke.mjs";
+import { checkAssets } from "./lib/assets.mjs";
+import { checkDataScenes } from "./lib/data-scenes.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 let ok = true;
@@ -86,6 +95,36 @@ try {
   console.log(rea.available
     ? `✓ official REA (morluto/rea): ${rea.version} via ${rea.via} (JS/Electron + artifact evidence; native decompile needs Ghidra/Hopper/IDA provider; video content not analyzable by REA)`
     : `○ official REA not available yet (optional; first run downloads free npm rea-agents — needs internet once, or set OPENANIMATE_REA_BIN)`);
+}
+{
+  const eyes = await checkEyes();
+  console.log(eyes.available
+    ? `✓ Eyes local vision: ${eyes.version} + MiniCPM-V 4.6 (Apache-2.0, external in ~/.cache/openanimate/eyes)`
+    : `○ Eyes local vision model not downloaded yet (optional; host mode needs no download — run node scripts/eyes.mjs --download, ~1.6 GB free)`);
+}
+{
+  const ears = await checkEars();
+  console.log(ears.available
+    ? `✓ Ears hearing: ${ears.version} + Whisper small (MIT, external in ~/.cache/openanimate/ears; Urdu/Hindi/English draft transcripts)`
+    : `○ Ears companion not downloaded yet (optional; run node scripts/ears.mjs --download — free, ~190 MB model + source build)`);
+}
+{
+  const mouth = checkMouth();
+  console.log(mouth.available
+    ? `✓ Mouth signature voices + phoneme lip sync: ${mouth.detail}`
+    : `○ Mouth: ${mouth.detail} (signature-female/signature-male original Kokoro blends)`);
+}
+{
+  const brain = checkBrain();
+  console.log(`${brain.available ? "✓" : "○"} Brain local LLM: ${brain.detail}`);
+  console.log(`✓ Real sounds: ${checkRealSounds().detail}`);
+  console.log(`✓ Roman Urdu bridge: ${checkRomanUrdu().detail}`);
+  const karaoke = await checkKaraoke();
+  console.log(`${karaoke.available ? "✓" : "○"} Karaoke captions: ${karaoke.detail}`);
+  console.log(`✓ Assets: ${(await checkAssets()).detail || "icons/fonts/CC0 avatars ready"}`);
+  console.log(`✓ Data scenes: ${(await checkDataScenes()).detail || "chart/diagram/code ready"}`);
+  console.log("✓ Scene extras: Anime.js motion, ECharts charts, Mermaid diagrams, code reveal, Three.js 3D (optional deps, deterministic seek)");
+  console.log("✓ Install/publish pack: skills metadata, MCP registry file (not submitted), pixelmatch visual QA, YouTube upload opt-in dry-run");
 }
 console.log(`✓ media layouts: ${MEDIA_LAYOUTS.length} real photo/video presets (photos, clips, slideshows; remote media cached in ~/.cache/openanimate/media)`);
 console.log("✓ generate: prompt/message/voice/reference/rea routes, unlimited length (chunked render + resume manifest)");

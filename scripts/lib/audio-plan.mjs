@@ -43,7 +43,10 @@ export function audioPlanErrors(plan) {
     list.forEach((cue, i) => {
       const c = typeof cue === "string" ? { id: cue } : cue;
       if (!c || typeof c !== "object") { errors.push(`${label}[${i}] must be an sfx id or {id, at, volume}`); return; }
-      if (!c.id || !isValidSfx(c.id)) errors.push(`${label}[${i}]: ${sfxError(c.id)}`);
+      if (c.real !== undefined) {
+        if (typeof c.real !== "string" || !c.real.trim())
+          errors.push(`${label}[${i}].real must be a non-empty Wikimedia CC0 sound query/id`);
+      } else if (!c.id || !isValidSfx(c.id)) errors.push(`${label}[${i}]: ${sfxError(c.id)}`);
       const at = c.at ?? "start";
       if (!(at === "start" || at === "end" || isNum(at) || /^word:\d+$/.test(String(at))))
         errors.push(`${label}[${i}].at must be "start", "end", seconds (number), or "word:n"`);
@@ -119,7 +122,7 @@ export function resolveAudioPlan(plan, timeline, cli = {}) {
     const planCues = Array.isArray(plan.sfx) ? plan.sfx : [];
     for (const cue of planCues) {
       const c = typeof cue === "string" ? { id: cue } : cue;
-      cues.push({ id: c.id, at: typeof c.at === "number" ? c.at : 0,
+      cues.push({ id: c.id || `real:${c.real}`, real: c.real, at: typeof c.at === "number" ? c.at : 0,
         volume: c.volume, source: "plan" });
     }
     // Scene explicit cues.
@@ -128,7 +131,7 @@ export function resolveAudioPlan(plan, timeline, cli = {}) {
       const list = typeof s.sfx === "string" ? [s.sfx] : s.sfx;
       for (const cue of list) {
         const c = typeof cue === "string" ? { id: cue } : cue;
-        cues.push({ id: c.id, at: cueTime(c.at, timeline.scenes[i]),
+        cues.push({ id: c.id || `real:${c.real}`, real: c.real, at: cueTime(c.at, timeline.scenes[i]),
           volume: c.volume, source: "scene", sceneIndex: i,
           sceneSfxVolume: s.sfxVolume });
       }

@@ -9,19 +9,24 @@ over stdio and renders exactly like the skill scripts.
 
 | Tool | What it does |
 |---|---|
-| `openanimate_list_categories` | Counts + families for all 19 libraries (20,981 presets) |
+| `openanimate_list_categories` | Counts + families for all 19 libraries (20,983 presets) |
 | `openanimate_search_presets` | Search a category by text/family, paged small results |
 | `openanimate_get_preset` | Full details of one preset by category + id |
 | `openanimate_scaffold_plan` | Template + topic (+ optional reels design) → starter plan JSON |
 | `openanimate_validate_plan` | Validate a plan before rendering, errors with fix hints |
 | `openanimate_create_video` | Render a 1080×1920 MP4 + captions (plan JSON, or topic + template + scenes) |
-| `openanimate_text_to_speech` | Speech to a local `.wav` (246 voices, 62 languages: 50 natural native + 12 eSpeak robotic-fallback) |
+| `openanimate_text_to_speech` | Speech to a local `.wav` (248 voices, 62 languages: 50 natural native + 12 eSpeak robotic-fallback) |
 | `openanimate_edit_video` | Apply edit ops to a plan, incremental re-render (only changed scenes) |
 | `openanimate_reverse_engineer` | Reference video/image style+structure → original scaffold plan (never copies assets/text) |
 | `openanimate_sculta` | Sculta 3D preset/recipe → looping MP4 + transparent PNG sequence + scene snippet (no args: list presets/animations/placements + install state). Needs the separate free Sculta companion (`OPENANIMATE_SCULTA_PATH` or `../sculta`), not bundled yet |
 | `openanimate_sculta3d` | ORIGINAL Sculta (wrong-nebula/sculta, GPL-3.0 external via free `npx -y sculta-3d`, never bundled) example/script/scriptFile → GLB + studio view PNGs + looping MP4 + scene snippet (no args: list examples/views + engine check) |
-| `openanimate_generate_video` | Prompt / message / voice recording / reference / REA target → unlimited-length video (chunked render + resume manifest; voice captions need a transcript, never faked) |
+| `openanimate_generate_video` | Prompt / message / voice recording / reference / REA target → unlimited-length video (chunked render + resume manifest; voice captions from transcript file or Ears auto-transcribe, never faked) |
 | `openanimate_rea` | Official REA (morluto/rea, MIT external via free `npx -y rea-agents`) target + question → evidence facts/limitations + original explainer plan (no args: engine check). Lawful use only; native decompile needs Ghidra/Hopper/IDA; REA cannot analyze video content — video targets add OpenAnimate video reverse, labelled |
+| `openanimate_eyes` | See a video frame by frame: every-frame deterministic scan (cuts, black/freeze/flash, caption changes) + timestamped keyframe contact sheets. mode=host (default, zero download): sheets handed to the host AI to view; mode=local: MiniCPM-V 4.6 (Apache-2.0) via llama.cpp (MIT), external companion in ~/.cache/openanimate/eyes, never bundled; purpose=self-qa; drill re-samples a range densely. AI output is an AI-guess with timestamps (no args: companion check) |
+| `openanimate_ears` | Hear speech: local audio/video → transcript + word timestamps + SRT/VTT/JSON (Urdu/Hindi/English). whisper.cpp (MIT code + weights) + Silero VAD (MIT), external companion in ~/.cache/openanimate/ears, never bundled; language ur/hi/en forces the script (auto can return Urdu in Devanagari); Urdu/Hindi draft quality — correct before publishing; Roman Urdu not produced (no args: companion check) |
+| `openanimate_brain` | Local LLM (node-llama-cpp MIT + Qwen3-4B Apache-2.0, external ~2.5 GB) topic → editable scene-plan draft; no topic = check/download |
+| `openanimate_real_sounds` | Wikimedia Commons CC0/public-domain real recordings, licence-checked, cached + credits; cue {real:"bell"} |
+| `openanimate_roman_urdu` | Roman Urdu ↔ Urdu script + IndicTrans2 translation draft (companion when installed) |
 | `openanimate_doctor` | Health check: Node, FFmpeg, packages, disk, counts, Sculta companion |
 
 Typical flow an AI tool follows: `list_categories` → `search_presets`
@@ -107,7 +112,7 @@ args = ["/path/to/openanimate/mcp/server.mjs"]
   "mcpServers": {
     "openanimate": {
       "command": "npx",
-      "args": ["-y", "--package=github:Usman009990/openanimate", "openanimate-mcp"]
+      "args": ["-y", "--package=github:HUZ41F4M3M0N/openanimate", "openanimate-mcp"]
     }
   }
 }

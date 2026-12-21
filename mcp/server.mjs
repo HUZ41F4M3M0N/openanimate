@@ -43,6 +43,12 @@ import { SCULTA_PRESETS, SCULTA_ANIMATIONS, SCULTA_PLACEMENTS, findSculta,
 import { SCULTA3D_EXAMPLE_IDS, SCULTA3D_VIEWS, SCULTA3D_ANIMATIONS,
   checkScultaOriginal, sceneSculta3dConfig, renderSculta3dClip } from "../scripts/lib/sculta-original.mjs";
 import { analyzeWithRea, checkRea, REA_KINDS } from "../scripts/lib/rea.mjs";
+import { eyesAnalyze, checkEyes, EYES_MODES } from "../scripts/lib/eyes.mjs";
+import { transcribe as earsTranscribe, checkEars, EARS_LANGUAGES, EARS_MODELS } from "../scripts/lib/ears.mjs";
+import { brainPlan, checkBrain, downloadBrain } from "../scripts/lib/brain.mjs";
+import { ensureRealSound, searchCommons, checkRealSounds, REAL_SOUND_QUERIES } from "../scripts/lib/real-sounds.mjs";
+import { romanToUrdu, urduToRoman, translateIndic, checkRomanUrdu } from "../scripts/lib/roman-urdu.mjs";
+import { checkKaraoke } from "../scripts/lib/karaoke.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const log = (...a) => console.error("[openanimate-mcp]", ...a);
@@ -88,7 +94,7 @@ function fullEntry(x) {
   return out;
 }
 
-const server = new McpServer({ name: "openanimate", version: "4.0.1" });
+const server = new McpServer({ name: "openanimate", version: "5.0.0" });
 
 // ---- list_categories -------------------------------------------------
 server.registerTool("openanimate_list_categories", {
@@ -256,7 +262,7 @@ server.registerTool("openanimate_create_video", {
     accent: z.string().optional().describe("Accent preset id, e.g. 'british', 'pakistani-urdu'"),
     tone: z.string().optional().describe("Tone preset id, e.g. 'happy', 'dramatic'"),
     controls: z.string().optional().describe("Controls preset id, e.g. 'cinema', 'tiktok-loud'"),
-    lipSync: z.boolean().optional().describe("Cartoon lip sync: speaking character's mouth moves with the narration (default true; plan/scene lipSync also works)"),
+    lipSync: z.boolean().optional().describe("Cartoon lip sync: speaking character's mouth moves with the narration — measured Kokoro phoneme durations where available (Mouth step), energy+letters otherwise (default true; plan/scene lipSync also works)"),
     music: z.union([z.string(), z.literal(false)]).optional().describe("Background music preset id (category 'music', e.g. 'happy-pop', 'urdu-kahani'), or false for none. Template plans already carry a fitting default; music is ducked under narration"),
     musicVolume: z.number().min(0).max(100).optional().describe("Music volume 0-100 (default 35)"),
     sfxVolume: z.number().min(0).max(100).optional().describe("Sound-effects volume 0-100 (default 50)"),
@@ -467,7 +473,7 @@ server.registerTool("openanimate_edit_video", {
 // ---- text_to_speech --------------------------------------------------
 server.registerTool("openanimate_text_to_speech", {
   title: "Text to speech (audio file)",
-  description: "Synthesize speech to a local .wav file with any of the 246 free voices / 62 languages (50 natural native + 12 eSpeak robotic-fallback — robotic formant synthesis, not natural voices; quality field says which). Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
+  description: "Synthesize speech to a local .wav file with any of the 248 free voices / 62 languages (50 natural native + 12 eSpeak robotic-fallback — robotic formant synthesis, not natural voices; quality field says which). Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
   inputSchema: {
     text: z.string().min(1).describe("Text to speak, in the language's native script where applicable"),
     voice: z.string().optional().describe("Base voice id, e.g. 'af_heart', 'piper-ur_PK-fasih'"),
@@ -727,7 +733,7 @@ server.registerTool("openanimate_sculta3d", {
 // ---- generate_video --------------------------------------------------
 server.registerTool("openanimate_generate_video", {
   title: "Generate a video from prompt / message / voice / reference (unlimited length)",
-  description: "Step 8 unlimited generation. Pick ONE route: prompt (topic -> auto script scaled to durationSeconds/scenes/long, no upper limit), message (user's exact words become narration, split into scenes), voiceFile (user's recording is the narration, split on pauses, lip sync from voice energy; transcriptFile for word captions — without it captions are headlines only, speech is never transcribed/faked), or referenceFile+topic (original video in the reference's measured style, nothing copied). Optional photo/video media on any route. Long renders are chunked with a resume manifest (rerun to resume). Output is OpenAnimate-style animation, NOT photoreal AI video; longer = proportionally longer render. Returns MP4 path + stats + manifest path.",
+  description: "Step 8 unlimited generation. Pick ONE route: prompt (topic -> auto script scaled to durationSeconds/scenes/long, no upper limit), message (user's exact words become narration, split into scenes), voiceFile (user's recording is the narration, split on pauses, lip sync from voice energy; transcriptFile for word captions — without it Ears (whisper.cpp, if downloaded) auto-transcribes a draft, else captions are headlines only; speech is never faked), or referenceFile+topic (original video in the reference's measured style, nothing copied). Optional photo/video media on any route. Long renders are chunked with a resume manifest (rerun to resume). Output is OpenAnimate-style animation, NOT photoreal AI video; longer = proportionally longer render. Returns MP4 path + stats + manifest path.",
   inputSchema: {
     prompt: z.string().optional().describe("Topic for the prompt route"),
     message: z.string().optional().describe("Exact words for the message route"),
@@ -874,6 +880,140 @@ server.registerTool("openanimate_rea", {
     note: "Original explainer scaffold from REA evidence. Review narration, then openanimate_create_video." });
 });
 
+
+// ---- eyes ------------------------------------------------------------
+server.registerTool("openanimate_eyes", {
+  title: "Eyes: see a video frame by frame",
+  description: "OpenAnimate Eyes: scan EVERY frame deterministically (scene cuts, black/freeze/flash, brightness, caption-band changes), select timestamped keyframes + contact sheets, and understand them. mode=host (default, zero download) returns sheet/keyframe paths + a prompt so YOU (the host AI, which can see images) open and describe them; mode=local asks MiniCPM-V 4.6 (Apache-2.0) via llama.cpp (MIT), an external companion downloaded once to ~/.cache/openanimate/eyes, never bundled; mode=both does both; deterministic skips understanding. purpose=self-qa reports deterministic issues for a video OpenAnimate created. drill re-samples a range densely (lip sync/continuity). Honest limits: AI understanding covers keyframes only and is an AI-guess with timestamps; Urdu Nastaliq reading unverified. Call with no videoFile to check the local companion.",
+  inputSchema: {
+    videoFile: z.string().optional().describe("Local video path: reference video or a video OpenAnimate created (not a URL)"),
+    mode: z.enum(EYES_MODES).default("host"),
+    purpose: z.enum(["reference", "self-qa"]).default("reference"),
+    outDir: z.string().optional().describe("Output folder for analysis.json/report.md/host-prompt.md/sheets/keyframes"),
+    maxKeyframes: z.number().int().min(4).max(36).optional(),
+    drillStart: z.number().min(0).optional(),
+    drillEnd: z.number().min(0).optional(),
+    drillFps: z.number().min(1).max(12).optional(),
+    download: z.boolean().default(false).describe("Download the local companion first (~1.6 GB free) when mode needs it"),
+  },
+}, async (input) => {
+  if (!input.videoFile) {
+    const engine = await checkEyes();
+    return text({ engine, model: "MiniCPM-V 4.6 (Apache-2.0) via llama.cpp (MIT), external, never bundled",
+      modes: EYES_MODES, cli: "node scripts/eyes.mjs <video.mp4> [--mode host|local|both] [--purpose self-qa] [--drill 4:7]",
+      note: "host mode needs no download: contact sheets are handed to the host AI to view." });
+  }
+  if (/^https?:\/\//i.test(input.videoFile))
+    return fail("give a local video file, not a URL — download it first");
+  const drill = input.drillStart != null && input.drillEnd != null
+    ? { start: input.drillStart, end: input.drillEnd, fps: input.drillFps || 6 } : null;
+  try {
+    const r = await eyesAnalyze(path.resolve(input.videoFile), {
+      mode: input.mode, purpose: input.purpose, outDir: input.outDir,
+      maxKeyframes: input.maxKeyframes, drill, download: input.download });
+    const a = r.analysis;
+    return text({
+      source: a.source, durationSeconds: a.durationSeconds,
+      framesScanned: a.deterministic.framesScanned,
+      cuts: a.deterministic.cuts, captionChanges: a.deterministic.captionChanges,
+      selfQaIssues: a.selfQaIssues, keyframes: a.keyframes,
+      contactSheets: r.files.sheets, keyframeFiles: r.files.keyframes,
+      drill: a.drill, understanding: a.understanding, modelError: a.modelError,
+      files: { analysis: r.files.analysis, report: r.files.report, hostPrompt: r.files.hostPrompt },
+      honestLimits: a.honestLimits, totalSeconds: a.totalSeconds,
+      note: input.mode === "host" || input.mode === "both"
+        ? "Open the contact sheets/keyframes and describe them per host-prompt.md, citing burned timestamps."
+        : "Understanding is an AI-guess with timestamps; deterministic issues are facts.",
+    });
+  } catch (err) { return fail(`eyes failed: ${err.message}`); }
+});
+
+// ---- ears ------------------------------------------------------------
+server.registerTool("openanimate_ears", {
+  title: "Ears: hear speech, get text + word timestamps",
+  description: "OpenAnimate Ears: transcribe a local audio/video file (voice recording, reference video narration) to text with word timestamps, SRT/VTT captions and JSON. whisper.cpp (MIT code + weights) + Silero VAD (MIT), external companion in ~/.cache/openanimate/ears, never bundled; download=true fetches/builds it once (small model ~190 MB, turbo ~574 MB). language ur/hi/en FORCES the script (auto can return Urdu in Devanagari). Honest limits: Urdu/Hindi is draft quality (~22-32% word error published) — correct before publishing; word timing caption-grade; Roman Urdu not produced; no speaker labels. Call with no file to check the companion.",
+  inputSchema: {
+    file: z.string().optional().describe("Local audio/video path (not a URL)"),
+    language: z.enum(EARS_LANGUAGES).default("auto"),
+    model: z.enum(Object.keys(EARS_MODELS)).default("small"),
+    outDir: z.string().optional().describe("Output folder for transcript.txt/captions.srt/captions.vtt/transcript.json/report.md"),
+    vad: z.boolean().default(true),
+    download: z.boolean().default(false).describe("Download/build the companion first if missing"),
+  },
+}, async (input) => {
+  if (!input.file) {
+    const engine = await checkEars({ model: input.model });
+    return text({ engine, models: EARS_MODELS,
+      cli: "node scripts/ears.mjs <file> --language ur|hi|en [--model turbo]",
+      note: "language ur/hi/en forces the script; auto can return Urdu in Devanagari." });
+  }
+  if (/^https?:\/\//i.test(input.file))
+    return fail("give a local audio/video file, not a URL — download it first");
+  try {
+    const r = await earsTranscribe(path.resolve(input.file), {
+      language: input.language, model: input.model, vad: input.vad,
+      outDir: input.outDir ? path.resolve(input.outDir) : null,
+      download: input.download });
+    return text({ ...r.result, files: r.files,
+      note: "Draft transcript — correct Urdu/Hindi mistakes before publishing captions." });
+  } catch (err) { return fail(`ears failed: ${err.message}`); }
+});
+
+
+server.registerTool("openanimate_brain", {
+  title: "Brain: local LLM topic to scene plan",
+  description: "OpenAnimate Brain: node-llama-cpp (MIT) + Qwen3-4B GGUF (Apache-2.0, ~2.5 GB external download, never bundled) writes an editable scene-plan draft from a topic, schema-enforced JSON, no API key/internet after download. Call with no topic to check/download. Honest limits: small-model draft — check facts/wording; Urdu/Hindi quality varies; template fallback works without it.",
+  inputSchema: {
+    topic: z.string().optional(),
+    language: z.enum(["en", "ur", "hi"]).default("en"),
+    scenes: z.number().int().min(3).max(8).default(5),
+    download: z.boolean().default(false),
+  },
+}, async (input) => {
+  if (!input.topic) {
+    if (input.download) { try { await downloadBrain({ log: () => {} }); } catch (e) { return fail(e.message); } }
+    return text({ engine: checkBrain(), cli: "node scripts/brain.mjs --topic \"...\" [--language ur]" });
+  }
+  try {
+    const r = await brainPlan(input.topic, { language: input.language, scenes: input.scenes });
+    validatePlan(r.plan);
+    return text({ ...r, note: "Editable draft — check facts before rendering with openanimate_create_video." });
+  } catch (err) { return fail(`brain failed: ${err.message}`); }
+});
+
+server.registerTool("openanimate_real_sounds", {
+  title: "Real sounds: Wikimedia Commons CC0 recordings",
+  description: "Fetch REAL recorded sound effects from Wikimedia Commons, CC0/public-domain ONLY (licence checked per file; CC-BY/SA/NC rejected), download-once cache + credits record. Use in plans as sfx cue {real:\"bell\", at:\"start\"} with synth fallback offline. Curated ids: " + Object.keys(REAL_SOUND_QUERIES).join(", ") + ".",
+  inputSchema: {
+    query: z.string().optional().describe("Curated id or free search query; omit to check cache"),
+    searchOnly: z.boolean().default(false),
+  },
+}, async (input) => {
+  if (!input.query) return text({ engine: checkRealSounds(), curated: REAL_SOUND_QUERIES });
+  try {
+    if (input.searchOnly) return text({ results: await searchCommons(input.query) });
+    const s = await ensureRealSound(input.query);
+    return text({ ...s, cue: { real: input.query, at: "start" } });
+  } catch (err) { return fail(`real sounds failed: ${err.message}`); }
+});
+
+server.registerTool("openanimate_roman_urdu", {
+  title: "Roman Urdu bridge + Indic translation",
+  description: "Convert Roman Urdu to Urdu script (dictionary bridge, draft-labelled; IndicXlit/IndicTrans2 MIT external companion when installed) or Urdu script back to Roman; translate en/ur/hi via IndicTrans2 companion when present (refused honestly when absent). Check output before publishing.",
+  inputSchema: {
+    text: z.string(),
+    mode: z.enum(["to-urdu", "to-roman", "translate"]).default("to-urdu"),
+    from: z.enum(["en", "ur", "hi"]).default("en"),
+    to: z.enum(["en", "ur", "hi"]).default("ur"),
+  },
+}, async (input) => {
+  try {
+    if (input.mode === "to-urdu") return text({ text: romanToUrdu(input.text), draft: true, engine: checkRomanUrdu() });
+    if (input.mode === "to-roman") return text({ text: urduToRoman(input.text), draft: true });
+    return text(await translateIndic(input.text, { from: input.from, to: input.to }));
+  } catch (err) { return fail(`roman urdu failed: ${err.message}`); }
+});
+
 // ---- doctor ----------------------------------------------------------
 server.registerTool("openanimate_doctor", {
   title: "OpenAnimate health check",
@@ -931,6 +1071,24 @@ server.registerTool("openanimate_doctor", {
         : "optional official REA not available yet — only REA analysis needs it (first run downloads free npm rea-agents)",
       ...(rea.available ? {} : { fix: "run `npx -y rea-agents --version` once with internet, or set OPENANIMATE_REA_BIN" }) });
   }
+  {
+    const eyes = await checkEyes();
+    checks.push({ name: "eyes-vision", ok: true,
+      detail: eyes.available ? `${eyes.version} + MiniCPM-V 4.6 local vision ready`
+        : "optional local vision model not downloaded yet — Eyes host mode works with no download",
+      ...(eyes.available ? {} : { fix: "run `node scripts/eyes.mjs --download` once (~1.6 GB free), or use --mode host" }) });
+  }
+  {
+    const ears = await checkEars();
+    checks.push({ name: "ears-hearing", ok: true,
+      detail: ears.available ? `${ears.version} + Whisper small ready (Urdu/Hindi/English draft transcripts)`
+        : "optional Ears companion not downloaded yet — voice route captions need a supplied transcript until then",
+      ...(ears.available ? {} : { fix: "run `node scripts/ears.mjs --download` once (free, ~190 MB model + source build)" }) });
+  }
+  checks.push({ name: "brain-llm", ok: true, detail: checkBrain().detail });
+  checks.push({ name: "real-sounds", ok: true, detail: checkRealSounds().detail });
+  checks.push({ name: "roman-urdu", ok: true, detail: checkRomanUrdu().detail });
+  checks.push({ name: "karaoke-captions", ok: true, detail: (await checkKaraoke()).detail });
   try {
     const stat = fs.statfsSync(ROOT);
     const freeGB = (stat.bavail * stat.bsize) / 1e9;
@@ -947,4 +1105,4 @@ server.registerTool("openanimate_doctor", {
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-log(`ready — ${Object.values(CATEGORIES).reduce((a, l) => a + l.length, 0)} presets, 14 tools, stdio transport`);
+log(`ready — ${Object.values(CATEGORIES).reduce((a, l) => a + l.length, 0)} presets, 19 tools, stdio transport`);

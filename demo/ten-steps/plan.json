@@ -1,0 +1,104 @@
+{
+  "brand": "OpenAnimate",
+  "captionStyle": "karaoke-ass",
+  "scenes": [
+    {
+      "expression": "grin",
+      "headline": "Ten new *superpowers*",
+      "icon": "sparkles",
+      "label": "The upgrade",
+      "motion": "stagger-rise",
+      "narration": "OpenAnimate just learned ten new tricks, and every single one is free forever.",
+      "pose": "wave",
+      "motionItems": [
+        "Real sounds",
+        "Local brain",
+        "Karaoke captions"
+      ]
+    },
+    {
+      "chart": {
+        "categories": [
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu"
+        ],
+        "kind": "bar",
+        "series": [
+          {
+            "data": [
+              3,
+              7,
+              5,
+              12
+            ],
+            "name": "Views"
+          }
+        ]
+      },
+      "expression": "smile",
+      "headline": "Charts that *grow*",
+      "label": "Step 8",
+      "narration": "Real charts grow on screen, drawn by ECharts, timed to your voice.",
+      "pose": "point"
+    },
+    {
+      "diagram": {
+        "source": "flowchart TD\n A[Topic] --> B[Script]\n B --> C[Voice]\n C --> D[Video]"
+      },
+      "expression": "smile",
+      "headline": "Diagrams, *drawn*",
+      "label": "Step 8",
+      "narration": "Diagrams draw themselves too, so any process becomes a clear story.",
+      "pose": "idle"
+    },
+    {
+      "code": {
+        "lang": "javascript",
+        "steps": [
+          "const topic = 'space'",
+          "const topic = 'space'\nconst video = animate(topic)",
+          "const topic = 'space'\nconst video = animate(topic)\nvideo.render()"
+        ]
+      },
+      "expression": "wow",
+      "headline": "Code that *moves*",
+      "label": "Step 8",
+      "narration": "Code scenes morph line by line, perfect for teaching programming.",
+      "pose": "point"
+    },
+    {
+      "expression": "wow",
+      "headline": "Real *3D* scenes",
+      "label": "Step 9",
+      "narration": "And now real three dimensional scenes spin inside your vertical video.",
+      "pose": "surprised",
+      "three": {
+        "shape": "rocket"
+      }
+    },
+    {
+      "avatar": {
+        "seed": "openanimate",
+        "style": "lorelei"
+      },
+      "cta": "Comment ANIMATE",
+      "expression": "happy-eyes",
+      "headline": "Free. *Forever.*",
+      "label": "Your move",
+      "narration": "All of it free, all of it yours. Comment animate and start today.",
+      "pose": "celebrate"
+    }
+  ],
+  "sfx": [
+    {
+      "at": 0.1,
+      "real": "bell",
+      "volume": 35
+    }
+  ],
+  "style": "explainer",
+  "title": "OpenAnimate \u2014 10 new steps",
+  "voice": "signature-female"
+}

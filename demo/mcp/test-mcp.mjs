@@ -30,7 +30,7 @@ await client.connect(transport);
 check("initialize handshake", true, JSON.stringify(client.getServerVersion()));
 
 const { tools } = await client.listTools();
-check("tools/list", tools.length === 14 && tools.some((t) => t.name === 'openanimate_edit_video') && tools.some((t) => t.name === 'openanimate_reverse_engineer') && tools.some((t) => t.name === 'openanimate_sculta') && tools.some((t) => t.name === 'openanimate_generate_video') && tools.some((t) => t.name === 'openanimate_sculta3d') && tools.some((t) => t.name === 'openanimate_rea'), tools.map((t) => t.name).join(", "));
+check("tools/list", tools.length === 19 && tools.some((t) => t.name === 'openanimate_edit_video') && tools.some((t) => t.name === 'openanimate_reverse_engineer') && tools.some((t) => t.name === 'openanimate_sculta') && tools.some((t) => t.name === 'openanimate_generate_video') && tools.some((t) => t.name === 'openanimate_sculta3d') && tools.some((t) => t.name === 'openanimate_rea') && tools.some((t) => t.name === 'openanimate_eyes') && tools.some((t) => t.name === 'openanimate_ears') && tools.some((t) => t.name === 'openanimate_brain') && tools.some((t) => t.name === 'openanimate_real_sounds') && tools.some((t) => t.name === 'openanimate_roman_urdu'), tools.map((t) => t.name).join(", "));
 
 const call = async (name, args = {}, opts) => {
   const res = await client.callTool({ name, arguments: args }, undefined, opts);
@@ -41,10 +41,10 @@ const call = async (name, args = {}, opts) => {
 };
 
 let r = await call("openanimate_list_categories");
-check("list_categories", r.json?.categories?.voices?.count === 246 &&
+check("list_categories", r.json?.categories?.voices?.count === 248 &&
   r.json?.categories?.templates?.count === 1148 &&
   r.json?.categories?.languages?.count === 62 &&
-  r.json?.totalPresets === 20981,
+  r.json?.totalPresets === 20983,
   `total ${r.json?.totalPresets} presets`);
 
 r = await call("openanimate_search_presets", { category: "templates", query: "urdu", limit: 5 });
@@ -158,6 +158,18 @@ if (r.json?.engine?.available) {
     /does not analyze video/.test((r.json?.limitations || []).join(" ")),
     `${r.json?.kind} facts=${r.json?.facts?.length} scenes=${r.json?.plan?.scenes?.length}`);
 }
+r = await call("openanimate_eyes", {});
+check("eyes lists engine/modes", r.json?.modes?.includes("host") &&
+  /MiniCPM-V/.test(r.json?.model || ""), JSON.stringify(r.json?.engine?.available));
+r = await call("openanimate_eyes", { videoFile: "https://example.com/v.mp4" });
+check("eyes rejects URL", r.res.isError === true, r.text.slice(0, 80));
+
+r = await call("openanimate_ears", {});
+check("ears lists engine/models", Boolean(r.json?.models?.small) &&
+  /forces/.test(r.json?.note || ""), JSON.stringify(r.json?.engine?.available));
+r = await call("openanimate_ears", { file: "https://example.com/a.wav" });
+check("ears rejects URL", r.res.isError === true, r.text.slice(0, 80));
+
 r = await call("openanimate_rea", { target: "https://example.com/app" });
 check("rea rejects URL", r.res.isError === true, r.text.slice(0, 80));
 

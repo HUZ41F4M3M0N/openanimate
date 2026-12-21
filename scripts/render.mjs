@@ -92,7 +92,9 @@ async function captureRange(page, startFrame, endFrame, outFile, onProgress, fps
   try {
     for (let f = startFrame; f < endFrame; f++) {
       await page.evaluate((t) => window.__seek(t), f / fps);
-      const png = await page.screenshot({ type: "png" });
+      const png = process.env.OPENANIMATE_FRAME_FORMAT === "jpeg"
+        ? await page.screenshot({ type: "jpeg", quality: 92 })
+        : await page.screenshot({ type: "png" });
       if (!ff.stdin.write(png)) await new Promise((r) => ff.stdin.once("drain", r));
       if (onProgress && f % 60 === 0) onProgress(f, endFrame);
     }
@@ -104,15 +106,44 @@ async function captureRange(page, startFrame, endFrame, outFile, onProgress, fps
   }
 }
 
-async function renderWithChrome(htmlFile, outFile, onProgress) {
+async function renderWithChrome(htmlFile, outFile, onProgress, workers = 1) {
   const { browser, page, duration } = await openComposition(htmlFile);
   const totalFrames = Math.ceil(duration * FPS);
+  const t0 = Date.now();
   try {
-    await captureRange(page, 0, totalFrames, outFile, onProgress);
+    const n = Math.max(1, Math.min(8, workers | 0, totalFrames));
+    if (n === 1) {
+      await captureRange(page, 0, totalFrames, outFile, onProgress);
+    } else {
+      // Step 6: parallel frame chunks (deterministic __seek makes
+      // chunks independent), each piped raw frames -> ffmpeg, then
+      // concat. Original implementation of the HyperFrames contract.
+      const dir = ensureDir(path.join(path.dirname(path.resolve(outFile)), ".chunks-" + Date.now()));
+      const per = Math.ceil(totalFrames / n);
+      const ranges = [];
+      for (let i = 0; i < n; i++) {
+        const start = i * per, end = Math.min(totalFrames, start + per);
+        if (end > start) ranges.push({ start, end, file: path.join(dir, `chunk-${i}.mp4`) });
+      }
+      const pages = [page];
+      for (let i = 1; i < ranges.length; i++) {
+        const pg = await browser.newPage();
+        await pg.setViewport({ width: WIDTH, height: HEIGHT, deviceScaleFactor: 1 });
+        await pg.goto("file://" + path.resolve(htmlFile), { waitUntil: "networkidle0", timeout: 60000 });
+        await pg.waitForFunction(() => window.__ready === true, { timeout: 30000 });
+        pages.push(pg);
+      }
+      await Promise.all(ranges.map((r, i) => captureRange(pages[i], r.start, r.end, r.file, onProgress)));
+      const listFile = path.join(dir, "concat.txt");
+      fs.writeFileSync(listFile, ranges.map((r) => `file '${r.file}'`).join("\n") + "\n");
+      await run("ffmpeg", ["-y", "-f", "concat", "-safe", "0", "-i", listFile,
+        "-c", "copy", outFile], { maxBuffer: 64 * 1024 * 1024 });
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   } finally {
     await browser.close();
   }
-  return { duration, totalFrames };
+  return { duration, totalFrames, workers, renderSeconds: (Date.now() - t0) / 1000 };
 }
 
 // Built-in editing: render only the given frame ranges of a
@@ -138,7 +169,8 @@ export async function renderFrameRanges(htmlFile, ranges, { onProgress, fps = FP
 }
 
 // engine: "auto" | "hyperframes" | "chrome"
-export async function renderVideo(htmlFile, outFile, { engine = "auto", onProgress } = {}) {
+export async function renderVideo(htmlFile, outFile, { engine = "auto", onProgress,
+  workers = Number(process.env.OPENANIMATE_RENDER_WORKERS || 1) } = {}) {
   if (engine === "hyperframes" || (engine === "auto" && (await hyperframesAvailable()))) {
     try {
       await renderWithHyperFrames(htmlFile, outFile);
@@ -148,7 +180,7 @@ export async function renderVideo(htmlFile, outFile, { engine = "auto", onProgre
       console.warn(`[openanimate] HyperFrames render failed (${e.message.split("\n")[0]}); falling back to Chrome frame capture.`);
     }
   }
-  const r = await renderWithChrome(htmlFile, outFile, onProgress);
+  const r = await renderWithChrome(htmlFile, outFile, onProgress, workers);
   return { engine: "chrome-frames", ...r };
 }
 

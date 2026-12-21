@@ -11,6 +11,10 @@ import { getVoice, isValidVoice, voiceError } from "./lib/voice.mjs";
 import { applyVoiceCharacter } from "./lib/audio-fx.mjs";
 import { splitPauseSegments } from "./lib/voice-tone.mjs";
 import { applyPronunciation } from "./lib/pronunciation.mjs";
+import {
+  writePhonemeSidecar, readPhonemeSidecar, finalizePhonemeSidecar,
+  estimatePhonemeTimings, timestampedModelPath, mouthCacheDir,
+} from "./lib/mouth.mjs";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 const runCmd = promisify(execFile);
@@ -69,21 +73,13 @@ function writeWav(file, float32, sampleRate) {
 // one (lib/japanese-g2p.mjs — kuromoji readings + kana→phoneme rules,
 // flat pitch accent); other non-English Kokoro voices speak English
 // narration in their own voice/accent.
-async function generateAnyVoice(tts, text, voice) {
-  const meta = getVoice(voice);
-  if (meta && (meta.languageCode === "en-US" || meta.languageCode === "en-GB")) {
-    return tts.generate(text, { voice });
-  }
+async function kokoroPhonemes(text, meta) {
   // Japanese native text (kana/kanji) on a Kokoro ja voice → native
   // G2P path. English text on the same voices keeps the accent-English
   // phonemizer path below. kuromoji lazy-loads inside the G2P module.
   if (meta && meta.languageCode === "ja") {
     const { hasJapaneseText, japanesePhonemes } = await import("./lib/japanese-g2p.mjs");
-    if (hasJapaneseText(text)) {
-      const { phonemes } = await japanesePhonemes(text);
-      const { input_ids } = tts.tokenizer(phonemes, { truncation: true });
-      return tts.generate_from_ids(input_ids, { voice });
-    }
+    if (hasJapaneseText(text)) return (await japanesePhonemes(text)).phonemes;
   }
   let phonemize;
   try {
@@ -92,10 +88,119 @@ async function generateAnyVoice(tts, text, voice) {
     throw new Error("phonemizer is not installed. Run `npm install` in the OpenAnimate skill folder first.");
   }
   let phonemes = (await phonemize(text, "en-us")).join(" ");
-  phonemes = phonemes
+  return phonemes
     .replace(/ʲ/g, "j").replace(/r/g, "ɹ").replace(/x/g, "k").replace(/ɬ/g, "l");
+}
+
+async function generateAnyVoice(tts, text, voice) {
+  const meta = getVoice(voice);
+  if (meta && (meta.languageCode === "en-US" || meta.languageCode === "en-GB")) {
+    return tts.generate(text, { voice });
+  }
+  const phonemes = await kokoroPhonemes(text, meta);
   const { input_ids } = tts.tokenizer(phonemes, { truncation: true });
   return tts.generate_from_ids(input_ids, { voice });
+}
+
+// ---- Mouth step: timestamped Kokoro + signature blends ------------------
+// Kokoro synthesis runs through the Apache-2.0 timestamped ONNX export
+// (onnx-community/Kokoro-82M-v1.0-ONNX-timestamped; model card licence
+// apache-2.0 verified 2026-12-21) so every chunk carries measured
+// per-phoneme durations (25 ms frames) for lip sync. Signature voices
+// blend component style vectors row-wise at the token-length row
+// kokoro-js itself would pick. Model (~92 MB quantized) downloads once
+// to ~/.cache/openanimate/mouth, never bundled. Fallback: if the
+// timestamped model cannot be fetched/run, plain Kokoro voices fall
+// back to kokoro-js (energy+letter lip sync); signature voices need
+// the blend path and error clearly instead of silently changing voice.
+// OPENANIMATE_KOKORO_TIMESTAMPED=off forces the kokoro-js path (and
+// OPENANIMATE_KOKORO_DTYPE=fp16/fp32 also uses it, no timings).
+const TIMESTAMPED_URL =
+  "https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX-timestamped/resolve/main/onnx/model_quantized.onnx";
+let timestampedSession = null;
+const styleCache = new Map();
+
+function kokoroVoiceBin(voiceId) {
+  // kokoro-js ships voices/<id>.bin inside the installed package.
+  const dist = new URL(import.meta.resolve("kokoro-js"));
+  const file = path.join(path.dirname(path.dirname(dist.pathname)), "voices", `${voiceId}.bin`);
+  if (!fs.existsSync(file))
+    throw new Error(`Kokoro voice file missing for ${voiceId} (${file}) — run npm install in the OpenAnimate folder`);
+  if (!styleCache.has(voiceId)) {
+    const buf = fs.readFileSync(file);
+    styleCache.set(voiceId, new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4));
+  }
+  return styleCache.get(voiceId);
+}
+
+function blendedStyle(meta, tokenCount) {
+  const row = Math.min(Math.max(tokenCount - 2, 0), 509);
+  const parts = meta.blend || [[meta.id, 1]];
+  const totalWeight = parts.reduce((a, [, w]) => a + w, 0);
+  const style = new Float32Array(256);
+  for (const [voiceId, weight] of parts) {
+    const all = kokoroVoiceBin(voiceId);
+    const off = row * 256;
+    for (let i = 0; i < 256; i++) style[i] += all[off + i] * (weight / totalWeight);
+  }
+  return style;
+}
+
+async function loadTimestamped() {
+  if (!timestampedSession) {
+    timestampedSession = (async () => {
+      const modelFile = timestampedModelPath();
+      if (!fs.existsSync(modelFile) || fs.statSync(modelFile).size < 50 * 1024 * 1024) {
+        ensureDir(mouthCacheDir());
+        const res = await fetch(TIMESTAMPED_URL);
+        if (!res.ok) throw new Error(`timestamped Kokoro model download failed (${res.status})`);
+        const tmp = modelFile + ".part";
+        fs.writeFileSync(tmp, Buffer.from(await res.arrayBuffer()));
+        fs.renameSync(tmp, modelFile);
+      }
+      const ort = await loadOrt();
+      return { ort, session: await ort.InferenceSession.create(modelFile) };
+    })();
+    timestampedSession.catch(() => { timestampedSession = null; });
+  }
+  return timestampedSession;
+}
+
+async function synthesizeKokoroTimestamped(text, meta, outFile) {
+  const tts = await loadTTS(); // tokenizer (+ phonemizer route)
+  const phonemes = await kokoroPhonemes(text, meta);
+  const { input_ids } = tts.tokenizer(phonemes, { truncation: true });
+  const ids = Array.from(input_ids.data).map(Number);
+  const { ort, session } = await loadTimestamped();
+  const out = await session.run({
+    input_ids: new ort.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+    style: new ort.Tensor("float32", blendedStyle(meta, ids.length), [1, 256]),
+    speed: new ort.Tensor("float32", Float32Array.from([1]), [1]),
+  });
+  const waveform = out.waveform?.data;
+  const durations = out.durations?.data;
+  if (!waveform?.length) throw new Error("timestamped Kokoro returned no audio");
+  ensureDir(path.dirname(outFile));
+  writeWav(outFile, waveform, 24000);
+  const duration = await probeDuration(outFile);
+  if (durations?.length === ids.length) {
+    // One token per phoneme char between BOS/EOS; durations are 25 ms
+    // frames. BOS duration is the leading silence offset.
+    const chars = [...phonemes];
+    let t = durations[0] * 0.025;
+    const segs = chars.map((ch, i) => {
+      const d = (durations[i + 1] || 0) * 0.025;
+      const seg = { ph: ch, start: t, end: t + d };
+      t += d;
+      return seg;
+    });
+    writePhonemeSidecar(outFile, {
+      engine: meta.engine, estimated: false, duration,
+      source: "kokoro-timestamped-onnx durations (25ms frames)",
+      phonemes: segs,
+    });
+  }
+  return duration;
 }
 
 export async function synthesizeChunk(text, voice, outFile, preset = null, { raw = false } = {}) {
@@ -141,8 +246,32 @@ export async function synthesizeChunk(text, voice, outFile, preset = null, { raw
     } else {
       await synthesizeChunk(text, voice, rawFile, null, { raw: true });
     }
+    const rawDuration = await probeDuration(rawFile);
     await applyVoiceCharacter(rawFile, outFile, preset);
-    return probeDuration(outFile);
+    const finalDuration = await probeDuration(outFile);
+    // Phoneme timings follow the audio through FX (scaled).
+    if (!finalizePhonemeSidecar(rawFile, outFile, rawDuration, finalDuration) && segments.length > 1) {
+      // Pause-segmented: merge per-segment sidecars with offsets.
+      let offset = 0; const merged = []; let estimated = false;
+      for (let i = 0; i < segments.length; i++) {
+        const segRaw = outFile.replace(/\.wav$/i, "") + `.seg${i}.wav`;
+        const segDur = await probeDuration(segRaw).catch(() => 0);
+        const side = readPhonemeSidecar(segRaw);
+        if (side) {
+          estimated = estimated || side.estimated;
+          for (const p of side.phonemes)
+            merged.push({ ph: p.ph, start: p.start + offset, end: p.end + offset });
+        }
+        offset += segDur + (segments[i].pause || 0);
+      }
+      if (merged.length) {
+        const scale = offset > 0 ? finalDuration / offset : 1;
+        writePhonemeSidecar(outFile, { engine: "merged-segments", estimated,
+          duration: finalDuration,
+          phonemes: merged.map((p) => ({ ph: p.ph, start: p.start * scale, end: p.end * scale })) });
+      }
+    }
+    return finalDuration;
   }
   const meta = getVoice(voice);
   if (!raw) {
@@ -151,9 +280,11 @@ export async function synthesizeChunk(text, voice, outFile, preset = null, { raw
     // so every voice is consistent loudness, not just preset ones.
     const rawFile = outFile.replace(/\.wav$/i, "") + ".raw.wav";
     ensureDir(path.dirname(outFile));
-    await synthesizeChunk(text, voice, rawFile, null, { raw: true });
+    const rawDuration = await synthesizeChunk(text, voice, rawFile, null, { raw: true });
     await applyVoiceCharacter(rawFile, outFile, {});
-    return probeDuration(outFile);
+    const finalDuration = await probeDuration(outFile);
+    finalizePhonemeSidecar(rawFile, outFile, rawDuration, finalDuration);
+    return finalDuration;
   }
   // Pronunciation layer (Urdu/Hindi): respell known words for the
   // engine only; captions keep original text. See lib/pronunciation.mjs.
@@ -166,8 +297,23 @@ export async function synthesizeChunk(text, voice, outFile, preset = null, { raw
   if (meta.engine === "enpe-tr") return synthesizeEnpeTr(text, meta, outFile);
   if (meta.engine === "vits-grapheme") return synthesizeVitsGrapheme(text, meta, outFile);
   if (meta.engine === "espeak") return synthesizeEspeak(text, meta, outFile);
-  if (meta.engine !== "kokoro")
+  if (meta.engine !== "kokoro" && meta.engine !== "kokoro-signature")
     throw new Error(`unknown voice engine "${meta.engine}" for voice ${meta.id}`);
+  const useTimestamped = process.env.OPENANIMATE_KOKORO_TIMESTAMPED !== "off" &&
+    !["fp16", "fp32"].includes(process.env.OPENANIMATE_KOKORO_DTYPE || "q8");
+  if (useTimestamped) {
+    try {
+      return await synthesizeKokoroTimestamped(text, meta, outFile);
+    } catch (err) {
+      if (meta.engine === "kokoro-signature")
+        throw new Error(`signature voice ${meta.id} needs the timestamped Kokoro model (blend path): ${err.message}`);
+      console.error(`warning: timestamped Kokoro unavailable (${err.message}); ` +
+        "falling back to kokoro-js without phoneme timings");
+    }
+  } else if (meta.engine === "kokoro-signature") {
+    throw new Error(`signature voice ${meta.id} needs the timestamped Kokoro path; ` +
+      "unset OPENANIMATE_KOKORO_TIMESTAMPED / OPENANIMATE_KOKORO_DTYPE");
+  }
   const tts = await loadTTS();
   const audio = await generateAnyVoice(tts, text, voice);
   ensureDir(path.dirname(outFile));
@@ -294,7 +440,16 @@ async function synthesizePiper(text, meta, outFile) {
   const audio = out[session.outputNames[0]];
   ensureDir(path.dirname(outFile));
   writeWav(outFile, audio.data, config.audio?.sample_rate || meta.sampleRate || 22050);
-  return probeDuration(outFile);
+  const duration = await probeDuration(outFile);
+  // Piper/VITS does not expose predicted durations: estimate phoneme
+  // timings from class weights, labelled estimated (Mouth step).
+  const phonemeString = sentences.join(" ");
+  const estimated = estimatePhonemeTimings(phonemeString, duration);
+  if (estimated.length)
+    writePhonemeSidecar(outFile, { engine: "piper", estimated: true, duration,
+      source: "espeak phonemes + class-weight estimate (Piper durations not exposed)",
+      phonemes: estimated });
+  return duration;
 }
 
 // ---- Missing-languages engines (Step 4, 2026-12-18) ---------------------

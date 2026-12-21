@@ -4,11 +4,11 @@ description: Make a finished vertical animated video (MP4, 1080x1920) from a top
 license: MIT
 compatibility: Requires Node.js 20+, FFmpeg, and internet on first run (downloads free voice model + headless Chrome). Works in Claude Code, Antigravity, Codex, Cursor and other Agent Skills tools.
 metadata:
-  version: "4.0.1"
+  version: "5.0.0"
   author: OpenAnimate contributors
 ---
 
-> Human-readable guide: `OpenAnimate-Guide-v4.pdf` in this folder (beginner setup, all libraries, MCP configs).
+> Human-readable guide: `OpenAnimate-Guide-v5.pdf` in this folder (beginner setup, all libraries, MCP configs).
 
 # OpenAnimate — free animation videos from a topic
 
@@ -284,8 +284,9 @@ biggest gap with tongue, round narrow tip-gap, teeth/F-V small
 chatter — and closes to the expression beak/snout in pauses.
 Expressions tint the gap (wow wider, think smaller).
 
-Honest limits: cartoon lip sync, not phoneme-perfect — shapes follow
-audio energy + letters, held ≥100 ms to avoid flicker. Front-view
+Honest limits: cartoon lip sync, not phoneme-perfect — Kokoro shapes
+follow measured phoneme durations (Mouth section), others energy +
+letters/estimates, held ≥100 ms to avoid flicker. Front-view
 jaw separation, not true 3D beak articulation.
 Sheets + English/Urdu/duo test videos: `demo/lip-sync/` and
 `demo/beak-lip-sync/` (verify: `node demo/lip-sync/verify.mjs` and
@@ -796,7 +797,7 @@ the MP4.
 
 ## Voices
 
-**246 free voices** (222 natural + 24 robotic fallback), several
+**248 free voices** (224 natural incl. 2 original signature blends + 24 robotic fallback), several
 engines, all local, no pitch-shifted variants counted:
 
 **Voice quality (overhaul 2026-12-19):** every chunk passes one clean
@@ -821,8 +822,8 @@ Piper varies, robotic fallback stays robotic.
 - **Kokoro-82M (54, Apache-2.0):** American English 20, British
   English 8, Mandarin Chinese 8, Japanese 5, Hindi 4, Spanish 3,
   Brazilian Portuguese 3, Italian 2, French 1; 29 female, 25 male.
-- **Piper (138, license-audited):** Urdu 2 (Fasih male, Aegis female,
-  MIT), English 54 (incl. 37 documented regional-accent speakers:
+- **Piper (138, license-audited):** Urdu 2 (Fasih male, Aegis female —
+  cards say MIT, chain flagged, see Mouth), English 54 (incl. 37 documented regional-accent speakers:
   VCTK Scottish/Irish/Northern Irish/Welsh/Canadian/South African/
   Australian/New Zealand/Indian/New York/Southern US/Northern &
   Southern English, Jenny (Dioco) Irish, Australian LibriVox),
@@ -1106,7 +1107,7 @@ variants over real voices, not new speakers.
 ## Languages
 
 **62 languages, 2,080 language presets** — derived only from the
-246 voices. **50 natural native + 12 robotic-fallback** (never say
+248 voices. **50 natural native + 12 robotic-fallback** (never say
 "62 native"): the 50 natural languages speak native text: English, Urdu,
 Hindi, Japanese,
 Bengali, Tamil, Turkish, Marathi, Gujarati, Punjabi, Malayalam,
@@ -1205,7 +1206,7 @@ preset/recipe → looping clip + scene snippet; no args lists presets
 studio views clip + snippet), `openanimate_generate_video`
 (prompt/message/voice/reference/rea, unlimited length),
 `openanimate_rea` (official REA evidence -> original explainer plan),
-`openanimate_doctor`.
+`openanimate_eyes` (see a video frame by frame), `openanimate_doctor`.
 
 If you are an AI tool with these MCP tools available, prefer them over
 shelling out: list categories → search presets for template/voice/
@@ -1270,9 +1271,78 @@ presets with their confidences/reasons, replace the scaffold's
 placeholder headlines/narration with the user's real script, validate,
 then render. Guardrail: never copy the reference's frames, audio,
 exact text, characters or logos — style/structure inspiration only,
-original output. Narration text is not extracted (no bundled local
-speech-to-text); say so plainly if asked. Demo + verify:
+original output. Narration text is not extracted by reverse itself;
+Ears (`scripts/ears.mjs`) transcribes it separately when installed. Demo + verify:
 `demo/reverse/verify.mjs`.
+
+## Eyes: see a video frame by frame
+
+When the user gives a reference video and wants OpenAnimate to actually
+SEE it (visuals, frame by frame), or wants a created video checked
+visually, use Eyes — not just reverse-engineering measurements:
+
+```bash
+node scripts/eyes.mjs reference.mp4                 # host mode (default)
+node scripts/eyes.mjs out/video.mp4 --purpose self-qa --mode both
+node scripts/eyes.mjs reference.mp4 --drill 4:7 --drill-fps 6
+node scripts/eyes.mjs --download   # local MiniCPM-V companion, ~1.6 GB once
+```
+
+MCP equivalent: `openanimate_eyes`. Every frame is scanned
+deterministically (cuts, black/freeze/flash, brightness, caption-band
+changes — facts). Keyframes become timestamped contact sheets +
+full-size frames: in host mode YOU open and describe them (you can see
+images; cite burned timestamps; report only what is visible, never
+invent brands/names/dialogue). Local mode asks MiniCPM-V 4.6
+(Apache-2.0) via llama.cpp (MIT), external in
+`~/.cache/openanimate/eyes`, never bundled. Honest limits, say them
+plainly: AI understanding covers keyframes only (every-frame AI on CPU
+would take 1-3 hours per 30s reel; local mode measured ~60-70s per
+contact sheet on the dev VM), model output is an AI-guess,
+Urdu Nastaliq reading is unverified, contact sheets lose small text
+(use full-size keyframes for captions). Drill-down (`--drill`) densely
+re-samples a range for lip-sync/continuity checks. Demo + verify:
+`demo/eyes/verify.mjs`.
+
+## Ears: hear speech, get text + word timestamps
+
+When the user gives a voice recording or reference video and wants
+the spoken words as text/captions, or voice-route captions without a
+supplied transcript, use Ears:
+
+```bash
+node scripts/ears.mjs --download            # once: build whisper.cpp + model
+node scripts/ears.mjs recording.wav --language ur
+node scripts/ears.mjs reference.mp4 --language en --model turbo
+node scripts/generate.mjs --voice recording.wav --language ur  # auto-captions
+node scripts/eyes.mjs reference.mp4 --ears ur   # visuals + narration
+```
+
+MCP equivalent: `openanimate_ears`. whisper.cpp (MIT code + weights) +
+Silero VAD (MIT), external in `~/.cache/openanimate/ears`, never
+bundled. ALWAYS force `--language ur|hi|en` when known — auto-detect
+can return Urdu speech in Devanagari script. Honest limits, say them
+plainly: Urdu/Hindi is draft quality (~22-32% word error published;
+small model worse) so captions must be corrected before publishing;
+word timestamps are caption-grade; Roman Urdu is not produced (Urdu
+script out); no speaker labels. If the companion is missing, say so
+and offer `--download` — never fake a transcript. Demo + verify:
+`demo/ears/verify.mjs`.
+
+## Mouth: signature voice + phoneme-timed lip sync
+
+For a consistent channel narrator, use `signature-female` (Noor) or
+`signature-male` (Rayan) — original Kokoro style-vector blends
+(Apache-2.0, frozen recipes in the registry, deterministic, no
+cloning). English only; Urdu stays on Fasih/Aegis presets (related
+voice, not same speaker; their licence chain is flagged unresolved —
+`demo/mouth/audit.md`, never call them clean MIT). Kokoro chunks
+carry measured phoneme durations from the Apache-2.0 timestamped
+ONNX export (cached in `~/.cache/openanimate/mouth`); lip sync uses
+15-viseme coarticulation with closure/rounding anticipation rendered
+as 7 shapes + jaw. Piper timings are labelled estimates. Recorded
+audio keeps energy+letters (Ears timestamps). Honest limit: cartoon
+lip sync, not phoneme-perfect. Demo + verify: `demo/mouth/verify.mjs`.
 
 ## Official REA (Reverse Engineer Anything)
 
@@ -1400,3 +1470,51 @@ re-render). Long renders chunk + resume via manifest; if a render
 is interrupted, rerun the same command. Output is animated style,
 not photoreal — never promise otherwise. Demo + verify:
 `demo/generate/verify.mjs`.
+
+## Ten new steps (local, unpublished)
+
+1. **Real sounds** — Wikimedia Commons recordings, CC0/public-domain
+   ONLY, licence checked per file, download-once cache
+   (`~/.cache/openanimate/sounds`) + credits record. Plan cue:
+   `"sfx": [{"real": "bell", "at": 0.1}]`; offline falls back to synth
+   SFX, never fakes a recording. CLI `scripts/real-sounds.mjs`, MCP
+   `openanimate_real_sounds`.
+2. **Brain** — node-llama-cpp (MIT) + Qwen3-4B GGUF (Apache-2.0,
+   ~2.5 GB external download, never bundled): topic → editable
+   scene-plan draft, schema-enforced JSON, no API key. CLI
+   `scripts/brain.mjs --topic "..." [--language ur]`, MCP
+   `openanimate_brain`. Small-model draft: check facts; template
+   fallback works without it.
+3. **Roman Urdu bridge** — Roman Urdu ↔ Urdu script (dictionary
+   bridge, draft-labelled) + IndicXlit/IndicTrans2 (MIT) external
+   companion for transliteration/translation en/ur/hi (script in
+   `scripts/indic/translate.py`; HF model repos are gated/login-only
+   as of 2026-12-21, so no download was made — dictionary bridge is
+   the working path until ungated weights are available). CLI
+   `scripts/roman-urdu.mjs`, MCP `openanimate_roman_urdu`.
+4. **Karaoke captions** — `"captionStyle": "karaoke-ass"`: word-timed
+   ASS/libass burn-in from caption timestamps (English + Urdu
+   Nastaliq RTL).
+5. **Anime.js motion** — scene `"motion": "stagger-rise"` (also
+   pop-in/draw-line/orbit-dots), seekable deterministic timelines.
+6. **Render speed** — parallel frame-chunk rendering
+   (`OPENANIMATE_RENDER_WORKERS=4`), deterministic seek preserved;
+   benchmark in demo/ten-steps.
+7. **Icons/fonts/characters** — Tabler subset (MIT, no brand logos),
+   Fontsource OFL fonts incl. Urdu/Hindi, DiceBear CC0 avatar styles
+   generated locally. Scene `"icon"`, `"avatar"`, `"font"`. List:
+   `scripts/assets.mjs`.
+8. **Charts/diagrams/code** — scene `"chart"` (ECharts Apache-2.0),
+   `"diagram"` (Mermaid MIT), `"code"` (Shiki + Magic Move MIT),
+   animated by scene-local time.
+9. **Real 3D** — scene `"three": {"shape": "rocket"}` (Three.js MIT,
+   original low-poly shapes; Kenney CC0 packs are the documented
+   external asset route, licence record required per pack).
+10. **Install/publish pack** — `npx skills add HUZ41F4M3M0N/openanimate`
+    metadata, MCP Registry `server.json` prepared locally (not
+    submitted), pixelmatch visual QA gate, YouTube official upload
+    opt-in dry-run (`scripts/youtube-upload.mjs`, user's own OAuth,
+    confirm-before-publish, nothing uploaded by default).
+
+All licences: `THIRD_PARTY_LICENSES.md`. Showcase + verify:
+`demo/ten-steps/`.

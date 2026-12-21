@@ -1,0 +1,56 @@
+{
+  "engine": {
+    "available": true,
+    "version": "whisper.cpp version: 1.9.6-dev"
+  },
+  "runs": [
+    {
+      "id": "ur-fasih",
+      "label": "Urdu (Fasih voice)",
+      "lang": "ur",
+      "known": "السلام علیکم حذیفہ، شکریہ، آپ کی محبت اور مہربانی کا۔",
+      "heard": "سلام و علیکم حضفہ شکرا آپ کی محبت اور مہربانی کا",
+      "words": 11,
+      "segments": 1,
+      "durationSeconds": 3.19,
+      "whisperSeconds": 20.72,
+      "model": "Whisper small q5_1 (~190 MB, default)"
+    },
+    {
+      "id": "hi-female",
+      "label": "Hindi (female voice)",
+      "lang": "hi",
+      "known": "नमस्ते, आप कैसे हैं?",
+      "heard": "नमस्ते, आप कैसे है?",
+      "words": 4,
+      "segments": 1,
+      "durationSeconds": 2.11,
+      "whisperSeconds": 18.71,
+      "model": "Whisper small q5_1 (~190 MB, default)"
+    },
+    {
+      "id": "en-heart",
+      "label": "English (Heart voice)",
+      "lang": "en",
+      "known": "Hello, I am Heart. This is my free OpenAnimate voice.",
+      "heard": "Hello, I am Hart. This is my free, open, animate voice.",
+      "words": 11,
+      "segments": 1,
+      "durationSeconds": 4.28,
+      "whisperSeconds": 18.45,
+      "model": "Whisper small q5_1 (~190 MB, default)"
+    },
+    {
+      "id": "ref-listicle",
+      "label": "Reference video narration",
+      "lang": "en",
+      "known": "Three desk mistakes that drain your energy. One, your screen sits far too low...",
+      "heard": "three desk mistakes that drain your energy. One, your screen sits far too low. Two, your chair gives no back support. Fix one today and feel the difference.",
+      "words": 28,
+      "segments": 4,
+      "durationSeconds": 17.29,
+      "whisperSeconds": 30.42,
+      "model": "Whisper small q5_1 (~190 MB, default)"
+    }
+  ]
+}

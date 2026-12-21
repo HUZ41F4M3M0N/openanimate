@@ -17,6 +17,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { buildHTML } from "./templates.mjs";
+import { prepareDataScenes } from "./data-scenes.mjs";
+import { prepareAssetScenes } from "./assets.mjs";
 import { buildTimeline, chunkText, ensureDir, probeDuration, run, validatePlan, writeJSON } from "./util.mjs";
 import { synthesizeChunks } from "../tts.mjs";
 import { getVoiceCharacter, resolveVoiceCharacter } from "./voice-character.mjs";
@@ -171,7 +173,12 @@ export async function renderEditedPlan(rawPlan, opts = {}) {
     opts.planDir ? path.resolve(opts.planDir) : process.cwd());
   const media = await resolveMedia(plan, timeline, workDir,
     opts.planDir ? path.resolve(opts.planDir) : process.cwd());
-  const html = buildHTML(plan, timeline, lipSyncTracks, media.scenes);
+  // Steps 7/8: bundled assets (avatar SVGs) + data scenes
+  // (chart/diagram/code) prepared in Node; null when unused.
+  const dataScenes = await prepareDataScenes(plan);
+  const assetScenes = await prepareAssetScenes(plan);
+  if (dataScenes) console.log(`[openanimate] data scenes: ${dataScenes.filter(Boolean).length}/${plan.scenes.length} scenes`);
+  const html = buildHTML(plan, timeline, lipSyncTracks, media.scenes, { dataScenes, assetScenes });
   const htmlFile = path.join(workDir, "composition.html");
   fs.writeFileSync(htmlFile, html);
 

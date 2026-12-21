@@ -24,6 +24,7 @@
 //   r rest (expression mouth) · s slight · o open · w wide
 //   O round · t teeth · f teeth-on-lip (F/V)
 import { execFile } from "node:child_process";
+import { phonemeFrames, readPhonemeSidecar } from "./mouth.mjs";
 
 export const LIP_SYNC_STEP = 0.05; // seconds per frame
 export const VISEMES = ["rest", "slight", "open", "wide", "round", "teeth", "fv"];
@@ -206,7 +207,7 @@ export async function buildLipSyncTrack(plan, timeline, sceneChunks) {
     const openSmooth = smooth(smooth(open));
 
     // Viseme per frame, held >= 100 ms (2 frames) to avoid flicker.
-    let frames = "";
+    const frameArr = [];
     let heldViseme = "rest";
     let heldFor = 0;
     for (let i = 0; i < frameCount; i++) {
@@ -229,9 +230,29 @@ export async function buildLipSyncTrack(plan, timeline, sceneChunks) {
       }
       heldFor++;
       const digit = heldViseme === "rest" ? 0 : Math.max(1, Math.min(9, Math.round(o * 9)));
-      frames += CODE[heldViseme] + digit;
+      frameArr.push(CODE[heldViseme] + digit);
     }
-    tracks.push({ speaker, step: LIP_SYNC_STEP, frames });
+    // Mouth step: where synthesis left timed phonemes (measured Kokoro
+    // durations, or labelled Piper estimates), they override the
+    // energy+letter guess for that chunk's span — real closure for
+    // M/B/P, rounding anticipation, coarticulation blending.
+    let phonemeChunks = 0;
+    chunkStart = scene.start;
+    for (const chunk of sceneChunks[si] || []) {
+      const side = chunk.file && !chunk.userAudio ? readPhonemeSidecar(chunk.file) : null;
+      if (side) {
+        phonemeChunks++;
+        const from = Math.floor((chunkStart - scene.start) / LIP_SYNC_STEP);
+        const count = Math.min(frameCount - from, Math.ceil(chunk.duration / LIP_SYNC_STEP));
+        const scale = side.duration > 0 ? chunk.duration / side.duration : 1;
+        const pf = phonemeFrames(side.phonemes, count, LIP_SYNC_STEP, scale,
+          haveEnergy ? (i) => energy[from + i] ?? 0 : null);
+        for (let i = 0; i < count; i++) frameArr[from + i] = pf[i];
+      }
+      chunkStart += chunk.duration;
+    }
+    tracks.push({ speaker, step: LIP_SYNC_STEP, frames: frameArr.join(""),
+      phonemeTimed: phonemeChunks > 0 });
   }
   return tracks;
 }

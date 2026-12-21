@@ -1,0 +1,32 @@
+{
+  "title": "Why Drinking Water Matters",
+  "template": "explainer",
+  "language": "en",
+  "captionStyle": "karaoke-ass",
+  "scenes": [
+    {
+      "label": "Scene 1",
+      "headline": "Your Body is 60% Water",
+      "sub": "Without it, you're not alive.",
+      "narration": "Every cell in your body needs water to function. Dehydration can lead to serious health issues."
+    },
+    {
+      "label": "Scene 2",
+      "headline": "Water Supports Every System",
+      "sub": "From brain to bones, water is everywhere.",
+      "narration": "It helps your muscles work, your organs function, and your body stays healthy."
+    },
+    {
+      "label": "Scene 3",
+      "headline": "Thirst is a Warning Sign",
+      "sub": "Don't wait until you're thirsty to drink.",
+      "narration": "Your body signals when it needs water. Ignoring it can cause fatigue and more."
+    },
+    {
+      "label": "Scene 4",
+      "headline": "Stay Hydrated for Better Health",
+      "sub": "Drink water every day for long-term benefits.",
+      "narration": "A glass of water a day can improve energy, focus, and overall well-being."
+    }
+  ]
+}

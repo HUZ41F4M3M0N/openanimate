@@ -8,6 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildHTML } from "./lib/templates.mjs";
+import { prepareDataScenes } from "./lib/data-scenes.mjs";
+import { prepareAssetScenes } from "./lib/assets.mjs";
 import {
   buildTimeline, chunkText, ensureDir, probeDuration, readJSON, validatePlan, writeJSON,
 } from "./lib/util.mjs";
@@ -24,6 +26,8 @@ import { captureStills, mixFinalAudio, muxAudio, renderVideo } from "./render.mj
 import { ensureMusicFile, isValidMusic, musicError } from "./lib/music.mjs";
 import { ensureSfxFile, isValidSfx, sfxError } from "./lib/sfx.mjs";
 import { resolveAudioPlan } from "./lib/audio-plan.mjs";
+import { ensureRealSound } from "./lib/real-sounds.mjs";
+import { buildASS, burnKaraoke } from "./lib/karaoke.mjs";
 import { buildLipSyncTrack } from "./lib/lip-sync.mjs";
 import { resolveMedia, isValidMediaLayout, mediaLayoutError } from "./lib/media.mjs";
 import { resolveSculta, SCULTA_PRESETS, SCULTA_ANIMATIONS, SCULTA_PLACEMENTS } from "./lib/sculta.mjs";
@@ -248,7 +252,12 @@ const mediaScenes = media.scenes.filter(Boolean).length;
 if (mediaScenes) console.log(`[openanimate] media: ${mediaScenes}/${plan.scenes.length} scenes with real photos/video`);
 
 // 3) Composition HTML (deterministic __seek timeline).
-const html = buildHTML(plan, timeline, lipSyncTracks, media.scenes);
+// Steps 7/8: bundled assets (avatar SVGs) + data scenes
+  // (chart/diagram/code) prepared in Node; null when unused.
+const dataScenes = await prepareDataScenes(plan);
+const assetScenes = await prepareAssetScenes(plan);
+if (dataScenes) console.log(`[openanimate] data scenes: ${dataScenes.filter(Boolean).length}/${plan.scenes.length} scenes`);
+const html = buildHTML(plan, timeline, lipSyncTracks, media.scenes, { dataScenes, assetScenes });
 const htmlFile = path.join(workDir, "composition.html");
 fs.writeFileSync(htmlFile, html);
 
@@ -276,9 +285,19 @@ const mixOpts = {
   musicVolumeSegments: audioPlan.musicVolumeSegments,
   sfxVolume: audioPlan.sfxVolume,
   voiceSpace: cliVoiceSpace || plan.voiceSpace || "natural",
-  sfxCues: await Promise.all(audioPlan.cues.map(async (cue) => ({
-    ...cue, file: await ensureSfxFile(cue.id),
-  }))),
+  sfxCues: await Promise.all(audioPlan.cues.map(async (cue) => {
+    if (cue.real) {
+      try {
+        const real = await ensureRealSound(cue.real);
+        console.log(`[openanimate] real sound: ${real.title} [${real.licence}]`);
+        return { ...cue, file: real.file };
+      } catch (e) {
+        console.warn(`[openanimate] real sound "${cue.real}" unavailable (${e.message}); falling back to synthesized ding`);
+        return { ...cue, file: await ensureSfxFile("ding") };
+      }
+    }
+    return { ...cue, file: await ensureSfxFile(cue.id) };
+  })),
   clipAudioCues: media.clipAudioCues,
 };
 if (userAudio) {
@@ -288,6 +307,14 @@ if (userAudio) {
   await muxAudio(silentFile, sceneChunks, timeline, outFile, path.join(workDir, "mux"), mixOpts);
 }
 fs.writeFileSync(path.join(outDir, `${slug}.srt`), timeline.srt);
+if (plan.captionStyle === "karaoke-ass") {
+  const assFile = path.join(outDir, `${slug}.ass`);
+  fs.writeFileSync(assFile, buildASS(timeline.cards));
+  const burned = path.join(workDir, "karaoke-burned.mp4");
+  await burnKaraoke(outFile, assFile, burned);
+  fs.copyFileSync(burned, outFile);
+  console.log(`[openanimate] karaoke captions burned (libass): ${assFile}`);
+}
 
 const sizeMB = (fs.statSync(outFile).size / 1024 / 1024).toFixed(2);
 console.log(`[openanimate] DONE ${outFile} (${timeline.duration.toFixed(1)}s, ${sizeMB} MB)`);

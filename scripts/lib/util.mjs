@@ -21,6 +21,7 @@ import { mediaPlanErrors } from "./media.mjs";
 import { scultaPlanErrors } from "./sculta.mjs";
 import { sculta3dPlanErrors } from "./sculta-original.mjs";
 import { reaPlanErrors } from "./rea.mjs";
+import { extrasPlanErrors } from "./scene-extras.mjs";
 import { applyReelsDesign, isValidReelsDesign, reelsDesignError,
   REELS_HOOK_STYLES, REELS_CAPTION_STYLES, REELS_LAYOUTS,
   REELS_PROGRESS_STYLES, REELS_CTA_STYLES, REELS_SAFE_ZONES } from "./reels-design.mjs";
@@ -125,7 +126,7 @@ export function validatePlan(rawPlan, opts = {}) {
   reelsField(rawPlan?.ctaStyle, REELS_CTA_STYLES, "ctaStyle");
   if (rawPlan?.safeZone != null && !REELS_SAFE_ZONES[rawPlan.safeZone])
     errors.push(`safeZone must be one of ${Object.keys(REELS_SAFE_ZONES).join("|")}`);
-  const captionStyles = [...REELS_CAPTION_STYLES, "big-bold", "word-highlight", "minimal"];
+  const captionStyles = [...REELS_CAPTION_STYLES, "big-bold", "word-highlight", "minimal", "karaoke-ass"];
   reelsField(rawPlan?.captionStyle, captionStyles, "captionStyle");
   const styleIds = STYLES.map((s) => s.id);
   const styleHint = `${styleIds.length} styles; list ids with: node scripts/list.mjs styles`;
@@ -180,6 +181,7 @@ export function validatePlan(rawPlan, opts = {}) {
   errors.push(...scultaPlanErrors(plan));
   errors.push(...sculta3dPlanErrors(plan));
   errors.push(...reaPlanErrors(plan));
+  errors.push(...extrasPlanErrors(plan));
   errors.push(...controlErrors(plan, "plan"));
   errors.push(...shapeErrors(plan?.shapes, "plan"));
   errors.push(...animationErrors(plan, null, "plan"));

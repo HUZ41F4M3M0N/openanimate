@@ -2,7 +2,7 @@
 import { ACCENTS, ACCENT_FAMILIES, UNAVAILABLE_ACCENTS, getAccent, isValidAccent } from "../../scripts/lib/voice-accent.mjs";
 import { VOICES, getVoice } from "../../scripts/lib/voice.mjs";
 const fail=(m)=>{console.error("FAIL:",m);process.exit(1)};
-if (VOICES.length!==246) fail(`voices ${VOICES.length} != 246`);
+if (VOICES.length!==248) fail(`voices ${VOICES.length} != 248`);
 if (ACCENTS.length!==2440) fail(`accents ${ACCENTS.length} != 2440`);
 if (ACCENT_FAMILIES.length!==80) fail(`families ${ACCENT_FAMILIES.length} != 80`);
 const expect={scottish:48,irish:48,"northern-irish":32,"welsh-english":16,canadian:48,

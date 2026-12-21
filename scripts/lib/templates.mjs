@@ -14,6 +14,9 @@ import { STYLE_CSS, STYLE_FILTER_DEFS, isValidStyle, styleById, styleVars } from
 import { SHAPE_CSS, shapesLayer } from "./shape.mjs";
 import { ANIM_CSS, animRuntimeFor, sceneAnimations } from "./animation.mjs";
 import { getReelsDesign, reelsConfigFor } from "./reels-design.mjs";
+import { extrasHTML, EXTRAS_CSS, extrasScripts, extrasRuntimeJS, sceneHasExtras } from "./scene-extras.mjs";
+import { assetLayerHTML, ASSET_CSS, fontFaceCSS, fontStack, planFontIds, sceneFontId } from "./assets.mjs";
+import { dataSceneHTML, dataScenePayload, DATA_SCENE_CSS, DATA_SCENE_RUNTIME_JS, isDataScene } from "./data-scenes.mjs";
 
 const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -133,7 +136,20 @@ function storyScene(scene, i, bg, design, total, shapes, reelsLayout, media) {
   </section>`;
 }
 
-export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = null) {
+// extras (Step 7/8): {dataScenes, assetScenes} prepared arrays from
+// prepareDataScenes()/prepareAssetScenes(), aligned with plan.scenes.
+export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = null, extras = null) {
+  const preparedData = Array.isArray(extras) ? extras : extras?.dataScenes || null;
+  const preparedAssets = Array.isArray(extras) ? null : extras?.assetScenes || null;
+  // Scene copy for scene-extras with fields our layers already render
+  // removed, so chart/diagram/code/icon/avatar never render twice.
+  const extrasScene = (sc, i) => {
+    const c = { ...sc };
+    if (preparedData?.[i]) { delete c.chart; delete c.diagram; delete c.code; }
+    if (sc.icon || sc.icons?.length) delete c.icon;
+    if (sc.avatar && preparedAssets?.[i]) delete c.avatar;
+    return c;
+  };
   // Legacy: plan.style = "explainer"|"story" (template). New: plan.style
   // may be a drawing-style id; then template comes from plan.template
   // (default explainer). plan.look is an alias for the drawing style.
@@ -153,7 +169,16 @@ export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = nu
       const shapes = s.shapes ?? plan.shapes ?? null;
       const reelsLayout = s.reelsLayout || reels?.layout || null;
       const media = mediaScenes?.[i] || null;
-      return template === "story" ? storyScene(s, i, bg, design, total, shapes, reelsLayout, media) : explainerScene(s, i, total, bg, design, shapes, reelsLayout, media);
+      let base = template === "story" ? storyScene(s, i, bg, design, total, shapes, reelsLayout, media) : explainerScene(s, i, total, bg, design, shapes, reelsLayout, media);
+      const layer = dataSceneHTML(s, preparedData?.[i]) +
+        assetLayerHTML(plan, s, preparedAssets?.[i]);
+      const fontId = sceneFontId(plan, s);
+      if (isDataScene(s)) base = base.replace('class="scene ', 'class="scene has-data ');
+      if (fontId) base = base.replace(`data-scene="${i}">`,
+        `data-scene="${i}" data-font="${fontId}" style="--oa-scene-font:${fontStack(fontId).replace(/"/g, "'")}">`);
+      if (layer) base = base.replace(/<\/section>\s*$/, layer + "</section>");
+      const ex = extrasScene(s, i);
+      return sceneHasExtras(ex) ? base.replace(/<\/section>\s*$/, extrasHTML(ex, i) + "</section>") : base;
     })
     .join("\n");
 
@@ -185,6 +210,16 @@ export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = nu
       speaker: lipSyncTracks?.[i]?.speaker ||
         (scenes[i].speaker === "character2" ? "character2" : "character"),
       animations: sceneAnimations(plan, scenes[i]),
+      extras: sceneHasExtras(extrasScene(scenes[i], i)) ? {
+        motion: scenes[i].motion || null,
+        chart: preparedData?.[i] ? null : scenes[i].chart || null,
+        diagram: preparedData?.[i] ? null : scenes[i].diagram || null,
+        code: preparedData?.[i] ? null : scenes[i].code || null,
+        three: scenes[i].three || null,
+        icon: scenes[i].icons?.length ? null : scenes[i].icon || null,
+        avatar: preparedAssets?.[i] ? null : scenes[i].avatar || null,
+      } : null,
+      dataScene: dataScenePayload(preparedData?.[i]),
       media: mediaScenes?.[i] ? {
         kind: mediaScenes[i].kind, layout: mediaScenes[i].layout,
         motion: mediaScenes[i].motion, amount: mediaScenes[i].motionAmount,
@@ -433,6 +468,10 @@ ${ANIM_CSS}
   #stage.reels-on #captions .card-words[dir="rtl"] .w { padding:0 10px; }
   #stage.reels-on #captions .card-words[dir="rtl"] .w.on { background:transparent;
     color:#FFD166; box-shadow:inset 0 -16px 0 rgba(255,176,32,.55); }
+${EXTRAS_CSS}
+${fontFaceCSS(planFontIds(plan))}
+${ASSET_CSS}
+${DATA_SCENE_CSS}
 </style></head>
 <body>
 <div id="stage"${reels ? ` class="reels-on" data-reels="${esc(reels.id)}" style="--safe-top:${reels.safeZonePx.top}px;--safe-bottom:${reels.safeZonePx.bottom}px;--safe-left:${reels.safeZonePx.left}px;--safe-right:${reels.safeZonePx.right}px"` : ""}>
@@ -455,6 +494,7 @@ ${ANIM_CSS}
   <div id="counter"></div>
   <div id="progress"></div>
 </div>
+${extrasScripts({ ...plan, scenes: scenes.map((s, i) => extrasScene(s, i)) })}
 <script>
 const DATA = ${JSON.stringify(data)};
 const GEN_MAP = ${JSON.stringify(Object.fromEntries([...new Set(data.scenes.flatMap((s) => [s.character, s.character2]).filter((id) => id && GEN_MAP[id]))].map((id) => [id, GEN_MAP[id]])))};
@@ -632,6 +672,9 @@ function updateMedia(idx, local) {
     try { el.currentTime = clipT; } catch (e) { finish(); }
   });
 }
+${extrasRuntimeJS()}
+${DATA_SCENE_RUNTIME_JS}
+try { __extrasInit(); } catch (e) { console.warn('extras init', e); }
 window.__duration = DATA.duration;
 window.__seek = function (t) {
   t = Math.max(0, Math.min(DATA.duration - 0.001, t));
@@ -651,6 +694,9 @@ window.__seek = function (t) {
   }
   const el = sceneEls[idx];
   renderSceneContents(idx, local);
+  try { __extrasUpdate(idx, local, scene.end - scene.start); } catch (e) { console.warn('extras', e); }
+  updateDataScene(el, scene, local, scene.end - scene.start);
+  updateAssetPops(el, local);
   const mediaPromises = [];
   const mp = updateMedia(idx, local);
   if (mp) mediaPromises.push(mp);
@@ -779,7 +825,7 @@ window.__seek = function (t) {
   if (mediaPromises.length) return Promise.all(mediaPromises);
 };
 window.__seek(0);
-window.__ready = true;
+window.__ready = !DATA.scenes.some(s => s.extras && s.extras.three) || !!window.__THREE;
 </script>
 </body></html>`;
 }
