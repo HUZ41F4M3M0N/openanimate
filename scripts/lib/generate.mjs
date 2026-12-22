@@ -24,6 +24,7 @@ import { renderEditedPlan } from "./edit-render.mjs";
 import { reverseEngineer } from "./reverse.mjs";
 import { ensureMusicFile, isValidMusic } from "./music.mjs";
 import { mixFinalAudio } from "../render.mjs";
+import { convertRoman, detectRomanLanguage } from "./roman-hindustani.mjs";
 
 export const GENERATE_ROUTES = ["prompt", "message", "voice", "reference"];
 
@@ -248,6 +249,21 @@ export function splitMessage(text) {
 
 export function messagePlan({ message, title, seed = "", template, reelsDesign,
   character, music, language } = {}) {
+  // Roman Urdu / Roman Hindi (equal importance): convert to native
+  // script so native voices speak it and captions show native
+  // script. Explicit --language ur|hi wins; otherwise auto-detect
+  // (ambiguous shared-word text stays unconverted unless the user
+  // picks a language — never guessed silently).
+  let roman = null;
+  const det = detectRomanLanguage(message);
+  const romanLang = (language === "ur" || language === "hi") && det.isRomanHindustani
+    ? language
+    : (!language && det.isRomanHindustani && det.lang !== "ambiguous" ? det.lang : null);
+  if (romanLang) {
+    roman = convertRoman(message, { lang: romanLang });
+    message = roman.text;
+    language = romanLang;
+  }
   const texts = splitMessage(message);
   const firstWords = texts[0].split(/\s+/).slice(0, 4).join(" ");
   const style = pickStyle(title || firstWords, seed);
@@ -259,6 +275,7 @@ export function messagePlan({ message, title, seed = "", template, reelsDesign,
     character: character || style.character,
     music: music === false ? false : (music || style.music),
     ...(language ? { language } : {}),
+    ...(roman ? { voice: romanLang === "hi" ? "signature-hi-female" : "signature-ur-male" } : {}),
     hookText: title || firstWords,
     scenes: texts.map((narration, i) => ({
       role: i === 0 ? "hook" : i === texts.length - 1 ? "cta" : "point",
@@ -269,7 +286,11 @@ export function messagePlan({ message, title, seed = "", template, reelsDesign,
       expression: EXPRESSIONS[i % EXPRESSIONS.length],
     })),
     _generate: { route: "message", scenes: texts.length,
-      note: "Narration is your message verbatim, split into scenes. Edit headlines in the plan if you like." },
+      ...(roman ? { roman: { lang: romanLang, detected: roman.detected,
+        unknownWords: roman.unknownWords, draft: true } } : {}),
+      note: roman
+        ? `Roman ${romanLang === "hi" ? "Hindi" : "Urdu"} converted to native script (dictionary bridge, draft — check plan before publishing). Words unchanged, script converted.`
+        : "Narration is your message verbatim, split into scenes. Edit headlines in the plan if you like." },
   };
 }
 

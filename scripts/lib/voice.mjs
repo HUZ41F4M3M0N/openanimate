@@ -704,6 +704,64 @@ export const SIGNATURE_VOICES = [
     blend: [["am_fenrir", 0.45], ["am_puck", 0.3], ["am_michael", 0.25]],
     recommendedUse: "consistent signature narration across a channel/series",
   },
+  // Step 2 (2026-12-22): Urdu + Hindi signature identities, EQUAL
+  // importance. No licence-clean Urdu/Hindi model exposes style
+  // vectors to blend (Kokoro has no Urdu; its Hindi voices have no
+  // Hindi G2P here), so these are honestly FROZEN SIGNATURE PRESETS:
+  // a fixed base voice + a fixed prosody/EQ/formant chain (same
+  // recipe per persona across languages), applied in tts.mjs via
+  // engine "signature-preset". Not a new trained voice, not a clone
+  // of any real person, and NOT literally the same speaker across
+  // languages — the base speaker differs per language; the recipe
+  // (pitch/speed/EQ) is the identity continuity. Urdu bases are
+  // Piper Fasih/Aegis: declared MIT but training-data lineage
+  // unresolved (demo/mouth/audit.md) — never call them clean MIT.
+  // Hindi bases are Indic Tiny (CC-BY-4.0 acoustic + MIT vocoder,
+  // attribution on the base entries).
+  {
+    id: "signature-ur-female",
+    name: "Noor Urdu — OpenAnimate signature female, Urdu (frozen preset)",
+    language: "Urdu", languageCode: "ur-PK", accent: "ur_PK",
+    gender: "female", grade: null, traits: "warm signature narrator, Urdu",
+    family: "signature", engine: "signature-preset",
+    baseVoice: "piper-ur_PK-aegis_female",
+    signatureChain: { pitch: 1.0, speed: 0.98, eq: "presence", formant: "shifted" },
+    license: "base declared MIT, lineage unresolved (see demo/mouth/audit.md)",
+    recommendedUse: "consistent Urdu signature narration; Roman Urdu route option",
+  },
+  {
+    id: "signature-ur-male",
+    name: "Rayan Urdu — OpenAnimate signature male, Urdu (frozen preset)",
+    language: "Urdu", languageCode: "ur-PK", accent: "ur_PK",
+    gender: "male", grade: null, traits: "steady signature narrator, Urdu",
+    family: "signature", engine: "signature-preset",
+    baseVoice: "piper-ur_PK-fasih",
+    signatureChain: { pitch: -1.0, speed: 0.97, eq: "warm", formant: "shifted" },
+    license: "base declared MIT, lineage unresolved (see demo/mouth/audit.md)",
+    recommendedUse: "consistent Urdu signature narration; Roman Urdu route default",
+  },
+  {
+    id: "signature-hi-female",
+    name: "Noor Hindi — OpenAnimate signature female, Hindi (frozen preset)",
+    language: "Hindi", languageCode: "hi", accent: "Hindi",
+    gender: "female", grade: null, traits: "warm signature narrator, Hindi",
+    family: "signature", engine: "signature-preset",
+    baseVoice: "indic-hi-female",
+    signatureChain: { pitch: 1.0, speed: 0.98, eq: "presence", formant: "shifted" },
+    license: "CC-BY-4.0 (acoustic) + MIT (vocoder), attribution on base voice",
+    recommendedUse: "consistent Hindi signature narration; Roman Hindi route default",
+  },
+  {
+    id: "signature-hi-male",
+    name: "Rayan Hindi — OpenAnimate signature male, Hindi (frozen preset)",
+    language: "Hindi", languageCode: "hi", accent: "Hindi",
+    gender: "male", grade: null, traits: "steady signature narrator, Hindi",
+    family: "signature", engine: "signature-preset",
+    baseVoice: "indic-hi-male",
+    signatureChain: { pitch: -1.0, speed: 0.97, eq: "warm", formant: "shifted" },
+    license: "CC-BY-4.0 (acoustic) + MIT (vocoder), attribution on base voice",
+    recommendedUse: "consistent Hindi signature narration; Roman Hindi route option",
+  },
 ];
 // Japanese voice data credits (Step 5 audit, 2026-12-18): jf_gongitsune,
 // jf_nezumi, jf_tebukuro and jm_kumo derive from Koniwa "tnc" data,
@@ -739,8 +797,8 @@ for (const v of VOICES) {
 }
 // Best default voice per language code (highest tier, then grade).
 export function bestVoiceForLanguage(languageCode, pool = null) {
-  const cands = (pool || VOICES).filter((v) =>
-    v.languageCode === languageCode || v.languageCode.startsWith(languageCode + "-"));
+  const cands = (pool || VOICES).filter((v) => v.family !== "signature" &&
+    (v.languageCode === languageCode || v.languageCode.startsWith(languageCode + "-")));
   if (!cands.length) return null;
   return [...cands].sort((a, b) =>
     (TIER_RANK[b.qualityTier] - TIER_RANK[a.qualityTier]) ||

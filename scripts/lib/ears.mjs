@@ -10,13 +10,20 @@
 // Language is FORCED when you pass ur/hi/en — auto-detect can return
 // Urdu speech in Devanagari script. Roman Urdu output is not produced
 // (Urdu script out; transliteration would drop vowels and mislead, so
-// it is a documented gap, not a fake feature). Word timestamps come
+// it is a documented gap, not a fake feature). Step 3 (2026-12-22):
+// ur/hi prefer the turbo model when downloaded, a native-script bias
+// prompt (names/greetings/common words) is carried through decoding,
+// a conservative correction dictionary fixes known error patterns
+// (raw text preserved, every correction listed), low-confidence words
+// are flagged, and Roman output is produced via the Step 1 reverse
+// dictionary (draft-grade). Word timestamps come
 // from DTW token alignment: good for captions, not frame-exact.
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
+import { urduToRoman, hindiToRoman } from "./roman-hindustani.mjs";
 
 const exec = promisify(execFile);
 const round = (v, n = 3) => Math.round(v * 10 ** n) / 10 ** n;
@@ -41,6 +48,62 @@ export const EARS_VAD = {
   url: "https://huggingface.co/ggml-org/whisper-vad/resolve/main/ggml-silero-v5.1.2.bin",
 };
 export const EARS_LANGUAGES = ["ur", "hi", "en", "auto"];
+
+// Native-script vocabulary bias: whisper's initial prompt steers
+// spelling of names/greetings it otherwise mangles (حذیفہ heard as
+// حضفہ/حضور, شکریہ as شکرا). Same weight for Urdu and Hindi.
+export const EARS_BIAS_PROMPTS = {
+  ur: "السلام علیکم، حذیفہ، شکریہ، بہت شکریہ، مہربانی، محبت، آپ کیسے ہیں؟ میں ٹھیک ہوں۔ اللہ حافظ، ان شاء اللہ، ماشاء اللہ، براہ کرم، خوش آمدید، کہانی، ویڈیو، آج، کل، صبح، شام، دوست، گھر، اسکول، کتاب، پانی، کھانا۔",
+  hi: "नमस्ते, हुज़ैफ़ा, धन्यवाद, बहुत धन्यवाद, शुक्रिया, कृपया, आप कैसे हैं? मैं ठीक हूँ। स्वागत है, कहानी, वीडियो, आज, कल, सुबह, शाम, दोस्त, घर, स्कूल, किताब, पानी, खाना, मोहब्बत, मेहरबानी।",
+  en: "Huzaifa, OpenAnimate, Assalam o Alaikum, Namaste, thank you, welcome, story, video.",
+};
+
+// Conservative post-corrections: ONLY known whisper error patterns
+// for greetings/names/common words + script normalisation. Never
+// rewrites meaning; raw text is kept and each fix is reported.
+const URDU_FIXES = [
+  [/سلام\s+و\s+علیکم/g, "السلام علیکم"],
+  [/^سلام\s+علیکم/g, "السلام علیکم"],
+  [/وعلیکم\s+السلام/g, "وعلیکم السلام"],
+  [/حضفہ|حضیفہ|حزیفہ|حذيفہ|حذیفه/g, "حذیفہ"],
+  [/شکرا|شکرہ|شکریا/g, "شکریہ"],
+  [/اللا\s+حافظ/g, "اللہ حافظ"],
+  [/انشاء\s*اللہ/g, "ان شاء اللہ"],
+  [/ماشاء\s*اللہ/g, "ماشاء اللہ"],
+  [/مہربانی/g, "مہربانی"],
+  [/ي/g, "ی"], [/ك/g, "ک"], [/ة/g, "ہ"],
+];
+const HINDI_FIXES = [
+  [/नमसते/g, "नमस्ते"],
+  [/धन्यबाद|धन्यवाद्/g, "धन्यवाद"],
+  [/हुजैफा|हुज़ेफ़ा|हुजेफा/g, "हुज़ैफ़ा"],
+  [/कैसे\s+है(?=[?।\s]|$)/g, "कैसे हैं"],
+  [/आप\s+ठीक\s+है(?=[?।\s]|$)/g, "आप ठीक हैं"],
+  [/मैं\s+ठीक\s+हू(?=[।\s]|$)/g, "मैं ठीक हूँ"],
+  [/शुकरिया/g, "शुक्रिया"],
+  [/महरबानी|महर्भानी/g, "मेहरबानी"],
+  [/मुहबत/g, "मोहब्बत"],
+];
+export function correctTranscript(text, language) {
+  let out = String(text || "").trim();
+  const corrections = [];
+  const fixes = language === "ur" ? URDU_FIXES
+    : language === "hi" ? HINDI_FIXES : [];
+  for (const [re, rep] of fixes) {
+    const before = out;
+    out = out.replace(re, rep);
+    if (out !== before) corrections.push({ from: before, to: out, rule: String(re) });
+  }
+  // Terminal punctuation for captions (only when clearly missing).
+  if (out && !/[۔؟।?!…]$/.test(out) && out.split(/\s+/).length >= 3) {
+    const q = /(کیا|کیسے|کب|کہاں|कैसे|क्या|कब|कहाँ)/.test(out);
+    out += language === "ur" ? (q ? "؟" : "۔")
+      : language === "hi" ? (q ? "?" : "।") : ".";
+    corrections.push({ from: text, to: out, rule: "terminal-punctuation" });
+  }
+  return { text: out, corrections };
+}
+export const LOW_CONFIDENCE = 0.55;
 
 export function earsCacheDir() {
   return process.env.OPENANIMATE_EARS_CACHE
@@ -237,10 +300,22 @@ export function segmentsToVtt(segments) {
 }
 
 export async function transcribe(file, {
-  language = "auto", model = "small", vad = true, outDir = null,
+  language = "auto", model = null, vad = true, outDir = null,
   download = false, onProgress, threads = null, prompt = null,
+  bias = true, correct = true, roman = true,
   timeoutMs = 1800000,
 } = {}) {
+  // Step 3 default: Urdu/Hindi prefer turbo (quality) when it is
+  // already downloaded; otherwise small + an honest warning. An
+  // explicit model always wins. English/auto stay on small (fast).
+  let modelAuto = false;
+  if (!model) {
+    modelAuto = true;
+    if (language === "ur" || language === "hi") {
+      const turbo = await checkEars({ model: "turbo" }).catch(() => null);
+      model = turbo?.available ? "turbo" : "small";
+    } else model = "small";
+  }
   if (!EARS_LANGUAGES.includes(language))
     throw new Error(`language must be ${EARS_LANGUAGES.join("|")} (forced when ur/hi/en)`);
   if (/^https?:\/\//i.test(file))
@@ -253,6 +328,8 @@ export async function transcribe(file, {
   const warnings = [];
   if (language === "auto")
     warnings.push("auto-detect can return Urdu speech in Devanagari script — pass --language ur/hi/en to force the script");
+  if (modelAuto && (language === "ur" || language === "hi") && model === "small")
+    warnings.push("Urdu/Hindi accuracy is better with the turbo model — run `node scripts/ears.mjs --download --model turbo` once (~574 MB, free); using small for now");
   const useVad = vad && Boolean(check.vadModel);
   if (vad && !check.vadModel)
     warnings.push("Silero VAD model missing — transcribing without VAD (silence may hallucinate text); run --download to fetch it");
@@ -282,9 +359,13 @@ export async function transcribe(file, {
   const args = ["-m", check.model, "-f", wav, "-l", language,
     "--dtw", EARS_MODELS[model].dtw, "-nfa",
     "-ojf", "-of", outPrefix, "-np"];
-  if (useVad) args.push("--vad", "--vad-model", check.vadModel);
+  args.push("-bs", "5", "-bo", "5", "-sns");
+  if (useVad) args.push("--vad", "--vad-model", check.vadModel,
+    "-vt", "0.5", "-vp", "100", "-vsd", "100");
   if (threads) args.push("-t", String(threads));
-  if (prompt) args.push("--prompt", prompt);
+  const biasPrompt = bias ? EARS_BIAS_PROMPTS[language] : null;
+  const fullPrompt = [biasPrompt, prompt].filter(Boolean).join(" ");
+  if (fullPrompt) args.push("--prompt", fullPrompt, "--carry-initial-prompt");
   const tWhisper = Date.now();
   try {
     await exec(check.binary, args, { timeout: timeoutMs, maxBuffer: 64 * 1024 * 1024 });
@@ -308,11 +389,20 @@ export async function transcribe(file, {
       if (w.end <= w.start + 0.04) w.end = round(Math.max(w.start + 0.08, Math.min(next, segEnd || next)));
     });
     const conf = words.map((w) => w.confidence).filter((c) => c != null);
+    const rawText = String(s.text || "").trim();
+    const fixed = correct ? correctTranscript(rawText, language)
+      : { text: rawText, corrections: [] };
+    for (const w of words) {
+      w.lowConfidence = w.confidence != null && w.confidence < LOW_CONFIDENCE;
+      if (correct) w.word = correctTranscript(w.word, language).text
+        .replace(/[۔؟।]$/, "");
+    }
     return {
       start: round((s.offsets?.from ?? 0) / 1000, 2),
       end: round((s.offsets?.to ?? 0) / 1000, 2),
-      text: String(s.text || "").trim(),
+      text: fixed.text, rawText, corrections: fixed.corrections,
       confidence: conf.length ? round(conf.reduce((a, b) => a + b, 0) / conf.length) : null,
+      lowConfidenceWords: words.filter((w) => w.lowConfidence).map((w) => w.word),
       words,
     };
   }).filter((s) => s.text);
@@ -326,12 +416,21 @@ export async function transcribe(file, {
     engine: `${check.version} (MIT) + Silero VAD (MIT)`,
     vad: useVad,
     text: segments.map((s) => s.text).join(" ").trim(),
+    rawText: segments.map((s) => s.rawText).join(" ").trim(),
+    corrections: segments.flatMap((s) => s.corrections),
+    biasPrompt: bias ? (EARS_BIAS_PROMPTS[language] || null) : null,
+    romanText: roman && (language === "ur" || language === "hi")
+      ? (language === "ur" ? urduToRoman : hindiToRoman)(
+          segments.map((s) => s.text).join(" ").trim())
+      : null,
+    lowConfidenceWords: segments.flatMap((s) => s.lowConfidenceWords),
     segments, words,
     warnings,
     honestLimits: [
       "Urdu/Hindi transcription is draft quality (~22-32% word error in published large-model tests; small model worse) — correct it before publishing captions.",
       "Word timestamps are DTW alignment: caption-grade, not frame-exact.",
-      "Roman Urdu is not produced (Urdu script out) — a transliteration layer would drop vowels and mislead.",
+      "Roman output (romanText) is dictionary-grade reverse transliteration — vowels can be dropped/misread; native script is the source of truth.",
+      "Bias prompt + correction dictionary fix known greeting/name patterns only; they can occasionally over-correct — rawText and corrections[] show exactly what changed.",
       "No speaker labels: who spoke when is not identified.",
     ],
     whisperSeconds,
@@ -345,11 +444,13 @@ export async function transcribe(file, {
       vtt: path.join(workDir, "captions.vtt"),
       json: path.join(workDir, "transcript.json"),
       report: path.join(workDir, "report.md"),
+      ...(result.romanText ? { roman: path.join(workDir, "transcript-roman.txt") } : {}),
     };
     fs.writeFileSync(files.transcript, result.text + "\n");
     fs.writeFileSync(files.srt, segmentsToSrt(segments));
     fs.writeFileSync(files.vtt, segmentsToVtt(segments));
     fs.writeFileSync(files.json, JSON.stringify(result, null, 2));
+    if (files.roman) fs.writeFileSync(files.roman, result.romanText + "\n");
     fs.writeFileSync(files.report, earsReport(result));
   }
   return { result, files, outDir: outDir ? workDir : null };
@@ -369,6 +470,11 @@ export function earsReport(r) {
     `## Segments`,
     ...r.segments.map((s) =>
       `- [${s.start}s → ${s.end}s]${s.confidence != null ? ` (confidence ${s.confidence})` : ""} ${s.text}`),
+    ...(r.romanText ? [``, `## Roman (draft, dictionary-grade)`, ``, r.romanText] : []),
+    ...(r.corrections?.length ? [``, `## Corrections applied (${r.corrections.length})`,
+      ...r.corrections.map((c) => `- ${c.from} → ${c.to}`)] : []),
+    ...(r.lowConfidenceWords?.length ? [``, `## Low-confidence words (check these)`,
+      `- ${r.lowConfidenceWords.join(", ")}`] : []),
     ...(r.warnings.length ? [``, `## Warnings`, ...r.warnings.map((w) => `- ${w}`)] : []),
     ``,
     `## Honest limits`,

@@ -1,0 +1,18 @@
+# UniRig one-cell Colab recipe (proven 2026-12-22, free T4, ~6 min).
+# Runtime -> Change runtime type -> T4 GPU first. Paste into one Colab cell:
+
+!git clone https://github.com/VAST-AI-Research/UniRig
+!apt-get install -y -q git-lfs > /dev/null 2>&1; cd /content/UniRig && git lfs pull
+!pip install -q uv
+!uv venv /content/unirig-env --python 3.11
+!uv pip install --python /content/unirig-env/bin/python torch==2.5.1 torchvision --index-url https://download.pytorch.org/whl/cu124
+!uv pip install --python /content/unirig-env/bin/python transformers==4.51.3 python-box einops omegaconf pytorch_lightning lightning addict timm fast-simplification bpy==4.2 trimesh open3d pyrender huggingface_hub wandb numpy==1.26.4 spconv-cu124
+!uv pip install --python /content/unirig-env/bin/python torch_scatter torch_cluster -f https://data.pyg.org/whl/torch-2.5.0+cu124.html
+!uv pip install --python /content/unirig-env/bin/python https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.4.post1/flash_attn-2.7.4.post1+cu12torch2.5cxx11abiFALSE-cp311-cp311-linux_x86_64.whl
+!grep -rl "flash_attention_2" /content/UniRig/configs /content/UniRig/src | xargs sed -i 's/flash_attention_2/sdpa/g'
+!sed -i 's/enable_flash=True/enable_flash=False/g' /content/UniRig/src/model/pointcept/models/PTv3Object.py
+%cd /content/UniRig
+!PATH=/content/unirig-env/bin:$PATH bash launch/inference/generate_skeleton.sh --input examples/giraffe.glb --output results/giraffe_skeleton.fbx
+!PATH=/content/unirig-env/bin:$PATH bash launch/inference/generate_skin.sh --input results/giraffe_skeleton.fbx --output results/giraffe_skin.fbx
+!PATH=/content/unirig-env/bin:$PATH bash launch/inference/merge.sh --source results/giraffe_skin.fbx --target examples/giraffe.glb --output results/giraffe_rigged.glb
+!ls -lh results/

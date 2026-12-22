@@ -15,7 +15,7 @@ over stdio and renders exactly like the skill scripts.
 | `openanimate_scaffold_plan` | Template + topic (+ optional reels design) → starter plan JSON |
 | `openanimate_validate_plan` | Validate a plan before rendering, errors with fix hints |
 | `openanimate_create_video` | Render a 1080×1920 MP4 + captions (plan JSON, or topic + template + scenes) |
-| `openanimate_text_to_speech` | Speech to a local `.wav` (248 voices, 62 languages: 50 natural native + 12 eSpeak robotic-fallback) |
+| `openanimate_text_to_speech` | Speech to a local `.wav` (252 voices, 62 languages: 50 natural native + 12 eSpeak robotic-fallback) |
 | `openanimate_edit_video` | Apply edit ops to a plan, incremental re-render (only changed scenes) |
 | `openanimate_reverse_engineer` | Reference video/image style+structure → original scaffold plan (never copies assets/text) |
 | `openanimate_sculta` | Sculta 3D preset/recipe → looping MP4 + transparent PNG sequence + scene snippet (no args: list presets/animations/placements + install state). Needs the separate free Sculta companion (`OPENANIMATE_SCULTA_PATH` or `../sculta`), not bundled yet |
@@ -23,10 +23,14 @@ over stdio and renders exactly like the skill scripts.
 | `openanimate_generate_video` | Prompt / message / voice recording / reference / REA target → unlimited-length video (chunked render + resume manifest; voice captions from transcript file or Ears auto-transcribe, never faked) |
 | `openanimate_rea` | Official REA (morluto/rea, MIT external via free `npx -y rea-agents`) target + question → evidence facts/limitations + original explainer plan (no args: engine check). Lawful use only; native decompile needs Ghidra/Hopper/IDA; REA cannot analyze video content — video targets add OpenAnimate video reverse, labelled |
 | `openanimate_eyes` | See a video frame by frame: every-frame deterministic scan (cuts, black/freeze/flash, caption changes) + timestamped keyframe contact sheets. mode=host (default, zero download): sheets handed to the host AI to view; mode=local: MiniCPM-V 4.6 (Apache-2.0) via llama.cpp (MIT), external companion in ~/.cache/openanimate/eyes, never bundled; purpose=self-qa; drill re-samples a range densely. AI output is an AI-guess with timestamps (no args: companion check) |
-| `openanimate_ears` | Hear speech: local audio/video → transcript + word timestamps + SRT/VTT/JSON (Urdu/Hindi/English). whisper.cpp (MIT code + weights) + Silero VAD (MIT), external companion in ~/.cache/openanimate/ears, never bundled; language ur/hi/en forces the script (auto can return Urdu in Devanagari); Urdu/Hindi draft quality — correct before publishing; Roman Urdu not produced (no args: companion check) |
+| `openanimate_ears` | Hear speech: local audio/video → transcript + word timestamps + SRT/VTT/JSON (Urdu/Hindi/English). whisper.cpp (MIT code + weights) + Silero VAD (MIT), external companion in ~/.cache/openanimate/ears, never bundled; language ur/hi/en forces the script (auto can return Urdu in Devanagari); Urdu/Hindi draft quality — correct before publishing; Roman draft output (no args: companion check) |
 | `openanimate_brain` | Local LLM (node-llama-cpp MIT + Qwen3-4B Apache-2.0, external ~2.5 GB) topic → editable scene-plan draft; no topic = check/download |
 | `openanimate_real_sounds` | Wikimedia Commons CC0/public-domain real recordings, licence-checked, cached + credits; cue {real:"bell"} |
 | `openanimate_roman_urdu` | Roman Urdu ↔ Urdu script + IndicTrans2 translation draft (companion when installed) |
+| `openanimate_graphics_keywords` | Original graphics-effects vocabulary: list/search, prompt builder, plan audit (keyword must pair with exact target detail) |
+| `openanimate_polyhaven` | Poly Haven CC0 textures/models/HDRIs, download-on-demand cache, never bundled |
+| `openanimate_unirig` | UniRig auto-rigging (VAST-AI-Research, MIT, external): check local GPU / proven one-cell free-Colab-T4 recipe / about+limits. Needs NVIDIA GPU >= 8 GB VRAM or Colab; rigged .glb playback in OpenAnimate not built yet |
+| `openanimate_motion_director` | Motion Director: shot plan / audit (linear organic, anticipation, follow-through, stagger, camera, light, cues) / cue sheet on stressed words / delivery checklist. Render with `"director": true` |
 | `openanimate_doctor` | Health check: Node, FFmpeg, packages, disk, counts, Sculta companion |
 
 Typical flow an AI tool follows: `list_categories` → `search_presets`

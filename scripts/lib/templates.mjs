@@ -17,6 +17,7 @@ import { getReelsDesign, reelsConfigFor } from "./reels-design.mjs";
 import { extrasHTML, EXTRAS_CSS, extrasScripts, extrasRuntimeJS, sceneHasExtras } from "./scene-extras.mjs";
 import { assetLayerHTML, ASSET_CSS, fontFaceCSS, fontStack, planFontIds, sceneFontId } from "./assets.mjs";
 import { dataSceneHTML, dataScenePayload, DATA_SCENE_CSS, DATA_SCENE_RUNTIME_JS, isDataScene } from "./data-scenes.mjs";
+import { directorSamples } from "./motion-director.mjs";
 
 const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -210,6 +211,9 @@ export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = nu
       speaker: lipSyncTracks?.[i]?.speaker ||
         (scenes[i].speaker === "character2" ? "character2" : "character"),
       animations: sceneAnimations(plan, scenes[i]),
+      // Motion Director: precomputed samples (null = old plans,
+      // render exactly as before). See lib/motion-director.mjs.
+      director: directorSamples(scenes[i].director ?? plan.director, s.end - s.start),
       extras: sceneHasExtras(extrasScene(scenes[i], i)) ? {
         motion: scenes[i].motion || null,
         chart: preparedData?.[i] ? null : scenes[i].chart || null,
@@ -285,18 +289,46 @@ export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = nu
   .story-pip { right:auto; bottom:330px; width:520px; height:520px; }
   /* Captions (story style; also used if explainer captions enabled) */
   #captions { position:absolute; left:0; right:0; bottom:300px; z-index:30; text-align:center; padding:0 70px; }
-  #captions .card-words { display:inline-block; font-size:78px; font-weight:900; line-height:1.22; color:#fff;
+  #captions .card-words { display:inline-block; max-width:100%; overflow-wrap:break-word;
+    font-size:78px; font-weight:900; line-height:1.22; color:#fff;
     text-shadow:0 4px 0 #10102a, 4px 0 0 #10102a, -4px 0 0 #10102a, 0 -4px 0 #10102a, 0 10px 28px rgba(0,0,0,.45); }
-  #captions .w { padding:2px 14px; border-radius:18px; }
+  /* unicode-bidi:isolate per word keeps mixed English words / numbers
+     in the right visual order inside an RTL (Urdu) caption card. */
+  #captions .w { padding:2px 14px; border-radius:18px; unicode-bidi:isolate;
+    -webkit-box-decoration-break:clone; box-decoration-break:clone; }
   #captions .w.on { background:#FFB020; color:#241a00; text-shadow:none; }
-  #captions .card-words[dir="rtl"] { direction:rtl; unicode-bidi:isolate; line-height:1.65;
+  /* Urdu Nastaliq (Captions Step 4): bundled font is 400/700 only, so
+     weight 900 would synthetic-bold and smear the thin strokes and
+     diacritics; Nastaliq needs ~1.95 line-height or ascenders/
+     descenders clip between wrapped lines. Highlight = gold colour
+     + glow, never a filled box (box towers over the scene and cuts
+     descenders). */
+  #captions .card-words[dir="rtl"] { direction:rtl; unicode-bidi:isolate; line-height:1.95;
+    font-weight:700; padding:0.12em 0;
     font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic","Noto Sans Arabic","Noto Sans",sans-serif; }
-  #captions .card-words[lang="hi"], #captions .card-words[lang="ne"] {
+  #captions .card-words[dir="rtl"] .w { padding:0 10px; }
+  #captions .card-words[dir="rtl"] .w.on { background:transparent; color:#FFD166;
+    text-shadow:0 0 26px rgba(255,176,32,.85), 0 4px 0 #10102a; }
+  /* Hindi Devanagari: matras/conjuncts need 1.5 line-height and the
+     real 700 face (no synthetic 900); a little vertical padding so
+     the highlight box never clips the i-matra / reph. */
+  #captions .card-words[lang="hi"], #captions .card-words[lang="ne"],
+  #captions .card-words[lang="mr"] { line-height:1.5; font-weight:700;
     font-family:"Noto Sans Devanagari","Noto Sans",sans-serif; }
+  #captions .card-words[lang="hi"] .w, #captions .card-words[lang="ne"] .w,
+  #captions .card-words[lang="mr"] .w { padding:8px 14px; }
   #captions .card-words[lang="te"] { font-family:"Noto Sans Telugu","Noto Sans",sans-serif; }
   #captions .card-words[lang="zh"] { font-family:"Noto Sans CJK SC","Noto Sans",sans-serif; }
   #captions .card-words[lang="ja"] { font-family:"Noto Sans CJK JP","Noto Sans",sans-serif; }
   .pip-wrap2 { position:absolute; z-index:4; }
+  /* Motion Director overlays (only when scene.director is set) */
+  .director-shadow { position:absolute; left:15%; bottom:-14px; width:70%; height:38px;
+    border-radius:50%; pointer-events:none; }
+  .director-ribbon { position:absolute; left:16%; top:9%; width:118px; height:28px;
+    margin-left:-20px; border-radius:20px 26px 26px 20px; pointer-events:none;
+    background:linear-gradient(90deg,#FFB020,#ff7a59); transform-origin:left center; }
+  .director-fg { position:absolute; inset:0; pointer-events:none; z-index:6; overflow:hidden; }
+  .director-fg i { position:absolute; border-radius:50%; display:block; }
   .dz-variant .headline, .dz-variant .sub, .dz-variant .eyebrow, .dz-variant .checklist, .dz-variant .card, .dz-variant .stat, .dz-variant .cta-btn { display:none !important; }
 ${DESIGN_CSS}
 ${DESIGN_CSS2}
@@ -463,11 +495,40 @@ ${ANIM_CSS}
   #stage.reels-on #captions.capstyle-word-highlight .card-words { font-size:82px; }
   #stage.reels-on #captions.capstyle-minimal .card-words { font-size:58px; font-weight:700; }
   /* RTL (Urdu/Arabic/Persian): Nastaliq line height makes highlight
-     boxes tower over the scene, so the spoken word gets a gold
-     underline + colour instead of a filled box. */
+     boxes tower over the scene, so the spoken word gets gold colour
+     + glow instead of a filled box (an inset underline covered the
+     deep Nastaliq descenders). */
   #stage.reels-on #captions .card-words[dir="rtl"] .w { padding:0 10px; }
   #stage.reels-on #captions .card-words[dir="rtl"] .w.on { background:transparent;
-    color:#FFD166; box-shadow:inset 0 -16px 0 rgba(255,176,32,.55); }
+    color:#FFD166; text-shadow:0 0 26px rgba(255,176,32,.85), 0 4px 0 #10102a; }
+  /* Urdu/Hindi per-style guards (Captions Step 4): small styles are
+     sized for Latin x-height — Nastaliq/Devanagari at 56-62px is not
+     phone-readable, so floor them; typewriter's Courier and
+     outline's text-stroke destroy Nastaliq/Devanagari shaping, so
+     those styles fall back to the script font / solid fill. */
+  #stage.reels-on #captions.capstyle-minimal .card-words[dir="rtl"],
+  #stage.reels-on #captions.capstyle-minimal-lower .card-words[dir="rtl"] { font-size:74px; }
+  #stage.reels-on #captions.capstyle-minimal .card-words[lang="hi"],
+  #stage.reels-on #captions.capstyle-minimal-lower .card-words[lang="hi"] { font-size:68px; }
+  #stage.reels-on #captions.capstyle-bottom-bar .card-words[dir="rtl"] { font-size:72px; line-height:1.95; }
+  #stage.reels-on #captions.capstyle-bottom-bar .card-words[lang="hi"] { font-size:68px; line-height:1.5; }
+  #stage.reels-on #captions.capstyle-typewriter .card-words[dir="rtl"] {
+    font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif; }
+  #stage.reels-on #captions.capstyle-typewriter .card-words[lang="hi"] {
+    font-family:"Noto Sans Devanagari","Noto Sans",sans-serif; }
+  #stage.reels-on #captions.capstyle-outline .card-words[dir="rtl"],
+  #stage.reels-on #captions.capstyle-outline .card-words[lang="hi"] {
+    color:#fff; -webkit-text-stroke:0; }
+  #stage.reels-on #captions.capstyle-outline .card-words[dir="rtl"] .w.on,
+  #stage.reels-on #captions.capstyle-outline .card-words[lang="hi"] .w.on {
+    color:#FFD166; -webkit-text-stroke:0; }
+  #stage.reels-on #captions.capstyle-sticker .card-words[dir="rtl"] { transform:none; }
+  #stage.reels-on #captions.capstyle-shadow-box .card-words[dir="rtl"] {
+    font-size:68px; padding:10px 40px 22px; }
+  #stage.reels-on #captions.capstyle-shadow-box .card-words[lang="hi"] {
+    font-size:72px; padding:22px 40px; }
+  #stage.reels-on #captions.capstyle-bold-center .card-words[dir="rtl"] { line-height:1.95; }
+  #stage.reels-on #captions.capstyle-bold-center .card-words[lang="hi"] { line-height:1.5; }
 ${EXTRAS_CSS}
 ${fontFaceCSS(planFontIds(plan))}
 ${ASSET_CSS}
@@ -590,6 +651,54 @@ function renderSceneContents(idx, local) {
       }
       const enter = easeBack(local / 0.55);
       pipWrap.style.opacity = clamp01(enter);
+    }
+    // Motion Director: interpolate precomputed samples (anticipation,
+    // arc, landing squash, follow-through ribbon lagging the leader,
+    // key-light-consistent soft shadow, parallax bg/fg, push-in).
+    if (sc.director && pipWrap) {
+      const S = sc.director.samples;
+      const sampleAt = (tt) => {
+        if (tt <= 0) return S[0];
+        if (tt >= S[S.length - 1].t) return S[S.length - 1];
+        let lo = 0, hi = S.length - 1;
+        while (hi - lo > 1) { const mid = (lo + hi) >> 1; (S[mid].t <= tt ? lo = mid : hi = mid); }
+        const a = S[lo], b = S[hi], f = (tt - a.t) / Math.max(1e-6, b.t - a.t);
+        const out = {};
+        for (const k in a) out[k] = typeof a[k] === 'number' ? a[k] + (b[k] - a[k]) * f : a[k];
+        return out;
+      };
+      const s = sampleAt(local);
+      const lag = sampleAt(local - sc.director.lagMs / 1000);
+      pipWrap.style.transformOrigin = '50% 100%';
+      pipWrap.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px) rotate(' + s.rot +
+        'deg) scale(' + (s.sx * s.camScale) + ',' + (s.sy * s.camScale) + ')';
+      const shadow = document.createElement('div');
+      shadow.className = 'director-shadow';
+      shadow.style.background = s.shadowTint;
+      shadow.style.opacity = String(s.shadowOpacity);
+      shadow.style.filter = 'blur(' + s.shadowBlur + 'px)';
+      shadow.style.transform = 'translate(' + (s.shadowX - s.x) + 'px,' + (-s.y + s.shadowY) +
+        'px) scaleX(' + s.shadowScale + ')';
+      pipWrap.appendChild(shadow);
+      if (sc.director.mode !== 'flat') {
+        const ribbon = document.createElement('div');
+        ribbon.className = 'director-ribbon';
+        const swing = Math.max(-38, Math.min(38, (lag.x - s.x) * 0.22 + (lag.y - s.y) * 0.1));
+        ribbon.style.transform = 'rotate(' + (18 + swing) + 'deg)';
+        pipWrap.appendChild(ribbon);
+      }
+      if (bgWrap) bgWrap.style.transform =
+        'translateX(' + s.bgX + 'px) scale(' + (1.04 * s.bgScale) + ')';
+      let fg = el.querySelector('.director-fg');
+      if (!fg) {
+        fg = document.createElement('div');
+        fg.className = 'director-fg';
+        fg.innerHTML = '<i style="left:-90px;bottom:-70px;width:340px;height:340px;background:rgba(46,230,168,.30)"></i>' +
+          '<i style="right:-120px;bottom:120px;width:280px;height:280px;background:rgba(255,176,32,.26)"></i>';
+        el.appendChild(fg);
+      }
+      fg.style.transform = 'translateX(' + s.fgX + 'px)';
+      fg.style.filter = s.fgBlur ? 'blur(' + s.fgBlur + 'px)' : '';
     }
     const pip2 = pip2El;
     if (pip2) {

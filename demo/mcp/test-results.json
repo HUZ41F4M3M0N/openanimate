@@ -1,20 +1,20 @@
 {
-  "when": "2026-12-21T17:50:58.863Z",
+  "when": "2026-12-22T16:37:23.231Z",
   "results": [
     {
       "name": "initialize handshake",
       "ok": true,
-      "detail": "{\"name\":\"openanimate\",\"version\":\"5.0.1\"}"
+      "detail": "{\"name\":\"openanimate\",\"version\":\"6.0.0\"}"
     },
     {
       "name": "tools/list",
       "ok": true,
-      "detail": "openanimate_list_categories, openanimate_search_presets, openanimate_get_preset, openanimate_scaffold_plan, openanimate_validate_plan, openanimate_create_video, openanimate_edit_video, openanimate_text_to_speech, openanimate_reverse_engineer, openanimate_sculta, openanimate_sculta3d, openanimate_generate_video, openanimate_rea, openanimate_eyes, openanimate_ears, openanimate_brain, openanimate_real_sounds, openanimate_roman_urdu, openanimate_doctor"
+      "detail": "openanimate_list_categories, openanimate_search_presets, openanimate_get_preset, openanimate_scaffold_plan, openanimate_validate_plan, openanimate_create_video, openanimate_edit_video, openanimate_text_to_speech, openanimate_reverse_engineer, openanimate_sculta, openanimate_sculta3d, openanimate_generate_video, openanimate_rea, openanimate_eyes, openanimate_ears, openanimate_brain, openanimate_real_sounds, openanimate_roman_urdu, openanimate_graphics_keywords, openanimate_polyhaven, openanimate_unirig, openanimate_motion_director, openanimate_doctor"
     },
     {
       "name": "list_categories",
       "ok": true,
-      "detail": "total 20983 presets"
+      "detail": "total 220987 presets"
     },
     {
       "name": "search_presets templates~urdu",
@@ -24,7 +24,7 @@
     {
       "name": "search_presets voices ur-PK",
       "ok": true,
-      "detail": "piper-ur_PK-aegis_female, piper-ur_PK-fasih"
+      "detail": "signature-ur-female, signature-ur-male, piper-ur_PK-aegis_female, piper-ur_PK-fasih"
     },
     {
       "name": "get_preset language ur",
@@ -54,12 +54,12 @@
     {
       "name": "doctor",
       "ok": true,
-      "detail": "node:ok ffmpeg:ok ffprobe:ok npm:kokoro-js:ok npm:puppeteer:ok npm:@modelcontextprotocol/sdk:ok npm:hyperframes:ok sculta-3d:ok sculta3d-original:ok rea-official:ok eyes-vision:ok ears-hearing:ok brain-llm:ok real-sounds:ok roman-urdu:ok karaoke-captions:ok free-disk:ok"
+      "detail": "node:ok ffmpeg:ok ffprobe:ok npm:kokoro-js:ok npm:puppeteer:ok npm:@modelcontextprotocol/sdk:ok npm:hyperframes:ok sculta-3d:ok sculta3d-original:ok rea-official:ok eyes-vision:ok ears-hearing:ok unirig-auto-rigging:ok motion-director:ok brain-llm:ok real-sounds:ok roman-urdu-hindi:ok karaoke-captions:ok free-disk:ok"
     },
     {
       "name": "text_to_speech Urdu native",
       "ok": true,
-      "detail": "piper-ur_PK-fasih, 3.07s, 144 KB"
+      "detail": "piper-ur_PK-fasih, 2.9s, 136 KB"
     },
     {
       "name": "reverse_engineer showcase reference",
@@ -130,6 +130,16 @@
       "name": "generate_video rejects no route",
       "ok": true,
       "detail": "pick exactly one route: prompt, message, voiceFile, or referenceFile (+topic)."
+    },
+    {
+      "name": "create_video renders MP4",
+      "ok": true,
+      "detail": "/home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4 (13.3s, 1.26 MB)"
+    },
+    {
+      "name": "create_video progress notifications",
+      "ok": true,
+      "detail": "20 notifications, last: verify with: node scripts/qa.mjs /home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4"
     }
   ]
 }

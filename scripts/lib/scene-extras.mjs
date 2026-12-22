@@ -7,6 +7,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { auditGraphics } from "./graphics-keywords.mjs";
+import { directorPlanErrors } from "./motion-director.mjs";
+import { cachedPolyhavenTexture } from "./polyhaven.mjs";
 
 const root = path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url))));
 const esc = (s = "") => String(s).replace(/[&<>"]/g, (c) =>
@@ -16,7 +19,7 @@ export const ANIME_MOTIONS = ["stagger-rise", "pop-in", "draw-line", "orbit-dots
 export const THREE_SHAPES = ["rocket", "trophy", "house", "tree", "car", "gem"];
 
 export function extrasPlanErrors(plan) {
-  const errors = [];
+  const errors = [...directorPlanErrors(plan)];
   (plan?.scenes || []).forEach((s, i) => {
     const n = i + 1;
     if (s.motion !== undefined && !ANIME_MOTIONS.includes(s.motion))
@@ -49,7 +52,15 @@ export function extrasPlanErrors(plan) {
       const t = typeof s.three === "string" ? { shape: s.three } : s.three;
       if (!t || (t.shape && !THREE_SHAPES.includes(t.shape)))
         errors.push(`scene ${n}: three.shape must be one of ${THREE_SHAPES.join("|")}`);
+      if (t?.texture !== undefined && typeof t.texture !== "string")
+        errors.push(`scene ${n}: three.texture must be a Poly Haven texture slug string (download first: node scripts/polyhaven.mjs --download "<words>")`);
+      if (t?.graphics !== undefined && s.graphics === undefined)
+        errors.push(...auditGraphics({ scenes: [{ graphics: t.graphics }] }).errors
+          .map((e) => e.replace("scene 1", `scene ${n} three`)));
     }
+    if (s.graphics !== undefined)
+      errors.push(...auditGraphics({ scenes: [s] }).errors
+        .map((e) => e.replace("scene 1", `scene ${n}`)));
     if (s.icon !== undefined && typeof s.icon !== "string" && typeof s.icon?.id !== "string")
       errors.push(`scene ${n}: icon must be a Tabler icon name string`);
     if (s.avatar !== undefined && typeof s.avatar !== "string" &&
@@ -147,6 +158,19 @@ export function extrasScripts(plan) {
       code = code.replace(/<\/script>/g, "<\\/script>");
       tags.push(`<script>\n${code}\n</script>`);
     }
+    // Poly Haven CC0 textures: embed cached file as data URI (file://
+    // images are blocked/tainted in headless Chrome). Not downloaded
+    // yet -> no entry, renderer keeps original flat colours.
+    const tex = {};
+    scenes.forEach((s, i) => {
+      const slug = typeof s.three === "object" ? s.three?.texture : null;
+      if (!slug) return;
+      const file = cachedPolyhavenTexture(slug);
+      if (file && fs.statSync(file).size <= 4 * 1024 * 1024)
+        tex[i] = "data:image/jpeg;base64," + fs.readFileSync(file).toString("base64");
+    });
+    if (Object.keys(tex).length)
+      tags.push(`<script>window.__oaTextures = ${JSON.stringify(tex)};</script>`);
   }
   return tags.join("\n");
 }
@@ -247,6 +271,75 @@ function __threeUpdate(idx, cfg, local, dur) {
     const ground = new THREE.Mesh(new THREE.CircleGeometry(2.5, 36),
       new THREE.MeshStandardMaterial({ color: 0x241a4d, roughness: 1 }));
     ground.rotation.x = -Math.PI / 2; ground.position.y = -1.72; scene3.add(ground);
+    // --- Graphics keywords + Poly Haven texture (original effects) ---
+    const picks = new Set(((typeof cfg === 'object' && (cfg.graphics || [])) || [])
+      .map((p) => p && p.keyword).filter(Boolean));
+    const texURI = (window.__oaTextures || {})[idx];
+    if (texURI) {
+      const tex = new THREE.TextureLoader().load(texURI);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(2, 2);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      group.traverse((m) => {
+        if (m.isMesh && m.geometry.type === 'BoxGeometry') {
+          m.material = new THREE.MeshStandardMaterial({
+            map: tex, bumpMap: picks.has('normal-detail') ? tex : null,
+            bumpScale: 0.6, roughness: 0.92 });
+        }
+      });
+      ground.material = new THREE.MeshStandardMaterial({ map: tex, roughness: 1 });
+    }
+    if (picks.has('interior-mapping')) {
+      // Warm room boxes behind window planes: depth, not stickers.
+      [-0.75, 0.75].forEach((x) => {
+        const room = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.55),
+          new THREE.MeshStandardMaterial({ color: 0x8a5a2b, emissive: 0xff9a2e, emissiveIntensity: 0.85, side: THREE.BackSide }));
+        room.position.set(x, 0.05, 0.78); group.add(room);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8),
+          new THREE.MeshBasicMaterial({ color: 0xffe6b0 }));
+        lamp.position.set(x, 0.16, 0.95); group.add(lamp);
+      });
+    }
+    if (picks.has('instancing-variation')) {
+      // No two copies identical: varied mini trees/rocks around.
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let j = 0; j < 14; j++) {
+        const a = rnd() * Math.PI * 2, r = 2.1 + rnd() * 0.9, s = 0.5 + rnd() * 0.9;
+        const c = new THREE.Color().setHSL(0.33 + rnd() * 0.08, 0.65, 0.3 + rnd() * 0.18);
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34 * s, 0),
+          new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, flatShading: true }));
+        m.position.set(Math.cos(a) * r, -1.55 + 0.3 * s, Math.sin(a) * r);
+        m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); scene3.add(m);
+      }
+    }
+    if (picks.has('volumetrics') || picks.has('depth-fog') || picks.has('atmospheric-perspective'))
+      scene3.fog = new THREE.Fog(0x2a3560, 7, 16);
+    if (picks.has('volumetrics')) {
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 3.6, 24, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffd98a, transparent: true, opacity: 0.055,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      cone.position.set(1.35, 1.15, 0.6); cone.rotation.z = 0.42; scene3.add(cone);
+    }
+    if (picks.has('ambient-occlusion')) {
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(1.9, 36),
+        new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.42, depthWrite: false }));
+      disc.rotation.x = -Math.PI / 2; disc.position.y = -1.70; scene3.add(disc);
+    }
+    if (picks.has('rim-light')) {
+      const rim = new THREE.DirectionalLight(0xffc46b, 2.6);
+      rim.position.set(-4, 3.5, -5); scene3.add(rim);
+    }
+    if (picks.has('particle-dust')) {
+      const n = 260, pos = new Float32Array(n * 3); let seed = 13;
+      const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+      for (let j = 0; j < n; j++) { pos[j*3] = (rnd()-0.5)*7; pos[j*3+1] = rnd()*4.4-1.6; pos[j*3+2] = (rnd()-0.5)*7; }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      scene3.add(new THREE.Points(geo, new THREE.PointsMaterial({
+        color: 0xffe2b0, size: 0.045, transparent: true, opacity: 0.75 })));
+    }
+    if (picks.has('subsurface-scattering') || picks.has('translucency'))
+      group.traverse((m) => { if (m.isMesh && m.material.emissive) {
+        m.material.emissive = new THREE.Color(0x662200); m.material.emissiveIntensity = 0.35; } });
     scene3.add(group);
     st.three = { renderer, scene3, camera, group };
   }

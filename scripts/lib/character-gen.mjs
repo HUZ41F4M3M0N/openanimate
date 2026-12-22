@@ -18,7 +18,9 @@ import { ANIMAL_SPECS } from "./character-families/animals.mjs";
 import { PEOPLE_SPECS } from "./character-families/people.mjs";
 import { FOOD_SPECS } from "./character-families/food.mjs";
 import { OBJECT_SPECS } from "./character-families/objects.mjs";
+import { HUMAN_CATALOG } from "./human-world.mjs";
 
-export const GEN_SPECS = [...ANIMAL_SPECS, ...PEOPLE_SPECS, ...FOOD_SPECS, ...OBJECT_SPECS];
+// Existing families unchanged; OpenAnimate World humans appended.
+export const GEN_SPECS = [...ANIMAL_SPECS, ...PEOPLE_SPECS, ...FOOD_SPECS, ...OBJECT_SPECS, ...HUMAN_CATALOG];
 
 export const GEN_MAP = Object.fromEntries(GEN_SPECS.map((g) => [g.id, g]));

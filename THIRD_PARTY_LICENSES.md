@@ -37,6 +37,14 @@ dependency, or an external companion downloaded to the user's cache
 - Official Sculta (wrong-nebula/sculta) — GPL-3.0, external via npx only
 - Official REA (morluto/rea) — MIT, external via npx only
 - Karaoke captions: libass via ffmpeg — ISC
+- Poly Haven assets (textures/models/HDRIs) — CC0, download-on-demand
+  to ~/.cache/openanimate/polyhaven, credits recorded per download;
+  API use credits Poly Haven (doctor/docs name it)
+- UniRig (VAST-AI-Research/UniRig) — MIT code, external only via the
+  recipe/notebook in scripts/unirig.mjs (never bundled; needs NVIDIA
+  GPU >= 8 GB VRAM or free Colab T4). Weights MIT per Hugging Face
+  card reporting; trained on Articulation-XL2.0 (CC-BY-4.0). Credit
+  VAST-AI-Research (SIGGRAPH 2025) when redistributing rigged output.
 
 ## Rejected on licence grounds (never bundled)
 Remotion (paid for larger companies), GSAP bundling (proprietary),

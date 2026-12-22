@@ -1,0 +1,15 @@
+import { FACELESS_FORMATS, pickFacelessFormat, scaffoldFacelessPlan, auditFacelessPlan, publishPack, checkFaceless } from "../../scripts/lib/faceless.mjs";
+let pass=0, fail=0; const t=(n,c)=>{c?pass++:fail++; console.log(c?"PASS":"FAIL",n)};
+t("6 formats", FACELESS_FORMATS.length===6);
+t("pick mystery", pickFacelessFormat("An unsolved mystery from 1971").id==="mystery-file");
+t("pick survival", pickFacelessFormat("What would you do if the power went out?").id==="survival-steps");
+t("pick history", pickFacelessFormat("How did the ancient empire fall?").id==="history-atlas");
+const p=scaffoldFacelessPlan({topic:"What happens if you drink water upside down?"});
+t("scaffold beats", p.scenes.length===7 && p._faceless.targetWords>=90);
+t("audit flags placeholders", !auditFacelessPlan(p).ok);
+t("audit warns sources", auditFacelessPlan(p).warnings.some(w=>w.includes("sources")));
+const filled={...p,sources:["example.org"],scenes:p.scenes.map((s,i)=>({...s,narration:["What happens if you drink water upside down today?","Well, your throat muscles still push every sip downward.","They squeeze in waves, so gravity is not required.","That is why astronauts can drink in space too.","But coughing is easier, so small sips are smarter.","So the water still reaches your stomach just fine.","And that is what happens upside down."][i]}))};
+const a=auditFacelessPlan(filled); t("filled audit ok", a.ok && a.estimatedSeconds>15);
+t("pack hashtags", publishPack(filled).hashtags.length>=3);
+t("doctor check", checkFaceless());
+console.log(`${pass}/${pass+fail}`); process.exit(fail?1:0);

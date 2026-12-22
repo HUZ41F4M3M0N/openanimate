@@ -938,6 +938,292 @@ export function characterSVG(id, opts = {}) {
       cheeks(cx, fy + 32, dx + 28) + brows(cx, fy, dx) + eyes(cx, fy, dx, 0.95, eyeCol) +
       (s === "robot" ? mouth(cx, fy + 38, 0.9).replaceAll(ink, "#7df0d4") : mouth(cx, fy + 38, 0.95)) +
       feet(366, 50, d.dark, 32);
+  } else if (K === "humanWorld") {
+    // ---- OpenAnimate World: 100,000 parametric cartoon humans ----
+    // Three original style families (flat-journey / big-eye /
+    // dark-story). Spec = traits from human-world.mjs; same ID is
+    // always the same person. Poses/expressions/lip-sync shared.
+    const st = d.style || "flat-journey";
+    const ageK = d.age === "child" ? 1.16 : d.age === "elder" ? 0.97 : 1;
+    const G = st === "big-eye"
+      ? { hrx: 78, hry: 72, hcy: 124, ty: 194, tw: 132, th: 94, arm: 68, sleeve: 36, eyeS: 1.55, outline: "#23233a", ow: 6 }
+      : st === "dark-story"
+      ? { hrx: 55, hry: 65, hcy: 114, ty: 182, tw: 110, th: 118, arm: 80, sleeve: 32, eyeS: 0.92, outline: "rgba(10,14,28,0.55)", ow: 3 }
+      : { hrx: 51, hry: 59, hcy: 110, ty: 172, tw: 94, th: 98, arm: 76, sleeve: 29, eyeS: 0.95, outline: "rgba(23,32,58,0.28)", ow: 3 };
+    const hrx = G.hrx * ageK * (d.faceWidth === "wide" ? 1.09 : d.faceWidth === "narrow" ? 0.91 : 1), hry = G.hry * ageK, hcy = G.hcy;
+    const ty = d.age === "child" ? G.ty + 14 : G.ty;
+    const th = G.th * (d.age === "child" ? 0.74 : 1);
+    const legTop = ty + th - 6, feetY = 360;
+    const skin = d.skin, hair = d.hairColor, outfit = d.outfitColor;
+    const shadeSkin = "rgba(0,0,0,0.14)";
+    const stoop = d.age === "elder" ? 5 : 0;
+    // legs / skirt
+    let legs = "";
+    if (d.outfit === "dress" || d.outfit === "gown") {
+      const flare = d.outfit === "gown" ? 40 : 26, hem = d.outfit === "gown" ? 58 : 44;
+      legs = `<path d="M${200 - G.tw / 2} ${ty + 30} L${200 + G.tw / 2} ${ty + 30} L${200 + G.tw / 2 + flare} ${legTop + hem} L${200 - G.tw / 2 - flare} ${legTop + hem}Z" fill="${outfit}"/>` +
+        `<rect x="172" y="${legTop + hem - 4}" width="20" height="${feetY - legTop - hem}" rx="10" fill="${skin}"/><rect x="208" y="${legTop + hem - 4}" width="20" height="${feetY - legTop - hem}" rx="10" fill="${skin}"/>`;
+    } else if (d.bottomStyle === "skirt") {
+      legs = `<path d="M${200 - G.tw / 2} ${legTop - 16} L${200 + G.tw / 2} ${legTop - 16} L${200 + G.tw / 2 + 22} ${legTop + 42} L${200 - G.tw / 2 - 22} ${legTop + 42}Z" fill="${d.bottomColor}"/>` +
+        `<rect x="172" y="${legTop + 38}" width="20" height="${feetY - legTop - 42}" rx="10" fill="${skin}"/><rect x="208" y="${legTop + 38}" width="20" height="${feetY - legTop - 42}" rx="10" fill="${skin}"/>`;
+    } else {
+      const lw = st === "big-eye" ? 40 : 32;
+      const legCol = d.outfit === "overalls" ? outfit : d.bottomColor;
+      const swing = pose === "walk" ? Math.sin(t * 6) * 13 : 0;
+      if (d.bottomStyle === "shorts") {
+        const shortH = (feetY - legTop - 8) * 0.45;
+        legs = `<rect x="${200 - lw - 4 + swing}" y="${legTop}" width="${lw}" height="${shortH}" rx="12" fill="${legCol}"/>` +
+          `<rect x="${204 - swing}" y="${legTop}" width="${lw}" height="${shortH}" rx="12" fill="${legCol}"/>` +
+          `<rect x="${200 - lw + 2 + swing}" y="${legTop + shortH - 4}" width="${lw - 12}" height="${feetY - legTop - shortH - 4}" rx="9" fill="${skin}"/>` +
+          `<rect x="${210 - swing}" y="${legTop + shortH - 4}" width="${lw - 12}" height="${feetY - legTop - shortH - 4}" rx="9" fill="${skin}"/>`;
+      } else if (d.bottomStyle === "leggings") {
+        legs = `<rect x="${200 - lw + 4 + swing}" y="${legTop}" width="${lw - 14}" height="${feetY - legTop - 8}" rx="10" fill="${legCol}"/>` +
+          `<rect x="${210 - swing}" y="${legTop}" width="${lw - 14}" height="${feetY - legTop - 8}" rx="10" fill="${legCol}"/>`;
+      } else {
+        legs = `<rect x="${200 - lw - 4 + swing}" y="${legTop}" width="${lw}" height="${feetY - legTop - 8}" rx="12" fill="${legCol}"/>` +
+          `<rect x="${204 - swing}" y="${legTop}" width="${lw}" height="${feetY - legTop - 8}" rx="12" fill="${legCol}"/>` +
+          (d.bottomStyle === "jeans"
+            ? `<path d="M${200 - lw + 4 + swing} ${legTop + 12} V${feetY - 22} M${212 - swing} ${legTop + 12} V${feetY - 22}" stroke="rgba(255,255,255,0.45)" stroke-width="4" stroke-dasharray="7 6"/>`
+            : d.bottomStyle === "joggers"
+            ? `<rect x="${200 - lw - 4 + swing}" y="${feetY - 30}" width="${lw}" height="16" rx="7" fill="rgba(0,0,0,0.28)"/><rect x="${204 - swing}" y="${feetY - 30}" width="${lw}" height="16" rx="7" fill="rgba(0,0,0,0.28)"/>`
+            : "");
+      }
+    }
+    const shoes = d.shoeStyle === "boots"
+      ? `<rect x="150" y="${feetY - 34}" width="46" height="42" rx="13" fill="${d.shoeColor}"/><rect x="204" y="${feetY - 34}" width="46" height="42" rx="13" fill="${d.shoeColor}"/><rect x="150" y="${feetY - 34}" width="46" height="13" rx="6" fill="rgba(255,255,255,0.35)"/><rect x="204" y="${feetY - 34}" width="46" height="13" rx="6" fill="rgba(255,255,255,0.35)"/>`
+      : d.shoeStyle === "sandals"
+      ? `<ellipse cx="176" cy="${feetY + 6}" rx="30" ry="10" fill="${d.shoeColor}"/><ellipse cx="224" cy="${feetY + 6}" rx="30" ry="10" fill="${d.shoeColor}"/><path d="M158 ${feetY - 4} L194 ${feetY + 2} M242 ${feetY - 4} L206 ${feetY + 2}" stroke="${d.shoeColor}" stroke-width="8" stroke-linecap="round"/>`
+      : d.shoeStyle === "heels"
+      ? `<path d="M146 ${feetY + 8} Q176 ${feetY - 14} 206 ${feetY + 8} L196 ${feetY + 8} L192 ${feetY + 20} L182 ${feetY + 20} L180 ${feetY + 8}Z" fill="${d.shoeColor}"/><path d="M194 ${feetY + 8} Q224 ${feetY - 14} 254 ${feetY + 8} L244 ${feetY + 8} L240 ${feetY + 20} L230 ${feetY + 20} L228 ${feetY + 8}Z" fill="${d.shoeColor}"/>`
+      : d.shoeStyle === "loafers"
+      ? `<ellipse cx="176" cy="${feetY + 4}" rx="30" ry="13" fill="${d.shoeColor}"/><ellipse cx="224" cy="${feetY + 4}" rx="30" ry="13" fill="${d.shoeColor}"/><rect x="154" y="${feetY - 8}" width="44" height="9" rx="4" fill="rgba(255,255,255,0.5)"/><rect x="202" y="${feetY - 8}" width="44" height="9" rx="4" fill="rgba(255,255,255,0.5)"/>`
+      : d.shoeStyle === "sneakers"
+      ? `<ellipse cx="176" cy="${feetY + 4}" rx="31" ry="14" fill="${d.shoeColor}"/><ellipse cx="224" cy="${feetY + 4}" rx="31" ry="14" fill="${d.shoeColor}"/><path d="M148 ${feetY + 10} H204 M196 ${feetY + 10} H252" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/><path d="M164 ${feetY - 6} l14 8 M186 ${feetY - 6} l14 8" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>`
+      : `<ellipse cx="176" cy="${feetY + 4}" rx="30" ry="13" fill="${d.shoeColor}"/><ellipse cx="224" cy="${feetY + 4}" rx="30" ry="13" fill="${d.shoeColor}"/>`;
+    // torso + outfit detail
+    const torsoPath = `M${200 - G.tw / 2} ${ty + th} L${200 - G.tw / 2 + 6} ${ty + 16} Q200 ${ty - 8} ${200 + G.tw / 2 - 6} ${ty + 16} L${200 + G.tw / 2} ${ty + th}Z`;
+    let outfitDetail = "";
+    if (d.outfit === "hoodie") outfitDetail = `<path d="M172 ${ty + 4} Q200 ${ty + 34} 228 ${ty + 4} L220 ${ty - 6} Q200 ${ty + 12} 180 ${ty - 6}Z" fill="rgba(0,0,0,0.18)"/><path d="M188 ${ty + 22} v26 M212 ${ty + 22} v26" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><rect x="${200 - 34}" y="${ty + th - 42}" width="68" height="34" rx="10" fill="rgba(0,0,0,0.15)"/>`;
+    else if (d.outfit === "shirt" || d.outfit === "blazer") outfitDetail = `<path d="M178 ${ty} L200 ${ty + 40} L222 ${ty} L210 ${ty - 4} L200 ${ty + 14} L190 ${ty - 4}Z" fill="#ffffff"/>` +
+      (d.outfit === "blazer" ? `<path d="M178 ${ty} L200 ${ty + 62} L186 ${ty + th} L${200 - G.tw / 2 + 8} ${ty + th} L${200 - G.tw / 2 + 10} ${ty + 14}Z" fill="rgba(0,0,0,0.22)"/><path d="M222 ${ty} L200 ${ty + 62} L214 ${ty + th} L${200 + G.tw / 2 - 8} ${ty + th} L${200 + G.tw / 2 - 10} ${ty + 14}Z" fill="rgba(0,0,0,0.22)"/>` : `<path d="M200 ${ty + 40} V${ty + th}" stroke="rgba(0,0,0,0.25)" stroke-width="5"/>${[0,1,2].map(i=>`<circle cx="200" cy="${ty + 56 + i * 26}" r="4.5" fill="rgba(0,0,0,0.4)"/>`).join("")}`);
+    else if (d.outfit === "kurta") outfitDetail = `<path d="M186 ${ty - 2} Q200 ${ty + 20} 214 ${ty - 2}" stroke="rgba(255,255,255,0.75)" stroke-width="6" fill="none"/><path d="M200 ${ty + 16} V${ty + 64}" stroke="rgba(255,255,255,0.6)" stroke-width="5"/>${[0,1,2].map(i=>`<circle cx="200" cy="${ty + 28 + i * 16}" r="4" fill="#ffffff"/>`).join("")}<rect x="${200 - G.tw / 2 + 4}" y="${ty + th - 14}" width="${G.tw - 8}" height="9" fill="rgba(255,255,255,0.45)"/>`;
+    else if (d.outfit === "jacket") outfitDetail = `<path d="M200 ${ty + 6} V${ty + th}" stroke="rgba(0,0,0,0.35)" stroke-width="7"/><rect x="${200 - G.tw / 2 + 12}" y="${ty + th - 44}" width="30" height="24" rx="7" fill="rgba(0,0,0,0.16)"/><rect x="${200 + G.tw / 2 - 42}" y="${ty + th - 44}" width="30" height="24" rx="7" fill="rgba(0,0,0,0.16)"/>`;
+    else if (d.outfit === "sweater") outfitDetail = `<path d="M176 ${ty - 2} Q200 ${ty + 24} 224 ${ty - 2} L224 ${ty + 12} Q200 ${ty + 36} 176 ${ty + 12}Z" fill="rgba(0,0,0,0.16)"/>${[0,1,2,3].map(i=>`<path d="M${200 - G.tw / 2 + 10} ${ty + 44 + i * 20} H${200 + G.tw / 2 - 10}" stroke="rgba(255,255,255,0.28)" stroke-width="6"/>`).join("")}`;
+    else if (d.outfit === "overalls") outfitDetail = `<rect x="${200 - 36}" y="${ty + 34}" width="72" height="${th - 34}" rx="10" fill="rgba(0,0,0,0.14)"/><rect x="${200 - 44}" y="${ty - 2}" width="17" height="44" fill="${outfit}"/><rect x="${200 + 27}" y="${ty - 2}" width="17" height="44" fill="${outfit}"/><circle cx="${200 - 35}" cy="${ty + 42}" r="6" fill="#ffd93b"/><circle cx="${200 + 35}" cy="${ty + 42}" r="6" fill="#ffd93b"/>`;
+    else if (d.outfit === "polo") outfitDetail = `<path d="M176 ${ty - 2} L200 ${ty + 30} L224 ${ty - 2} L224 ${ty + 14} L200 ${ty + 42} L176 ${ty + 14}Z" fill="rgba(255,255,255,0.85)"/><rect x="${200 - G.tw / 2 + 10}" y="${ty + th - 18}" width="${G.tw - 20}" height="10" fill="rgba(255,255,255,0.5)"/>`;
+    else if (d.outfit === "coat") outfitDetail = `<path d="M200 ${ty + 8} V${ty + th}" stroke="rgba(0,0,0,0.35)" stroke-width="7"/><path d="M172 ${ty} L200 ${ty + 44} L228 ${ty} L214 ${ty - 6} L200 ${ty + 18} L186 ${ty - 6}Z" fill="rgba(0,0,0,0.25)"/><rect x="${200 - G.tw / 2 + 8}" y="${ty + th - 34}" width="${G.tw - 16}" height="13" fill="rgba(0,0,0,0.3)"/><circle cx="200" cy="${ty + th - 27}" r="8" fill="#ffd93b"/>`;
+    else if (d.outfit === "vest") outfitDetail = `<path d="M${200 - G.tw / 2 + 6} ${ty + 8} L190 ${ty + 34} L190 ${ty + th} L${200 - G.tw / 2 + 6} ${ty + th}Z" fill="rgba(0,0,0,0.28)"/><path d="M${200 + G.tw / 2 - 6} ${ty + 8} L210 ${ty + 34} L210 ${ty + th} L${200 + G.tw / 2 - 6} ${ty + th}Z" fill="rgba(0,0,0,0.28)"/><rect x="186" y="${ty + 30}" width="28" height="${th - 30}" fill="#ffffff" opacity="0.88"/>`;
+    else if (d.outfit === "uniform") outfitDetail = `<rect x="${200 - G.tw / 2 + 8}" y="${ty + 18}" width="34" height="12" rx="5" fill="#ffd93b"/><rect x="${200 + G.tw / 2 - 42}" y="${ty + 18}" width="34" height="12" rx="5" fill="#ffd93b"/><path d="M200 ${ty + 10} V${ty + th}" stroke="rgba(0,0,0,0.35)" stroke-width="6"/><rect x="${200 - 26}" y="${ty + 48}" width="52" height="30" rx="7" fill="rgba(255,255,255,0.85)"/><circle cx="200" cy="${ty + 63}" r="9" fill="#e63b4e"/>`;
+    else if (d.outfit === "apron") outfitDetail = `<path d="M${200 - 38} ${ty + 22} H${200 + 38} L${200 + 46} ${ty + th} H${200 - 46}Z" fill="#ffffff" opacity="0.94"/><path d="M${200 - 30} ${ty + 2} L${200 - 36} ${ty + 24} M${200 + 30} ${ty + 2} L${200 + 36} ${ty + 24}" stroke="#ffffff" stroke-width="10"/><rect x="${200 - 28}" y="${ty + th - 42}" width="56" height="32" rx="8" fill="rgba(0,0,0,0.12)"/>`;
+    else if (d.outfit === "tracksuit") outfitDetail = `<path d="M200 ${ty + 6} V${ty + th}" stroke="#ffffff" stroke-width="7"/><path d="M${200 - G.tw / 2 + 14} ${ty + 16} V${ty + th - 8} M${200 + G.tw / 2 - 14} ${ty + 16} V${ty + th - 8}" stroke="#ffffff" stroke-width="10" opacity="0.85"/>`;
+    else if (d.outfit === "sari") outfitDetail = `<path d="M${200 - G.tw / 2} ${ty + th} L${200 + G.tw / 2 - 8} ${ty + 10} L${200 + G.tw / 2 + 4} ${ty + 34} L${200 - G.tw / 2 + 22} ${ty + th}Z" fill="rgba(255,215,0,0.75)"/><path d="M176 ${ty - 2} Q200 ${ty + 20} 224 ${ty - 2}" stroke="#ffd93b" stroke-width="7" fill="none"/>`;
+    else if (d.outfit === "shalwar") outfitDetail = `<path d="M184 ${ty - 2} Q200 ${ty + 22} 216 ${ty - 2}" stroke="rgba(255,255,255,0.8)" stroke-width="6" fill="none"/><path d="M200 ${ty + 18} V${ty + th - 10}" stroke="rgba(255,255,255,0.55)" stroke-width="5"/>${[0,1,2,3].map(i=>`<circle cx="200" cy="${ty + 34 + i * 18}" r="4" fill="#ffffff"/>`).join("")}`;
+    else if (d.outfit === "dress") outfitDetail = `<rect x="${200 - G.tw / 2 + 2}" y="${ty + 52}" width="${G.tw - 4}" height="13" fill="rgba(0,0,0,0.22)"/><circle cx="200" cy="${ty + 58}" r="8" fill="#ffd93b"/>`;
+    else if (d.outfit === "gown") outfitDetail = `<path d="M172 ${ty} Q200 ${ty + 36} 228 ${ty}" stroke="#ffd93b" stroke-width="8" fill="none"/><rect x="${200 - G.tw / 2}" y="${ty + 46}" width="${G.tw}" height="15" fill="#ffd93b" opacity="0.85"/><circle cx="200" cy="${ty + 72}" r="10" fill="#ffffff" opacity="0.9"/>`;
+    else if (d.outfit === "denim") outfitDetail = `<path d="M200 ${ty + 8} V${ty + th}" stroke="rgba(255,255,255,0.55)" stroke-width="5" stroke-dasharray="8 6"/><rect x="${200 - G.tw / 2 + 12}" y="${ty + 34}" width="30" height="28" rx="6" fill="rgba(0,0,0,0.16)"/><rect x="${200 + G.tw / 2 - 42}" y="${ty + 34}" width="30" height="28" rx="6" fill="rgba(0,0,0,0.16)"/><path d="M176 ${ty - 2} L200 ${ty + 28} L224 ${ty - 2}" stroke="rgba(0,0,0,0.3)" stroke-width="8" fill="none"/>`;
+    else if (d.outfit === "cardigan") outfitDetail = `<path d="M200 ${ty + 14} V${ty + th}" stroke="rgba(0,0,0,0.28)" stroke-width="6"/><path d="M174 ${ty - 2} Q200 ${ty + 42} 226 ${ty - 2} L214 ${ty - 4} Q200 ${ty + 24} 186 ${ty - 4}Z" fill="#ffffff" opacity="0.9"/>${[0,1,2].map(i=>`<circle cx="200" cy="${ty + 52 + i * 24}" r="5" fill="#ffffff"/>`).join("")}`;
+    else if (d.outfit === "tunic") outfitDetail = `<path d="M182 ${ty - 2} Q200 ${ty + 24} 218 ${ty - 2}" stroke="#ffd93b" stroke-width="7" fill="none"/><path d="M${200 - G.tw / 2 + 8} ${ty + th - 26} Q200 ${ty + th - 8} ${200 + G.tw / 2 - 8} ${ty + th - 26}" stroke="#ffd93b" stroke-width="7" fill="none"/><circle cx="200" cy="${ty + 52}" r="11" fill="none" stroke="#ffffff" stroke-width="6"/>`;
+    else if (d.outfit === "jumpsuit") outfitDetail = `<path d="M200 ${ty + 8} V${ty + th}" stroke="rgba(0,0,0,0.32)" stroke-width="7"/><rect x="${200 - G.tw / 2 + 4}" y="${ty + th - 34}" width="${G.tw - 8}" height="15" fill="rgba(0,0,0,0.3)"/><circle cx="200" cy="${ty + th - 26}" r="8" fill="#ffd93b"/><rect x="${200 - G.tw / 2 + 14}" y="${ty + 30}" width="28" height="26" rx="6" fill="rgba(255,255,255,0.35)"/>`;
+    else if (d.outfit === "sweatshirt") outfitDetail = `<path d="M176 ${ty - 2} Q200 ${ty + 22} 224 ${ty - 2}" stroke="rgba(0,0,0,0.22)" stroke-width="10" fill="none"/><rect x="${200 - G.tw / 2 + 6}" y="${ty + th - 20}" width="${G.tw - 12}" height="13" fill="rgba(0,0,0,0.18)"/><path d="M${200 - G.tw / 2 + 16} ${ty + 34} H${200 + G.tw / 2 - 16}" stroke="rgba(255,255,255,0.5)" stroke-width="8"/>`;
+    else if (d.outfit === "raincoat") outfitDetail = `<path d="M200 ${ty + 6} V${ty + th}" stroke="rgba(255,255,255,0.65)" stroke-width="7"/>${[0,1,2].map(i=>`<circle cx="${200 + 18}" cy="${ty + 34 + i * 26}" r="5" fill="#ffffff"/>`).join("")}<path d="M168 ${ty + 2} Q200 ${ty - 26} 232 ${ty + 2} Q200 ${ty + 18} 168 ${ty + 2}Z" fill="rgba(255,255,255,0.4)"/><rect x="${200 - G.tw / 2 + 10}" y="${ty + th - 40}" width="32" height="26" rx="7" fill="rgba(0,0,0,0.16)"/>`;
+    else if (d.outfit === "waistcoat") outfitDetail = `<path d="M${200 - G.tw / 2 + 6} ${ty + 6} L192 ${ty + 40} L192 ${ty + th} L${200 - G.tw / 2 + 6} ${ty + th}Z" fill="rgba(0,0,0,0.3)"/><path d="M${200 + G.tw / 2 - 6} ${ty + 6} L208 ${ty + 40} L208 ${ty + th} L${200 + G.tw / 2 - 6} ${ty + th}Z" fill="rgba(0,0,0,0.3)"/><rect x="190" y="${ty + 34}" width="20" height="${th - 34}" fill="#ffffff" opacity="0.92"/><path d="M200 ${ty + 40} l-9 14 h18Z" fill="#e63b4e"/>`;
+    else if (d.outfit === "sherwani") outfitDetail = `<path d="M188 ${ty - 4} Q200 ${ty + 14} 212 ${ty - 4}" stroke="#ffd93b" stroke-width="8" fill="none"/><path d="M200 ${ty + 14} V${ty + th}" stroke="#ffd93b" stroke-width="5"/>${[0,1,2,3].map(i=>`<circle cx="200" cy="${ty + 32 + i * 20}" r="5" fill="#ffd93b"/>`).join("")}<rect x="${200 - G.tw / 2 + 4}" y="${ty + th - 14}" width="${G.tw - 8}" height="10" fill="#ffd93b" opacity="0.8"/>`;
+    else outfitDetail = `<path d="M180 ${ty - 2} Q200 ${ty + 18} 220 ${ty - 2}" stroke="rgba(0,0,0,0.2)" stroke-width="7" fill="none"/>`;
+    const emblem = d.emblem && d.emblem !== "none" && ["tee", "hoodie", "sweater"].includes(d.outfit)
+      ? (d.emblem === "heart" ? `<path d="M200 ${ty + 74} C186 60 172 70 176 84 C180 96 200 106 200 106 C200 106 220 96 224 84 C228 70 214 60 200 74Z" fill="#ffffff" opacity="0.9"/>`
+        : d.emblem === "bolt" ? `<path d="M208 ${ty + 56} L186 ${ty + 88} L198 ${ty + 88} L192 ${ty + 108} L216 ${ty + 76} L203 ${ty + 76}Z" fill="#ffd93b"/>`
+        : d.emblem === "crown" ? `<path d="M176 ${ty + 96} L172 ${ty + 62} L192 ${ty + 80} L200 ${ty + 56} L208 ${ty + 80} L228 ${ty + 62} L224 ${ty + 96}Z" fill="#ffd93b"/><rect x="176" y="${ty + 96}" width="48" height="9" fill="#e0a81f"/>`
+        : d.emblem === "music" ? `<circle cx="188" cy="${ty + 96}" r="11" fill="#ffffff"/><circle cx="218" cy="${ty + 88}" r="11" fill="#ffffff"/><path d="M199 ${ty + 96} V${ty + 60} L229 ${ty + 52} V${ty + 88}" stroke="#ffffff" stroke-width="8" fill="none"/>`
+        : d.emblem === "paw" ? `<ellipse cx="200" cy="${ty + 92}" rx="17" ry="13" fill="#ffffff"/><circle cx="178" cy="${ty + 74}" r="8" fill="#ffffff"/><circle cx="193" cy="${ty + 66}" r="8" fill="#ffffff"/><circle cx="208" cy="${ty + 66}" r="8" fill="#ffffff"/><circle cx="222" cy="${ty + 74}" r="8" fill="#ffffff"/>`
+        : `<polygon points="200,${ty + 58} 207,${ty + 76} 226,${ty + 77} 211,${ty + 89} 216,${ty + 107} 200,${ty + 96} 184,${ty + 107} 189,${ty + 89} 174,${ty + 77} 193,${ty + 76}" fill="#ffffff" opacity="0.9"/>`) : "";
+    const patternArt = !d.pattern || d.pattern === "none" ? ""
+      : d.pattern === "stripes" ? [0,1,2,3].map(i=>`<rect x="${200 - G.tw / 2 + 8}" y="${ty + 30 + i * 22}" width="${G.tw - 16}" height="9" fill="rgba(255,255,255,0.4)"/>`).join("")
+      : d.pattern === "dots" ? [0,1,2].map(r=>[0,1,2,3].map(c=>`<circle cx="${200 - G.tw / 2 + 24 + c * (G.tw - 48) / 3}" cy="${ty + 38 + r * 28}" r="6" fill="rgba(255,255,255,0.55)"/>`).join("")).join("")
+      : d.pattern === "checks" ? [0,1,2].map(i=>`<path d="M${200 - G.tw / 2 + 12 + i * (G.tw - 24) / 2} ${ty + 14} V${ty + th - 6}" stroke="rgba(255,255,255,0.35)" stroke-width="8"/>`).join("") + [0,1,2].map(i=>`<path d="M${200 - G.tw / 2 + 8} ${ty + 34 + i * 28} H${200 + G.tw / 2 - 8}" stroke="rgba(255,255,255,0.35)" stroke-width="8"/>`).join("")
+      : d.pattern === "zigzag" ? [0,1,2].map(r=>`<path d="M${200 - G.tw / 2 + 8} ${ty + 40 + r * 28} ${[0,1,2,3,4].map(c=>`L${200 - G.tw / 2 + 8 + (c + 0.5) * (G.tw - 16) / 5} ${ty + 40 + r * 28 + (c % 2 ? 12 : -12)}`).join(" ")}" stroke="rgba(255,255,255,0.55)" stroke-width="7" fill="none"/>`).join("")
+      : d.pattern === "waves" ? [0,1,2].map(r=>`<path d="M${200 - G.tw / 2 + 8} ${ty + 42 + r * 28} q${(G.tw - 16) / 8} -16 ${(G.tw - 16) / 4} 0 t${(G.tw - 16) / 4} 0 t${(G.tw - 16) / 4} 0 t${(G.tw - 16) / 4} 0" stroke="rgba(255,255,255,0.55)" stroke-width="7" fill="none"/>`).join("")
+      : d.pattern === "stars" ? [0,1].map(r=>[0,1,2].map(c=>`<polygon points="${200 - G.tw / 2 + 30 + c * (G.tw - 60) / 2},${ty + 34 + r * 44} ${200 - G.tw / 2 + 36 + c * (G.tw - 60) / 2},${ty + 48 + r * 44} ${200 - G.tw / 2 + 50 + c * (G.tw - 60) / 2},${ty + 49 + r * 44} ${200 - G.tw / 2 + 39 + c * (G.tw - 60) / 2},${ty + 58 + r * 44} ${200 - G.tw / 2 + 42 + c * (G.tw - 60) / 2},${ty + 72 + r * 44} ${200 - G.tw / 2 + 30 + c * (G.tw - 60) / 2},${ty + 63 + r * 44} ${200 - G.tw / 2 + 18 + c * (G.tw - 60) / 2},${ty + 72 + r * 44} ${200 - G.tw / 2 + 21 + c * (G.tw - 60) / 2},${ty + 58 + r * 44} ${200 - G.tw / 2 + 10 + c * (G.tw - 60) / 2},${ty + 49 + r * 44} ${200 - G.tw / 2 + 24 + c * (G.tw - 60) / 2},${ty + 48 + r * 44}" fill="rgba(255,255,255,0.6)"/>`).join("")).join("")
+      : d.pattern === "hearts" ? [0,1].map(r=>[0,1,2].map(c=>`<path d="M${200 - G.tw / 2 + 30 + c * (G.tw - 60) / 2} ${ty + 58 + r * 44} C${200 - G.tw / 2 + 14 + c * (G.tw - 60) / 2} ${ty + 44 + r * 44} ${200 - G.tw / 2 + 22 + c * (G.tw - 60) / 2} ${ty + 32 + r * 44} ${200 - G.tw / 2 + 30 + c * (G.tw - 60) / 2} ${ty + 42 + r * 44} C${200 - G.tw / 2 + 38 + c * (G.tw - 60) / 2} ${ty + 32 + r * 44} ${200 - G.tw / 2 + 46 + c * (G.tw - 60) / 2} ${ty + 44 + r * 44} ${200 - G.tw / 2 + 30 + c * (G.tw - 60) / 2} ${ty + 58 + r * 44}Z" fill="rgba(255,255,255,0.6)"/>`).join("")).join("")
+      : `<rect x="${200 - G.tw / 2 + 6}" y="${ty + th - 30}" width="${G.tw - 12}" height="16" fill="rgba(255,255,255,0.55)"/>`;
+    // hair behind head (long styles + hijab)
+    const hTop = hcy - hry;
+    let hairBack = "";
+    if (["long", "wavy", "braid"].includes(d.hairStyle))
+      hairBack = `<path d="M${200 - hrx - 16} ${ty + 66} Q${200 - hrx - 24} ${hTop - 6} 200 ${hTop - 12} Q${200 + hrx + 24} ${hTop - 6} ${200 + hrx + 16} ${ty + 66} L${200 + hrx - 8} ${ty + 66} Q${200 + hrx + 2} ${hcy} 200 ${hcy - hry * 0.35} Q${200 - hrx - 2} ${hcy} ${200 - hrx + 8} ${ty + 66}Z" fill="${hair}"/>` +
+        (d.hairStyle === "braid" ? `<path d="M${200 + hrx + 2} ${hcy + 10} q20 34 4 66 q-14 28 2 54" stroke="${hair}" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="${200 + hrx + 6}" cy="${ty + 74}" r="9" fill="#e63b4e"/>` : "");
+    if (d.hairStyle === "hijab")
+      hairBack = `<path d="M${200 - hrx - 30} ${ty + 82} Q${200 - hrx - 36} ${hTop - 18} 200 ${hTop - 24} Q${200 + hrx + 36} ${hTop - 18} ${200 + hrx + 30} ${ty + 82} Q200 ${ty + 50} ${200 - hrx - 30} ${ty + 82}Z" fill="${hair}"/>`;
+    if (d.hairStyle === "pigtails")
+      hairBack = `<path d="M${200 - hrx + 6} ${hTop + 18} Q${200 - hrx - 42} ${hcy + 54} ${200 - hrx - 16} ${ty + 76} L${200 - hrx + 22} ${ty + 58} Q${200 - hrx - 8} ${hcy + 28} ${200 - hrx + 24} ${hTop + 28}Z" fill="${hair}"/><path d="M${200 + hrx - 6} ${hTop + 18} Q${200 + hrx + 42} ${hcy + 54} ${200 + hrx + 16} ${ty + 76} L${200 + hrx - 22} ${ty + 58} Q${200 + hrx + 8} ${hcy + 28} ${200 + hrx - 24} ${hTop + 28}Z" fill="${hair}"/><circle cx="${200 - hrx + 4}" cy="${hTop + 20}" r="10" fill="#e63b4e"/><circle cx="${200 + hrx - 4}" cy="${hTop + 20}" r="10" fill="#e63b4e"/>`;
+    if (d.hairStyle === "dreadlocks")
+      hairBack = `<g stroke="${hair}" stroke-width="17" stroke-linecap="round">${[-0.95,-0.62,-0.3,0.3,0.62,0.95].map(k=>`<path d="M${200 + k * hrx} ${hTop + hry * 0.3} q${k * 18} ${hry * 1.1} ${k * 8} ${ty - hcy + 62}" fill="none"/>`).join("")}</g>`;
+    if (d.hairStyle === "sidebraid")
+      hairBack = `<path d="M${200 - hrx - 4} ${hcy} q-24 40 -8 78 q12 30 -2 56" stroke="${hair}" stroke-width="25" fill="none" stroke-linecap="round"/><circle cx="${200 - hrx - 12}" cy="${ty + 78}" r="9" fill="#17b3a0"/>`;
+    if (d.hairStyle === "ponytail")
+      hairBack = `<path d="M${200 + hrx - 8} ${hTop + 16} Q${200 + hrx + 44} ${hcy + 60} ${200 + hrx + 18} ${ty + 78} L${200 + hrx - 18} ${ty + 62} Q${200 + hrx + 8} ${hcy + 30} ${200 + hrx - 22} ${hTop + 30}Z" fill="${hair}"/>`;
+    if (d.hairStyle === "twinbraids")
+      hairBack = `<path d="M${200 - hrx + 2} ${hcy - 6} q-26 44 -10 82 q12 30 -2 54" stroke="${hair}" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M${200 + hrx - 2} ${hcy - 6} q26 44 10 82 q-12 30 2 54" stroke="${hair}" stroke-width="24" fill="none" stroke-linecap="round"/><circle cx="${200 - hrx - 8}" cy="${ty + 76}" r="9" fill="#ffb020"/><circle cx="${200 + hrx + 8}" cy="${ty + 76}" r="9" fill="#ffb020"/>`;
+    if (d.hairStyle === "halfup" || d.hairStyle === "mullet")
+      hairBack = `<path d="M${200 - hrx - 12} ${ty + 62} Q${200 - hrx - 20} ${hTop - 4} 200 ${hTop - 10} Q${200 + hrx + 20} ${hTop - 4} ${200 + hrx + 12} ${ty + 62} L${200 + hrx - 10} ${ty + 62} Q${200 + hrx} ${hcy} 200 ${hcy - hry * 0.3} Q${200 - hrx} ${hcy} ${200 - hrx + 10} ${ty + 62}Z" fill="${hair}"/>`;
+    // head / face shape
+    const fs = d.faceShape;
+    const headShape = fs === "square"
+      ? `<rect x="${200 - hrx}" y="${hTop}" width="${hrx * 2}" height="${hry * 2}" rx="${hrx * 0.42}" fill="${skin}"/>`
+      : fs === "diamond"
+      ? `<path d="M200 ${hTop} Q${200 + hrx * 1.02} ${hcy - hry * 0.2} ${200 + hrx * 0.94} ${hcy + hry * 0.28} Q${200 + hrx * 0.6} ${hcy + hry * 0.86} 200 ${hcy + hry} Q${200 - hrx * 0.6} ${hcy + hry * 0.86} ${200 - hrx * 0.94} ${hcy + hry * 0.28} Q${200 - hrx * 1.02} ${hcy - hry * 0.2} 200 ${hTop}Z" fill="${skin}"/>`
+      : fs === "heart"
+      ? `<path d="M${200 - hrx} ${hcy - hry * 0.25} Q${200 - hrx} ${hTop - 4} 200 ${hTop} Q${200 + hrx} ${hTop - 4} ${200 + hrx} ${hcy - hry * 0.25} Q${200 + hrx * 0.92} ${hcy + hry * 0.62} 200 ${hcy + hry} Q${200 - hrx * 0.92} ${hcy + hry * 0.62} ${200 - hrx} ${hcy - hry * 0.25}Z" fill="${skin}"/>`
+      : `<ellipse cx="200" cy="${hcy}" rx="${fs === "round" ? hrx * 1.04 : fs === "long" ? hrx * 0.9 : hrx}" ry="${fs === "long" ? hry * 1.08 : fs === "round" ? hry * 0.96 : hry}" fill="${skin}"/>`;
+    const ears = `<circle cx="${200 - hrx + 2}" cy="${hcy + 6}" r="${hrx * 0.2}" fill="${skin}"/><circle cx="${200 + hrx - 2}" cy="${hcy + 6}" r="${hrx * 0.2}" fill="${skin}"/>`;
+    // hair front
+    const fringe = (lift = 0) => `<path d="M${200 - hrx - 3} ${hcy - hry * 0.18} Q${200 - hrx - 6} ${hTop - 8} 200 ${hTop - 10} Q${200 + hrx + 6} ${hTop - 8} ${200 + hrx + 3} ${hcy - hry * 0.18} Q${200 + hrx * 0.55} ${hTop + hry * (0.34 + lift)} ${200 + hrx * 0.1} ${hTop + hry * 0.3} Q${200 - hrx * 0.45} ${hTop + hry * (0.42 + lift)} ${200 - hrx - 3} ${hcy - hry * 0.18}Z" fill="${hair}"/>`;
+    let hairFront = "";
+    const hs = d.hairStyle;
+    if (hs === "bald") hairFront = `<ellipse cx="${200 - hrx * 0.34}" cy="${hTop + hry * 0.3}" rx="${hrx * 0.3}" ry="${hry * 0.16}" fill="#ffffff" opacity="0.35" transform="rotate(-18 ${200 - hrx * 0.34} ${hTop + hry * 0.3})"/>`;
+    else if (hs === "buzz") hairFront = `<path d="M${200 - hrx} ${hcy - hry * 0.3} Q200 ${hTop - hry * 0.34} ${200 + hrx} ${hcy - hry * 0.3} Q200 ${hTop + hry * 0.24} ${200 - hrx} ${hcy - hry * 0.3}Z" fill="${hair}" opacity="0.92"/>`;
+    else if (hs === "spiky") hairFront = `<path d="M${200 - hrx} ${hcy - hry * 0.22} L${200 - hrx * 0.82} ${hTop - hry * 0.34} L${200 - hrx * 0.42} ${hTop + hry * 0.1} L${200 - hrx * 0.14} ${hTop - hry * 0.46} L${200 + hrx * 0.22} ${hTop + hry * 0.06} L${200 + hrx * 0.58} ${hTop - hry * 0.36} L${200 + hrx * 0.8} ${hTop + hry * 0.14} L${200 + hrx} ${hTop - hry * 0.1} L${200 + hrx} ${hcy - hry * 0.22} Q200 ${hTop + hry * 0.36} ${200 - hrx} ${hcy - hry * 0.22}Z" fill="${hair}"/>`;
+    else if (hs === "curly" || hs === "afro") {
+      const r = hs === "afro" ? hrx * 0.52 : hrx * 0.4, lift = hs === "afro" ? hry * 0.34 : hry * 0.12;
+      hairFront = `<g fill="${hair}">${[-0.95, -0.62, -0.3, 0, 0.3, 0.62, 0.95].map((k) => `<circle cx="${200 + k * hrx}" cy="${hTop + hry * 0.22 - lift + Math.abs(k) * hry * 0.3}" r="${r}"/>`).join("")}</g>`;
+    }
+    else if (hs === "mohawk") hairFront = `<path d="M${200 - hrx * 0.24} ${hcy - hry * 0.3} L${200 - hrx * 0.16} ${hTop - hry * 0.62} L${200 + hrx * 0.16} ${hTop - hry * 0.62} L${200 + hrx * 0.24} ${hcy - hry * 0.3}Z" fill="${hair}"/>`;
+    else if (hs === "bun") hairFront = `<circle cx="200" cy="${hTop - hry * 0.24}" r="${hrx * 0.42}" fill="${hair}"/>` + fringe();
+    else if (hs === "buns") hairFront = `<circle cx="${200 - hrx * 0.92}" cy="${hTop + hry * 0.05}" r="${hrx * 0.44}" fill="${hair}"/><circle cx="${200 + hrx * 0.92}" cy="${hTop + hry * 0.05}" r="${hrx * 0.44}" fill="${hair}"/>` + fringe();
+    else if (hs === "bob") hairFront = `<path d="M${200 - hrx - 10} ${hcy + hry * 0.72} Q${200 - hrx - 16} ${hTop - 10} 200 ${hTop - 12} Q${200 + hrx + 16} ${hTop - 10} ${200 + hrx + 10} ${hcy + hry * 0.72} L${200 + hrx - 14} ${hcy + hry * 0.72} Q${200 + hrx - 4} ${hcy - hry * 0.1} ${200 + hrx * 0.4} ${hTop + hry * 0.34} Q200 ${hTop + hry * 0.16} ${200 - hrx * 0.4} ${hTop + hry * 0.34} Q${200 - hrx + 4} ${hcy - hry * 0.1} ${200 - hrx + 14} ${hcy + hry * 0.72}Z" fill="${hair}"/>`;
+    else if (hs === "sidepart") hairFront = `<path d="M${200 - hrx - 3} ${hcy - hry * 0.16} Q${200 - hrx - 6} ${hTop - 8} 200 ${hTop - 10} Q${200 + hrx + 6} ${hTop - 8} ${200 + hrx + 3} ${hcy - hry * 0.3} Q${200 + hrx * 0.2} ${hTop + hry * 0.14} ${200 - hrx * 0.55} ${hTop + hry * 0.4} Q${200 - hrx - 3} ${hTop + hry * 0.5} ${200 - hrx - 3} ${hcy - hry * 0.16}Z" fill="${hair}"/>`;
+    else if (hs === "turban") hairFront = `<ellipse cx="200" cy="${hTop + hry * 0.12}" rx="${hrx * 1.14}" ry="${hry * 0.62}" fill="${hair}"/><path d="M${200 - hrx * 1.1} ${hTop + hry * 0.3} Q200 ${hTop - hry * 0.28} ${200 + hrx * 1.1} ${hTop + hry * 0.3}" stroke="rgba(0,0,0,0.22)" stroke-width="${hry * 0.14}" fill="none"/><circle cx="200" cy="${hTop - hry * 0.34}" r="${hrx * 0.3}" fill="${hair}"/><circle cx="200" cy="${hTop + hry * 0.05}" r="${hrx * 0.13}" fill="#ffd93b"/>`;
+    else if (hs === "hijab") hairFront = `<path d="M${200 - hrx - 8} ${hcy + hry * 0.5} Q${200 - hrx - 14} ${hTop - 12} 200 ${hTop - 16} Q${200 + hrx + 14} ${hTop - 12} ${200 + hrx + 8} ${hcy + hry * 0.5} Q${200 + hrx * 0.86} ${hTop + hry * 0.3} 200 ${hTop + hry * 0.22} Q${200 - hrx * 0.86} ${hTop + hry * 0.3} ${200 - hrx - 8} ${hcy + hry * 0.5}Z" fill="${hair}"/>`;
+    else if (hs === "pixie") hairFront = `<path d="M${200 - hrx} ${hcy - hry * 0.34} Q${200 - hrx * 0.4} ${hTop - hry * 0.2} ${200 + hrx * 0.5} ${hTop} Q${200 + hrx} ${hTop + hry * 0.2} ${200 + hrx} ${hcy - hry * 0.42} Q${200 + hrx * 0.2} ${hTop + hry * 0.3} ${200 - hrx * 0.5} ${hTop + hry * 0.42} Q${200 - hrx} ${hTop + hry * 0.5} ${200 - hrx} ${hcy - hry * 0.34}Z" fill="${hair}"/>`;
+    else if (hs === "shag") hairFront = `<path d="M${200 - hrx - 6} ${hcy + hry * 0.42} L${200 - hrx * 0.78} ${hTop + hry * 0.28} L${200 - hrx * 0.62} ${hcy + hry * 0.1} L${200 - hrx * 0.34} ${hTop + hry * 0.34} L${200 - hrx * 0.08} ${hcy - hry * 0.02} L${200 + hrx * 0.2} ${hTop + hry * 0.36} L${200 + hrx * 0.48} ${hcy + hry * 0.06} L${200 + hrx * 0.72} ${hTop + hry * 0.3} L${200 + hrx + 6} ${hcy + hry * 0.42} Q${200 + hrx + 10} ${hTop - 8} 200 ${hTop - 10} Q${200 - hrx - 10} ${hTop - 8} ${200 - hrx - 6} ${hcy + hry * 0.42}Z" fill="${hair}"/>`;
+    else if (hs === "topknot") hairFront = `<circle cx="200" cy="${hTop - hry * 0.34}" r="${hrx * 0.34}" fill="${hair}"/><path d="M${200 - hrx} ${hcy - hry * 0.36} Q200 ${hTop - hry * 0.3} ${200 + hrx} ${hcy - hry * 0.36} Q200 ${hTop + hry * 0.18} ${200 - hrx} ${hcy - hry * 0.36}Z" fill="${hair}"/>`;
+    else if (hs === "undercut") hairFront = `<path d="M${200 - hrx * 0.72} ${hcy - hry * 0.28} Q${200 - hrx * 0.6} ${hTop - hry * 0.34} ${200 + hrx * 0.72} ${hTop - hry * 0.18} Q${200 + hrx} ${hTop + hry * 0.3} ${200 + hrx * 0.92} ${hcy - hry * 0.2} Q${200 + hrx * 0.3} ${hTop + hry * 0.22} ${200 - hrx * 0.4} ${hTop + hry * 0.34} Q${200 - hrx * 0.72} ${hTop + hry * 0.44} ${200 - hrx * 0.72} ${hcy - hry * 0.28}Z" fill="${hair}"/><path d="M${200 - hrx} ${hcy - hry * 0.2} Q${200 - hrx * 0.82} ${hTop + hry * 0.2} ${200 - hrx * 0.72} ${hcy - hry * 0.28} L${200 - hrx * 0.72} ${hcy + hry * 0.1} Q${200 - hrx * 0.92} ${hcy} ${200 - hrx} ${hcy - hry * 0.2}Z" fill="${hair}" opacity="0.55"/>`;
+    else if (hs === "cornrows") hairFront = fringe() + `<g stroke="rgba(255,255,255,0.35)" stroke-width="5" fill="none">${[-0.66,-0.33,0,0.33,0.66].map(k=>`<path d="M${200 + k * hrx} ${hTop + hry * 0.02} Q${200 + k * hrx * 1.08} ${hTop + hry * 0.3} ${200 + k * hrx * 1.02} ${hcy - hry * 0.24}"/>`).join("")}</g>`;
+    else if (hs === "curtain") hairFront = `<path d="M${200 - hrx - 3} ${hcy - hry * 0.1} Q${200 - hrx - 6} ${hTop - 8} 200 ${hTop - 10} Q${200 - hrx * 0.1} ${hTop + hry * 0.28} ${200 - hrx * 0.62} ${hTop + hry * 0.52} Q${200 - hrx - 3} ${hTop + hry * 0.4} ${200 - hrx - 3} ${hcy - hry * 0.1}Z" fill="${hair}"/><path d="M${200 + hrx + 3} ${hcy - hry * 0.1} Q${200 + hrx + 6} ${hTop - 8} 200 ${hTop - 10} Q${200 + hrx * 0.1} ${hTop + hry * 0.28} ${200 + hrx * 0.62} ${hTop + hry * 0.52} Q${200 + hrx + 3} ${hTop + hry * 0.4} ${200 + hrx + 3} ${hcy - hry * 0.1}Z" fill="${hair}"/>`;
+    else if (hs === "twinbraids") hairFront = fringe() + `<circle cx="${200 - hrx * 0.9}" cy="${hTop + hry * 0.14}" r="10" fill="#ffb020"/><circle cx="${200 + hrx * 0.9}" cy="${hTop + hry * 0.14}" r="10" fill="#ffb020"/>`;
+    else if (hs === "halfup") hairFront = `<circle cx="200" cy="${hTop - hry * 0.26}" r="${hrx * 0.36}" fill="${hair}"/><circle cx="200" cy="${hTop - hry * 0.26}" r="8" fill="#ff5f9e"/>` + fringe();
+    else if (hs === "mullet") hairFront = `<path d="M${200 - hrx} ${hcy - hry * 0.3} L${200 - hrx * 0.7} ${hTop - hry * 0.3} L${200 - hrx * 0.3} ${hTop + hry * 0.08} L${200} ${hTop - hry * 0.36} L${200 + hrx * 0.34} ${hTop + hry * 0.08} L${200 + hrx * 0.72} ${hTop - hry * 0.28} L${200 + hrx} ${hcy - hry * 0.3} Q200 ${hTop + hry * 0.34} ${200 - hrx} ${hcy - hry * 0.3}Z" fill="${hair}"/>`;
+    else if (hs === "fade") hairFront = `<path d="M${200 - hrx} ${hcy - hry * 0.34} Q200 ${hTop - hry * 0.4} ${200 + hrx} ${hcy - hry * 0.34} Q200 ${hTop + hry * 0.16} ${200 - hrx} ${hcy - hry * 0.34}Z" fill="${hair}"/><path d="M${200 - hrx} ${hcy - hry * 0.34} Q${200 - hrx * 0.86} ${hTop + hry * 0.3} ${200 - hrx * 0.8} ${hcy - hry * 0.05} L${200 - hrx * 0.68} ${hcy - hry * 0.05} Q${200 - hrx * 0.72} ${hTop + hry * 0.24} ${200 - hrx * 0.62} ${hcy - hry * 0.3}Z" fill="${hair}" opacity="0.45"/><path d="M${200 + hrx} ${hcy - hry * 0.34} Q${200 + hrx * 0.86} ${hTop + hry * 0.3} ${200 + hrx * 0.8} ${hcy - hry * 0.05} L${200 + hrx * 0.68} ${hcy - hry * 0.05} Q${200 + hrx * 0.72} ${hTop + hry * 0.24} ${200 + hrx * 0.62} ${hcy - hry * 0.3}Z" fill="${hair}" opacity="0.45"/>`;
+    else if (hs === "quiff") hairFront = `<path d="M${200 - hrx} ${hcy - hry * 0.24} Q${200 - hrx * 0.9} ${hTop - hry * 0.62} ${200 - hrx * 0.1} ${hTop - hry * 0.66} Q${200 + hrx * 0.86} ${hTop - hry * 0.6} ${200 + hrx} ${hcy - hry * 0.34} Q${200 + hrx * 0.4} ${hTop + hry * 0.2} ${200 - hrx * 0.3} ${hTop + hry * 0.34} Q${200 - hrx} ${hTop + hry * 0.44} ${200 - hrx} ${hcy - hry * 0.24}Z" fill="${hair}"/>`;
+    else hairFront = fringe(hs === "wavy" ? 0.08 : 0);
+    // face features
+    const eyeY = hcy + hry * 0.02, eyeDX = hrx * 0.42;
+    const es = G.eyeS * (d.eyeStyle === "big" ? 1.25 : d.eyeStyle === "dot" ? 0.55 : 1);
+    const eyeOne = (ex) => {
+      if (expression === "happy-eyes") return `<path d="M${ex - 13 * es} ${eyeY + 2} Q${ex} ${eyeY - 13 * es} ${ex + 13 * es} ${eyeY + 2}" stroke="${ink}" stroke-width="${6 * es}" fill="none" stroke-linecap="round"/>`;
+      if (d.eyeStyle === "dot") return `<circle cx="${ex}" cy="${eyeY}" r="${6.5 * es + 2}" fill="${ink}"/>`;
+      const rx = (d.eyeStyle === "almond" ? 15 : 14) * es, ry = (d.eyeStyle === "half" ? 9 : d.eyeStyle === "almond" ? 12 : 16) * es;
+      return `<g transform="translate(${ex} ${eyeY}) scale(1 ${blink})"><ellipse rx="${rx}" ry="${ry}" fill="#ffffff"/>` +
+        `<circle cx="${2.5 * es}" cy="${2 * es}" r="${7.6 * es}" fill="${d.eyeColor || "#3a2a1d"}"/><circle cx="${2.5 * es}" cy="${2 * es}" r="${3.6 * es}" fill="${ink}"/>` +
+        `<circle cx="${5.5 * es}" cy="${-2 * es}" r="${2.6 * es}" fill="#ffffff"/>` +
+        (d.eyeStyle === "sparkle" ? `<polygon points="${-6 * es},${-9 * es} ${-3.6 * es},${-3.6 * es} ${2 * es},${-2 * es} ${-3.6 * es},${0.4 * es} ${-6 * es},${6 * es} ${-8.4 * es},${0.4 * es} ${-14 * es},${-2 * es} ${-8.4 * es},${-3.6 * es}" fill="#ffffff"/>` : "") +
+        (d.eyeStyle === "half" ? `<path d="M${-rx} ${-ry * 0.4} Q0 ${-ry * 1.15} ${rx} ${-ry * 0.4} L${rx} ${-ry} L${-rx} ${-ry}Z" fill="${skin}"/>` : "") + `</g>`;
+    };
+    const browW = d.brow === "thick" ? 8 : d.brow === "thin" ? 3.5 : 5.5;
+    const browY = eyeY - hry * 0.3 - (expression === "wow" ? 7 : 0);
+    const browOne = (bx, dir) => {
+      const tilt = expression === "think" ? dir * -6 : d.brow === "arched" ? -5 : d.brow === "straight" ? 0 : d.brow === "angled" ? dir * 8 : -2;
+      return `<path d="M${bx - hrx * 0.24} ${browY - tilt} Q${bx} ${browY - (d.brow === "arched" ? 9 : 4)} ${bx + hrx * 0.24} ${browY + tilt}" stroke="${hair === "#e8e8ec" ? "#9aa3b2" : hair}" stroke-width="${browW}" fill="none" stroke-linecap="round"/>`;
+    };
+    const noseY = hcy + hry * 0.3;
+    const nose = d.nose === "button" ? `<circle cx="200" cy="${noseY}" r="5" fill="${shadeSkin}"/>`
+      : d.nose === "long" ? `<path d="M200 ${eyeY + 8} L${200 + hrx * 0.1} ${noseY + 4} Q200 ${noseY + 10} ${200 - hrx * 0.08} ${noseY + 6}" stroke="${shadeSkin}" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      : d.nose === "wide" ? `<path d="M${200 - hrx * 0.16} ${noseY + 4} Q200 ${noseY - 6} ${200 + hrx * 0.16} ${noseY + 4}" stroke="${shadeSkin}" stroke-width="6" fill="none" stroke-linecap="round"/>`
+      : d.nose === "pointed" ? `<path d="M200 ${eyeY + 6} L${200 + hrx * 0.16} ${noseY + 8} L200 ${noseY + 8}" stroke="${shadeSkin}" stroke-width="5" fill="none" stroke-linejoin="round"/>`
+      : d.nose === "flat" ? `<path d="M${200 - hrx * 0.14} ${noseY + 6} H${200 + hrx * 0.14}" stroke="${shadeSkin}" stroke-width="7" stroke-linecap="round"/>`
+      : `<path d="M${200 + hrx * 0.07} ${noseY - 8} Q${200 + hrx * 0.14} ${noseY + 4} 200 ${noseY + 6}" stroke="${shadeSkin}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    const mouthY = hcy + hry * 0.52;
+    let facial = "";
+    if (d.facialHair === "beard") facial = `<path d="M${200 - hrx * 0.94} ${hcy + hry * 0.18} Q${200 - hrx * 0.9} ${hcy + hry * 1.06} 200 ${hcy + hry * 1.12} Q${200 + hrx * 0.9} ${hcy + hry * 1.06} ${200 + hrx * 0.94} ${hcy + hry * 0.18} Q${200 + hrx * 0.6} ${mouthY + hry * 0.3} 200 ${mouthY + hry * 0.26} Q${200 - hrx * 0.6} ${mouthY + hry * 0.3} ${200 - hrx * 0.94} ${hcy + hry * 0.18}Z" fill="${hair}"/>`;
+    else if (d.facialHair === "goatee") facial = `<path d="M${200 - hrx * 0.34} ${mouthY + hry * 0.18} Q200 ${hcy + hry * 1.14} ${200 + hrx * 0.34} ${mouthY + hry * 0.18} Q200 ${mouthY + hry * 0.34} ${200 - hrx * 0.34} ${mouthY + hry * 0.18}Z" fill="${hair}"/>`;
+    else if (d.facialHair === "soulpatch") facial = `<path d="M${200 - hrx * 0.14} ${mouthY + hry * 0.2} Q200 ${mouthY + hry * 0.52} ${200 + hrx * 0.14} ${mouthY + hry * 0.2} Q200 ${mouthY + hry * 0.3} ${200 - hrx * 0.14} ${mouthY + hry * 0.2}Z" fill="${hair}"/>`;
+    else if (d.facialHair === "chinstrap") facial = `<path d="M${200 - hrx * 0.96} ${hcy + hry * 0.1} Q${200 - hrx * 0.94} ${hcy + hry * 1.04} 200 ${hcy + hry * 1.12} Q${200 + hrx * 0.94} ${hcy + hry * 1.04} ${200 + hrx * 0.96} ${hcy + hry * 0.1} L${200 + hrx * 0.8} ${hcy + hry * 0.16} Q${200 + hrx * 0.78} ${hcy + hry * 0.9} 200 ${hcy + hry * 0.97} Q${200 - hrx * 0.78} ${hcy + hry * 0.9} ${200 - hrx * 0.8} ${hcy + hry * 0.16}Z" fill="${hair}"/>`;
+    else if (d.facialHair === "stubble") facial = `<path d="M${200 - hrx * 0.9} ${hcy + hry * 0.3} Q200 ${hcy + hry * 1.14} ${200 + hrx * 0.9} ${hcy + hry * 0.3} Q200 ${mouthY + hry * 0.34} ${200 - hrx * 0.9} ${hcy + hry * 0.3}Z" fill="${hair}" opacity="0.32"/>`;
+    const mustache = (d.facialHair === "mustache" || d.facialHair === "beard")
+      ? `<path d="M200 ${mouthY - 9} Q${200 - hrx * 0.3} ${mouthY - 20} ${200 - hrx * 0.46} ${mouthY - 6} Q${200 - hrx * 0.24} ${mouthY + 4} 200 ${mouthY - 2} Q${200 + hrx * 0.24} ${mouthY + 4} ${200 + hrx * 0.46} ${mouthY - 6} Q${200 + hrx * 0.3} ${mouthY - 20} 200 ${mouthY - 9}Z" fill="${hair}"/>` : "";
+    const wrinkles = d.age === "elder"
+      ? `<path d="M${200 - hrx * 0.5} ${hTop + hry * 0.52} Q200 ${hTop + hry * 0.44} ${200 + hrx * 0.5} ${hTop + hry * 0.52} M${200 - hrx * 0.62} ${mouthY - 4} q${hrx * 0.14} ${hry * 0.2} ${hrx * 0.1} ${hry * 0.36} M${200 + hrx * 0.62} ${mouthY - 4} q${-hrx * 0.14} ${hry * 0.2} ${-hrx * 0.1} ${hry * 0.36}" stroke="${shadeSkin}" stroke-width="4" fill="none" stroke-linecap="round"/>` : "";
+    const cheekO = d.age === "child" || st === "big-eye" ? 0.65 : 0.32;
+    const cheekArt = `<ellipse cx="${200 - hrx * 0.66}" cy="${hcy + hry * 0.36}" rx="${hrx * 0.24}" ry="${hry * 0.13}" fill="#ff9e9e" opacity="${cheekO}"/><ellipse cx="${200 + hrx * 0.66}" cy="${hcy + hry * 0.36}" rx="${hrx * 0.24}" ry="${hry * 0.13}" fill="#ff9e9e" opacity="${cheekO}"/>`;
+    const freckleArt = d.freckles === "yes" ? `<g fill="rgba(120,72,40,0.65)">${[-0.52,-0.34,-0.16,0.16,0.34,0.52].map(k=>`<circle cx="${200 + k * hrx}" cy="${hcy + hry * 0.3 + Math.abs(k) * 8}" r="3.2"/>`).join("")}</g>` : "";
+    const dimpleArt = d.dimples === "yes"
+      ? `<path d="M${200 - hrx * 0.52} ${mouthY - 2} q-6 10 2 18 M${200 + hrx * 0.52} ${mouthY - 2} q6 10 -2 18" stroke="${shadeSkin}" stroke-width="4.5" fill="none" stroke-linecap="round"/>` : "";
+    const moleArt = d.mole === "yes" ? `<circle cx="${200 + hrx * 0.48}" cy="${mouthY - hry * 0.14}" r="4.2" fill="rgba(70,42,24,0.85)"/>` : "";
+    const lashArt = d.lashes === "yes"
+      ? `<g stroke="${ink}" stroke-width="4.5" stroke-linecap="round">${[-1, 1].map((dir) => [-0.5, 0, 0.5].map((k) =>
+          `<path d="M${200 + dir * eyeDX + k * hrx * 0.2} ${eyeY - hry * 0.2} l${dir * (4 + Math.abs(k) * 8)} -9"/>`).join("")).join("")}</g>` : "";
+    let glasses = "";
+    if (d.glasses === "round" || d.glasses === "square") {
+      const gw = hrx * 0.52, gh = hry * 0.42, r = d.glasses === "round" ? gw / 2 : 10;
+      glasses = `<g fill="rgba(210,235,255,0.18)" stroke="#23233a" stroke-width="6"><rect x="${200 - eyeDX - gw / 2}" y="${eyeY - gh / 2}" width="${gw}" height="${gh}" rx="${r}"/><rect x="${200 + eyeDX - gw / 2}" y="${eyeY - gh / 2}" width="${gw}" height="${gh}" rx="${r}"/></g><path d="M${200 - eyeDX + gw / 2} ${eyeY - 4} H${200 + eyeDX - gw / 2}" stroke="#23233a" stroke-width="6"/>`;
+    } else if (d.glasses === "cateye") {
+      const gw = hrx * 0.54, gh = hry * 0.4;
+      glasses = `<g fill="rgba(255,210,235,0.25)" stroke="#e63b7a" stroke-width="6"><path d="M${200 - eyeDX - gw / 2} ${eyeY - gh / 2} L${200 - eyeDX - gw / 2 - 8} ${eyeY - gh / 2 - 12} L${200 - eyeDX + gw / 2} ${eyeY - gh / 2 + 6} L${200 - eyeDX + gw / 2 - 6} ${eyeY + gh / 2} L${200 - eyeDX - gw / 2 + 6} ${eyeY + gh / 2}Z"/><path d="M${200 + eyeDX + gw / 2} ${eyeY - gh / 2} L${200 + eyeDX + gw / 2 + 8} ${eyeY - gh / 2 - 12} L${200 + eyeDX - gw / 2} ${eyeY - gh / 2 + 6} L${200 + eyeDX - gw / 2 + 6} ${eyeY + gh / 2} L${200 + eyeDX + gw / 2 - 6} ${eyeY + gh / 2}Z"/></g><path d="M${200 - eyeDX + gw / 2} ${eyeY - 4} H${200 + eyeDX - gw / 2}" stroke="#e63b7a" stroke-width="6"/>`;
+    } else if (d.glasses === "aviator") {
+      const gw = hrx * 0.56, gh = hry * 0.48;
+      glasses = `<g fill="rgba(120,180,230,0.35)" stroke="#8a6d1f" stroke-width="5"><path d="M${200 - eyeDX - gw / 2} ${eyeY - gh / 2} H${200 - eyeDX + gw / 2} Q${200 - eyeDX + gw / 2} ${eyeY + gh / 2} ${200 - eyeDX} ${eyeY + gh / 2} Q${200 - eyeDX - gw / 2} ${eyeY + gh / 2} ${200 - eyeDX - gw / 2} ${eyeY - gh / 2}Z"/><path d="M${200 + eyeDX - gw / 2} ${eyeY - gh / 2} H${200 + eyeDX + gw / 2} Q${200 + eyeDX + gw / 2} ${eyeY + gh / 2} ${200 + eyeDX} ${eyeY + gh / 2} Q${200 + eyeDX - gw / 2} ${eyeY + gh / 2} ${200 + eyeDX - gw / 2} ${eyeY - gh / 2}Z"/></g><path d="M${200 - eyeDX + gw / 2} ${eyeY - gh / 2 + 4} H${200 + eyeDX - gw / 2}" stroke="#8a6d1f" stroke-width="6"/>`;
+    } else if (d.glasses === "sunglasses") {
+      const gw = hrx * 0.58, gh = hry * 0.4;
+      glasses = `<rect x="${200 - eyeDX - gw / 2}" y="${eyeY - gh / 2}" width="${gw}" height="${gh}" rx="14" fill="#17203a"/><rect x="${200 + eyeDX - gw / 2}" y="${eyeY - gh / 2}" width="${gw}" height="${gh}" rx="14" fill="#17203a"/><path d="M${200 - eyeDX + gw / 2} ${eyeY - 6} H${200 + eyeDX - gw / 2}" stroke="#17203a" stroke-width="8"/><path d="M${200 - eyeDX - gw * 0.28} ${eyeY + gh * 0.28} L${200 - eyeDX + gw * 0.05} ${eyeY - gh * 0.3}" stroke="#ffffff" stroke-width="6" opacity="0.55" stroke-linecap="round"/>`;
+    }
+    let accessory = "";
+    if (d.accessory === "earring") accessory = `<circle cx="${200 - hrx}" cy="${hcy + hry * 0.34}" r="7" fill="#ffd93b"/><circle cx="${200 + hrx}" cy="${hcy + hry * 0.34}" r="7" fill="#ffd93b"/>`;
+    else if (d.accessory === "necklace") accessory = `<path d="M${200 - 30} ${ty + 6} Q200 ${ty + 44} ${200 + 30} ${ty + 6}" stroke="#e0a81f" stroke-width="6" fill="none"/><circle cx="200" cy="${ty + 38}" r="9" fill="#e63b4e"/>`;
+    else if (d.accessory === "cap") accessory = `<path d="M${200 - hrx - 4} ${hTop + hry * 0.34} Q200 ${hTop - hry * 0.42} ${200 + hrx + 4} ${hTop + hry * 0.34}Z" fill="${d.bottomColor}"/><ellipse cx="${200 + hrx * 0.72}" cy="${hTop + hry * 0.38}" rx="${hrx * 0.72}" ry="${hry * 0.14}" fill="${d.bottomColor}"/>`;
+    else if (d.accessory === "headphones") accessory = `<path d="M${200 - hrx - 6} ${eyeY} Q200 ${hTop - hry * 0.5} ${200 + hrx + 6} ${eyeY}" stroke="#23233a" stroke-width="15" fill="none"/><rect x="${200 - hrx - 24}" y="${eyeY - 26}" width="34" height="58" rx="16" fill="#e63b4e"/><rect x="${200 + hrx - 10}" y="${eyeY - 26}" width="34" height="58" rx="16" fill="#e63b4e"/>`;
+    else if (d.accessory === "bow") accessory = `<path d="M${200 + hrx * 0.55} ${hTop + hry * 0.08} L${200 + hrx * 0.08} ${hTop - hry * 0.22} L${200 + hrx * 0.14} ${hTop + hry * 0.36}Z" fill="#ff5f9e"/><path d="M${200 + hrx * 0.55} ${hTop + hry * 0.08} L${200 + hrx * 1.02} ${hTop - hry * 0.22} L${200 + hrx * 0.96} ${hTop + hry * 0.36}Z" fill="#ff5f9e"/><circle cx="${200 + hrx * 0.55}" cy="${hTop + hry * 0.08}" r="11" fill="#e63b7a"/>`;
+    else if (d.accessory === "flower") accessory = `<g fill="#ff8fb5">${[0,72,144,216,288].map((a) => `<circle cx="${(200 + hrx * 0.78 + 15 * Math.cos(a * Math.PI / 180)).toFixed(0)}" cy="${(hTop + hry * 0.16 + 15 * Math.sin(a * Math.PI / 180)).toFixed(0)}" r="12"/>`).join("")}</g><circle cx="${200 + hrx * 0.78}" cy="${hTop + hry * 0.16}" r="9" fill="#ffd93b"/>`;
+    else if (d.accessory === "scarf") accessory = `<rect x="${200 - 42}" y="${ty - 8}" width="84" height="30" rx="15" fill="${d.bottomColor}"/><rect x="${200 + 18}" y="${ty + 16}" width="30" height="58" rx="12" fill="${d.bottomColor}"/><path d="M${200 - 42} ${ty + 7} H${200 + 42}" stroke="#ffffff" stroke-width="7" opacity="0.6"/>`;
+    else if (d.accessory === "backpack") accessory = `<rect x="${200 - G.tw / 2 - 34}" y="${ty + 18}" width="36" height="82" rx="17" fill="${d.bottomColor}"/><rect x="${200 + G.tw / 2 - 2}" y="${ty + 18}" width="36" height="82" rx="17" fill="${d.bottomColor}"/><path d="M${200 - G.tw / 2 + 8} ${ty + 24} Q200 ${ty + 58} ${200 + G.tw / 2 - 8} ${ty + 24}" stroke="${d.bottomColor}" stroke-width="13" fill="none"/>`;
+    else if (d.accessory === "bag") accessory = `<path d="M${200 - G.tw / 2 + 6} ${ty + 20} L${200 + G.tw / 2 - 18} ${ty + th - 22}" stroke="#6b4a2f" stroke-width="11"/><rect x="${200 + G.tw / 2 - 44}" y="${ty + th - 48}" width="58" height="48" rx="12" fill="#8a5a3b"/><rect x="${200 + G.tw / 2 - 44}" y="${ty + th - 48}" width="58" height="17" rx="8" fill="#6b4a2f"/>`;
+    else if (d.accessory === "badge") accessory = `<circle cx="${200 + G.tw / 2 - 26}" cy="${ty + 42}" r="15" fill="#ffd93b"/><circle cx="${200 + G.tw / 2 - 26}" cy="${ty + 42}" r="7" fill="#e0a81f"/>`;
+    else if (d.accessory === "hat") accessory = `<ellipse cx="200" cy="${hTop + hry * 0.3}" rx="${hrx * 1.42}" ry="${hry * 0.2}" fill="${d.bottomColor}"/><path d="M${200 - hrx * 0.78} ${hTop + hry * 0.3} Q${200 - hrx * 0.7} ${hTop - hry * 0.52} 200 ${hTop - hry * 0.56} Q${200 + hrx * 0.7} ${hTop - hry * 0.52} ${200 + hrx * 0.78} ${hTop + hry * 0.3}Z" fill="${d.bottomColor}"/><rect x="${200 - hrx * 0.78}" y="${hTop + hry * 0.12}" width="${hrx * 1.56}" height="${hry * 0.16}" fill="rgba(255,255,255,0.55)"/>`;
+    else if (d.accessory === "beret") accessory = `<ellipse cx="${200 + hrx * 0.18}" cy="${hTop + hry * 0.06}" rx="${hrx * 1.08}" ry="${hry * 0.34}" fill="#b02a3a" transform="rotate(-8 ${200 + hrx * 0.18} ${hTop + hry * 0.06})"/><rect x="${200 + hrx * 0.1}" y="${hTop - hry * 0.34}" width="9" height="18" rx="4" fill="#8f1f2e"/>`;
+    else if (d.accessory === "tie") accessory = `<path d="M188 ${ty + 2} L200 ${ty + 20} L212 ${ty + 2} L206 ${ty - 4} H194Z" fill="#e63b4e"/><path d="M194 ${ty + 18} H206 L212 ${ty + 74} L200 ${ty + 92} L188 ${ty + 74}Z" fill="#e63b4e"/>`;
+    else if (d.accessory === "bowtie") accessory = `<path d="M200 ${ty + 14} L168 ${ty - 2} V${ty + 30}Z" fill="#5b3a9e"/><path d="M200 ${ty + 14} L232 ${ty - 2} V${ty + 30}Z" fill="#5b3a9e"/><circle cx="200" cy="${ty + 14}" r="9" fill="#4c2e8a"/>`;
+    else if (d.accessory === "hairclip") accessory = `<rect x="${200 + hrx * 0.42}" y="${hTop + hry * 0.24}" width="${hrx * 0.52}" height="13" rx="6" fill="#ffd93b" transform="rotate(24 ${200 + hrx * 0.68} ${hTop + hry * 0.3})"/><circle cx="${200 + hrx * 0.68}" cy="${hTop + hry * 0.3}" r="8" fill="#ff5f9e"/>`;
+    else if (d.accessory === "armband") accessory = `<rect x="${200 + G.tw / 2 + 2}" y="${ty + 44}" width="34" height="24" rx="11" fill="#e63b4e" transform="rotate(18 ${200 + G.tw / 2 + 19} ${ty + 56})"/><rect x="${200 + G.tw / 2 + 8}" y="${ty + 52}" width="22" height="8" rx="4" fill="#ffffff" transform="rotate(18 ${200 + G.tw / 2 + 19} ${ty + 56})"/>`;
+    else if (d.accessory === "watch" && d.profession) accessory = `<circle cx="${200 + G.tw / 2 + 22}" cy="${ty + G.arm - 4}" r="14" fill="#ffffff" stroke="#23233a" stroke-width="6"/><path d="M${200 + G.tw / 2 + 22} ${ty + G.arm - 4} v-8 M${200 + G.tw / 2 + 22} ${ty + G.arm - 4} h7" stroke="#23233a" stroke-width="4" stroke-linecap="round"/>`;
+    const propArt = (() => {
+      const px = 200 + G.tw / 2 + 34, py = ty + th - 34;
+      switch (d.prop) {
+        case "book": return `<rect x="${px - 24}" y="${py - 30}" width="48" height="60" rx="7" fill="#2f7fe0"/><rect x="${px - 16}" y="${py - 20}" width="32" height="8" fill="#ffffff"/><rect x="${px - 16}" y="${py - 4}" width="24" height="8" fill="#ffffff" opacity="0.7"/>`;
+        case "phone": return `<rect x="${px - 16}" y="${py - 34}" width="32" height="62" rx="9" fill="#23233a"/><rect x="${px - 10}" y="${py - 24}" width="20" height="38" rx="5" fill="#dff3ff"/>`;
+        case "mug": return `<rect x="${px - 22}" y="${py - 22}" width="42" height="46" rx="9" fill="#e63b4e"/><path d="M${px + 20} ${py - 12} q24 8 0 28" stroke="#e63b4e" stroke-width="9" fill="none"/>`;
+        case "ball": return `<circle cx="${px}" cy="${py}" r="29" fill="#ffffff" stroke="#23233a" stroke-width="5"/><polygon points="${px},${py - 13} ${px + 12},${py - 4} ${px + 8},${py + 11} ${px - 8},${py + 11} ${px - 12},${py - 4}" fill="#23233a"/>`;
+        case "mic": return `<rect x="${px - 7}" y="${py - 6}" width="14" height="42" rx="7" fill="#33415e"/><circle cx="${px}" cy="${py - 22}" r="20" fill="#23233a"/><path d="M${px - 16} ${py - 28} h32 M${px - 18} ${py - 16} h36" stroke="#8a8fa3" stroke-width="5"/>`;
+        case "camera": return `<rect x="${px - 32}" y="${py - 22}" width="64" height="46" rx="11" fill="#23233a"/><circle cx="${px}" cy="${py}" r="17" fill="#dff3ff"/><circle cx="${px}" cy="${py}" r="9" fill="#2f7fe0"/><rect x="${px - 14}" y="${py - 34}" width="28" height="14" rx="6" fill="#23233a"/>`;
+        case "briefcase": return `<rect x="${px - 34}" y="${py - 18}" width="68" height="50" rx="11" fill="#6b4a2f"/><path d="M${px - 16} ${py - 18} v-12 h32 v12" stroke="#6b4a2f" stroke-width="9" fill="none"/><rect x="${px - 34}" y="${py + 2}" width="68" height="9" fill="#ffd93b"/>`;
+        case "palette": return `<path d="M${px} ${py - 30} a32 32 0 1 0 16 27 q-12 -7 -5 -20 q20 2 20 -16 a32 32 0 0 0 -31 9Z" fill="#d9a05b"/><circle cx="${px - 14}" cy="${py - 14}" r="7" fill="#e63b4e"/><circle cx="${px + 10}" cy="${py - 18}" r="7" fill="#2f7fe0"/><circle cx="${px - 20}" cy="${py + 10}" r="7" fill="#2ee6a8"/>`;
+        case "plant": return `<path d="M${px - 22} ${py + 4} h44 l-7 34 h-30Z" fill="#c65a35"/><path d="M${px} ${py + 2} q-4 -34 -26 -42 M${px} ${py + 2} q0 -38 12 -50 M${px} ${py + 2} q14 -28 32 -32" stroke="#2e9e4f" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+        case "wrench": return `<path d="M${px + 16} ${py - 34} a17 17 0 1 0 13 17 L${px - 8} ${py + 26} a9 9 0 0 1 -13 -13 L${px + 8} ${py - 12} a17 17 0 0 0 8 -22Z" fill="#8a8fa3"/>`;
+        case "flask": return `<path d="M${px - 9} ${py - 34} h18 v18 l18 38 a10 10 0 0 1 -9 15 h-36 a10 10 0 0 1 -9 -15 l18 -38Z" fill="#dff3ff" opacity="0.9"/><path d="M${px - 20} ${py + 14} h40 l7 14 a10 10 0 0 1 -9 9 h-36 a10 10 0 0 1 -9 -9Z" fill="#2ee6a8"/>`;
+        case "stethoscope": return `<path d="M${px - 22} ${py - 30} q-8 42 24 48 q28 5 32 -28" stroke="#33415e" stroke-width="9" fill="none"/><circle cx="${px + 36}" cy="${py - 14}" r="14" fill="#5b8def"/><circle cx="${px + 36}" cy="${py - 14}" r="7" fill="#dff3ff"/>`;
+        case "bag": return `<path d="M${px - 16} ${py - 16} q16 -24 32 0" stroke="#6b4a2f" stroke-width="9" fill="none"/><rect x="${px - 30}" y="${py - 16}" width="60" height="52" rx="10" fill="#ffb020"/>`;
+        case "badge": return `<circle cx="${px}" cy="${py}" r="24" fill="#ffd93b"/><circle cx="${px}" cy="${py}" r="11" fill="#e0a81f"/>`;
+        case "scissors": return `<circle cx="${px - 16}" cy="${py + 24}" r="11" fill="none" stroke="#33415e" stroke-width="7"/><circle cx="${px + 16}" cy="${py + 24}" r="11" fill="none" stroke="#33415e" stroke-width="7"/><path d="M${px - 12} ${py + 16} L${px + 18} ${py - 34} M${px + 12} ${py + 16} L${px - 18} ${py - 34}" stroke="#8a8fa3" stroke-width="8" stroke-linecap="round"/>`;
+        case "hammer": return `<rect x="${px - 6}" y="${py - 8}" width="13" height="46" rx="6" fill="#8a5a3b" transform="rotate(24 ${px} ${py})"/><rect x="${px - 30}" y="${py - 38}" width="58" height="26" rx="9" fill="#5b8def" transform="rotate(24 ${px} ${py})"/>`;
+        case "brush": return `<rect x="${px - 6}" y="${py - 36}" width="13" height="44" rx="6" fill="#e63b4e" transform="rotate(20 ${px} ${py})"/><path d="M${px - 4} ${py + 8} L${px + 16} ${py + 38} L${px - 16} ${py + 30}Z" fill="#33415e"/>`;
+        case "controller": return `<rect x="${px - 36}" y="${py - 18}" width="72" height="42" rx="20" fill="#23233a"/><path d="M${px - 20} ${py - 6} h18 M${px - 11} ${py - 15} v18" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><circle cx="${px + 16}" cy="${py - 8}" r="6" fill="#e63b4e"/><circle cx="${px + 26}" cy="${py + 4}" r="6" fill="#2ee6a8"/>`;
+        case "paw": return `<ellipse cx="${px}" cy="${py + 10}" rx="20" ry="16" fill="#ff8fb5"/><circle cx="${px - 24}" cy="${py - 10}" r="10" fill="#ff8fb5"/><circle cx="${px - 8}" cy="${py - 20}" r="10" fill="#ff8fb5"/><circle cx="${px + 9}" cy="${py - 20}" r="10" fill="#ff8fb5"/><circle cx="${px + 24}" cy="${py - 10}" r="10" fill="#ff8fb5"/>`;
+        case "fish": return `<path d="M${px - 34} ${py} Q${px - 6} ${py - 26} ${px + 22} ${py} Q${px - 6} ${py + 26} ${px - 34} ${py}Z" fill="#06b6d4"/><path d="M${px + 20} ${py} L${px + 40} ${py - 20} V${py + 20}Z" fill="#0891b2"/><circle cx="${px - 18}" cy="${py - 4}" r="5" fill="#17203a"/>`;
+        case "notebook": return `<rect x="${px - 24}" y="${py - 32}" width="48" height="64" rx="7" fill="#ffb020"/><rect x="${px - 24}" y="${py - 32}" width="12" height="64" fill="#e63b4e"/><path d="M${px - 2} ${py - 16} h16 M${px - 2} ${py} h16 M${px - 2} ${py + 16} h10" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>`;
+        case "toolbox": return `<rect x="${px - 36}" y="${py - 14}" width="72" height="44" rx="10" fill="#e63b4e"/><rect x="${px - 36}" y="${py - 14}" width="72" height="15" rx="7" fill="#c22e3e"/><path d="M${px - 16} ${py - 14} v-12 h32 v12" stroke="#8a8fa3" stroke-width="9" fill="none"/><rect x="${px - 9}" y="${py + 4}" width="18" height="14" rx="4" fill="#ffd93b"/>`;
+        case "musicnote": return `<circle cx="${px - 14}" cy="${py + 22}" r="14" fill="#5b3a9e"/><circle cx="${px + 22}" cy="${py + 12}" r="14" fill="#5b3a9e"/><path d="M${px} ${py + 22} V${py - 30} L${px + 36} ${py - 40} V${py + 12}" stroke="#5b3a9e" stroke-width="9" fill="none"/>`;
+        case "helmet": return `<path d="M${px - 32} ${py + 24} Q${px - 36} ${py - 34} ${px} ${py - 36} Q${px + 36} ${py - 34} ${px + 32} ${py + 24}Z" fill="#e8ecf7"/><ellipse cx="${px}" cy="${py - 2}" rx="21" ry="24" fill="#7ad7f0"/><rect x="${px - 34}" y="${py + 20}" width="68" height="11" rx="5" fill="#c7d2ea"/>`;
+        default: return "";
+      }
+    })();
+    const outlineAttr = G.ow ? ` stroke="${G.outline}" stroke-width="${G.ow}"` : "";
+    inner = hairBack +
+      capsuleArms(G.tw / 2 + 8, ty + 22, G.arm, G.sleeve, outfit, skin) +
+      legs + shoes +
+      `<path d="${torsoPath}" fill="${outfit}"${outlineAttr}/>` + patternArt + outfitDetail + emblem +
+      `<rect x="184" y="${hcy + hry * 0.72}" width="32" height="${ty - hcy - hry * 0.6}" rx="12" fill="${skin}"/><rect x="184" y="${hcy + hry * 0.72}" width="32" height="18" fill="${shadeSkin}"/>` +
+      `<g transform="translate(${stoop} 0)">` + ears + headShape.replace("/>", outlineAttr + "/>") +
+      facial + cheekArt + freckleArt + dimpleArt + moleArt + wrinkles + browOne(200 - eyeDX, -1) + browOne(200 + eyeDX, 1) +
+      eyeOne(200 - eyeDX) + eyeOne(200 + eyeDX) + lashArt + nose + mustache +
+      mouth(200, mouthY, (st === "big-eye" ? 1.05 : 0.85) * ageK) +
+      hairFront + glasses + accessory + `</g>` + propArt;
   } else if (K === "gen" || K === "genHuman") {
     // ---- parametric generated families (see character-gen.mjs) ----
     const body = d.body || "#ffb020", dark = d.dark || "#8a5a2b";

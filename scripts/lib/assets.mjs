@@ -144,6 +144,12 @@ export function fontFaceCSS(ids = null, urlFor = null) {
 }
 
 // Fonts a plan actually uses (plan.font + scene.font + code scenes).
+// Captions Step 4: Urdu/Hindi text must get the BUNDLED Nastaliq /
+// Devanagari @font-face automatically — before this, a narration in
+// Urdu/Hindi without an explicit font field silently fell back to
+// whatever system font the render machine happened to have (or tofu
+// on a clean machine). Detect by language fields AND by script in
+// any plan text (narration, headline, labels, hook/CTA text).
 export function planFontIds(plan) {
   const ids = new Set();
   if (plan?.font) ids.add(plan.font);
@@ -151,6 +157,18 @@ export function planFontIds(plan) {
     if (s.font) ids.add(s.font);
     if (s.type === "code") ids.add("jetbrains-mono");
   }
+  const langs = [plan?.language, plan?.language2,
+    ...(plan?.scenes || []).flatMap((s) => [s.language, s.language2])];
+  if (langs.some((l) => /^(ur|fa|ar|ps|sd)\b/.test(String(l || ""))))
+    ids.add("noto-nastaliq-urdu");
+  if (langs.some((l) => /^(hi|ne|mr)\b/.test(String(l || ""))))
+    ids.add("noto-sans-devanagari");
+  let text = "";
+  try { text = JSON.stringify(plan || {}); } catch { text = ""; }
+  if (/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(text))
+    ids.add("noto-nastaliq-urdu");
+  if (/[\u0900-\u097F\uA8E0-\uA8FF]/.test(text))
+    ids.add("noto-sans-devanagari");
   return [...ids];
 }
 

@@ -15,10 +15,16 @@ import { checkEars } from "./lib/ears.mjs";
 import { checkMouth } from "./lib/mouth.mjs";
 import { checkBrain } from "./lib/brain.mjs";
 import { checkRealSounds } from "./lib/real-sounds.mjs";
-import { checkRomanUrdu } from "./lib/roman-urdu.mjs";
+import { checkRomanHindustani } from "./lib/roman-hindustani.mjs";
+import { checkFaceless } from "./lib/faceless.mjs";
+import { checkHumanWorld } from "./lib/human-world.mjs";
 import { checkKaraoke } from "./lib/karaoke.mjs";
 import { checkAssets } from "./lib/assets.mjs";
 import { checkDataScenes } from "./lib/data-scenes.mjs";
+import { checkGraphicsKeywords } from "./lib/graphics-keywords.mjs";
+import { checkPolyHaven } from "./lib/polyhaven.mjs";
+import { checkUniRig } from "./lib/unirig-recipe.mjs";
+import { checkMotionDirector } from "./lib/motion-director.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 let ok = true;
@@ -104,26 +110,33 @@ try {
 }
 {
   const ears = await checkEars();
+  const earsTurbo = await checkEars({ model: "turbo" }).catch(() => null);
   console.log(ears.available
-    ? `✓ Ears hearing: ${ears.version} + Whisper small (MIT, external in ~/.cache/openanimate/ears; Urdu/Hindi/English draft transcripts)`
+    ? `✓ Ears hearing: ${ears.version} + Whisper small${earsTurbo?.available ? " + turbo (Urdu/Hindi default)" : " (turbo not downloaded — Urdu/Hindi accuracy better with --download --model turbo)"} (MIT, external in ~/.cache/openanimate/ears; bias + corrections + Roman draft)`
     : `○ Ears companion not downloaded yet (optional; run node scripts/ears.mjs --download — free, ~190 MB model + source build)`);
 }
 {
   const mouth = checkMouth();
   console.log(mouth.available
     ? `✓ Mouth signature voices + phoneme lip sync: ${mouth.detail}`
-    : `○ Mouth: ${mouth.detail} (signature-female/signature-male original Kokoro blends)`);
+    : `○ Mouth: ${mouth.detail} (signature-female/signature-male Kokoro blends + signature-ur/hi-female/male frozen presets)`);
 }
 {
   const brain = checkBrain();
   console.log(`${brain.available ? "✓" : "○"} Brain local LLM: ${brain.detail}`);
   console.log(`✓ Real sounds: ${checkRealSounds().detail}`);
-  console.log(`✓ Roman Urdu bridge: ${checkRomanUrdu().detail}`);
+  console.log(`✓ Roman Urdu + Roman Hindi bridge: ${checkRomanHindustani().detail}`);
   const karaoke = await checkKaraoke();
   console.log(`${karaoke.available ? "✓" : "○"} Karaoke captions: ${karaoke.detail}`);
   console.log(`✓ Assets: ${(await checkAssets()).detail || "icons/fonts/CC0 avatars ready"}`);
   console.log(`✓ Data scenes: ${(await checkDataScenes()).detail || "chart/diagram/code ready"}`);
   console.log("✓ Scene extras: Anime.js motion, ECharts charts, Mermaid diagrams, code reveal, Three.js 3D (optional deps, deterministic seek)");
+  console.log(`✓ Human World: ${checkHumanWorld().detail}`);
+  console.log(`✓ Graphics keywords: ${checkGraphicsKeywords().detail}`);
+  console.log(`✓ Poly Haven: ${checkPolyHaven().detail}`);
+  console.log(`✓ UniRig auto-rigging: ${checkUniRig().detail}`);
+  console.log(`✓ Motion Director: ${checkMotionDirector().detail}`);
+  console.log(`${checkFaceless() ? "✓" : "○"} Faceless formats: 6 niches (what-if/mystery/survival/history/true-story/inside) + script audit + publish pack`);
   console.log("✓ Install/publish pack: skills metadata, MCP registry file (not submitted), pixelmatch visual QA, YouTube upload opt-in dry-run");
 }
 console.log(`✓ media layouts: ${MEDIA_LAYOUTS.length} real photo/video presets (photos, clips, slideshows; remote media cached in ~/.cache/openanimate/media)`);

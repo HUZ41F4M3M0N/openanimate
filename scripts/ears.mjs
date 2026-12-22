@@ -10,7 +10,7 @@
 // whisper.cpp (MIT code + weights) + Silero VAD (MIT), external
 // companion in ~/.cache/openanimate/ears — never bundled. Language is
 // forced when ur/hi/en (auto can return Urdu in Devanagari script).
-// Urdu/Hindi output is draft quality; Roman Urdu is not produced.
+// Urdu/Hindi output is draft quality; Roman output is dictionary-grade draft.
 import { transcribe, checkEars, downloadEars, EARS_LANGUAGES, EARS_MODELS } from "./lib/ears.mjs";
 
 const HELP = `OpenAnimate Ears — speech to text with word timestamps.
@@ -24,8 +24,14 @@ Options:
   --language ur|hi|en|auto   forced language/script (default auto;
                               auto can return Urdu in Devanagari —
                               pass ur/hi/en when you know)
-  --model small|turbo         small q5_1 ~190 MB (default) or
-                              large-v3-turbo q5_0 ~574 MB (quality)
+  --model small|turbo         small q5_1 ~190 MB or large-v3-turbo
+                              q5_0 ~574 MB (quality). Default: ur/hi
+                              use turbo when downloaded, else small;
+                              en/auto use small
+  --no-bias                   disable native-script vocabulary bias
+                              (names/greetings prompt)
+  --no-correct                disable known-pattern corrections
+  --no-roman                  disable Roman transcript output
   --out dir                   write transcript.txt, captions.srt,
                               captions.vtt, transcript.json, report.md
                               (default openanimate-out/ears-<name>)
@@ -36,7 +42,8 @@ Options:
 
 Honest limits: Urdu/Hindi is draft quality (~22-32% word error in
 published large-model tests) — correct before publishing. Word
-timestamps are caption-grade. Roman Urdu is not produced.`;
+timestamps are caption-grade. Roman output is dictionary-grade
+draft (transcript-roman.txt); native script is the truth.`;
 
 const args = process.argv.slice(2);
 if (!args.length || args.includes("--help") || args.includes("-h")) {
@@ -44,7 +51,7 @@ if (!args.length || args.includes("--help") || args.includes("-h")) {
   process.exit(args.length ? 0 : 2);
 }
 let file = null;
-const opts = { language: "auto", model: "small", vad: true };
+const opts = { language: "auto", model: null, vad: true };
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   const next = () => {
@@ -67,6 +74,9 @@ for (let i = 0; i < args.length; i++) {
   } else if (a === "--out") opts.outDir = next();
   else if (a === "--prompt") opts.prompt = next();
   else if (a === "--no-vad") opts.vad = false;
+  else if (a === "--no-bias") opts.bias = false;
+  else if (a === "--no-correct") opts.correct = false;
+  else if (a === "--no-roman") opts.roman = false;
   else if (a === "--download") opts.download = true;
   else if (a === "--check") opts.checkOnly = true;
   else { console.error(`unknown option ${a}\n\n${HELP}`); process.exit(2); }
@@ -76,15 +86,15 @@ const progress = (dest, got, total) =>
 
 try {
   if (opts.checkOnly) {
-    const c = await checkEars({ model: opts.model });
+    const c = await checkEars({ model: opts.model || "small" });
     console.log(c.available
-      ? `Ears companion ready: ${c.version} + ${EARS_MODELS[opts.model].label} (${c.cacheDir})`
+      ? `Ears companion ready: ${c.version} + ${EARS_MODELS[opts.model || "small"].label} (${c.cacheDir})`
       : `Ears companion not ready. ${c.fix}`);
     process.exit(c.available ? 0 : 1);
   }
   if (!file && opts.download) {
-    const { check } = await downloadEars({ model: opts.model, onProgress: progress });
-    console.log(`DONE Ears companion ready: ${check.version} + ${EARS_MODELS[opts.model].label} in ${check.cacheDir}`);
+    const { check } = await downloadEars({ model: opts.model || "small", onProgress: progress });
+    console.log(`DONE Ears companion ready: ${check.version} + ${EARS_MODELS[opts.model || "small"].label} in ${check.cacheDir}`);
     process.exit(0);
   }
   if (!file) { console.error(HELP); process.exit(2); }
@@ -96,8 +106,11 @@ try {
   console.log(`[openanimate-ears] ${result.source} ${result.durationSeconds ?? "?"}s · language ${result.language}${result.languageForced ? " (forced)" : " (auto)"} · model ${result.modelId} · segments ${result.segments.length} · words ${result.words.length} · whisper ${result.whisperSeconds}s`);
   for (const s of result.segments)
     console.log(`[openanimate-ears] [${s.start}s → ${s.end}s] ${s.text}`);
+  if (result.romanText) console.log(`[openanimate-ears] roman (draft): ${result.romanText}`);
+  if (result.corrections.length) console.log(`[openanimate-ears] corrections: ${result.corrections.length} (raw kept in transcript.json)`);
+  if (result.lowConfidenceWords.length) console.log(`[openanimate-ears] low-confidence words: ${result.lowConfidenceWords.join(", ")}`);
   for (const w of result.warnings) console.log(`[openanimate-ears] warning: ${w}`);
-  console.log(`DONE ${outDir} (transcript.txt, captions.srt, captions.vtt, transcript.json, report.md) in ${result.totalSeconds}s`);
+  console.log(`DONE ${outDir} (transcript.txt${result.romanText ? ", transcript-roman.txt" : ""}, captions.srt, captions.vtt, transcript.json, report.md) in ${result.totalSeconds}s`);
 } catch (err) {
   console.error(`ears failed: ${err.message}`);
   process.exit(1);

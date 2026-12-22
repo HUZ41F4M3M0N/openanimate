@@ -9,7 +9,7 @@
 //   node scripts/generate.mjs --rea app-or-video --question "how does X work?"
 //
 // Layer on any route: --photo img.jpg | --video clip.mp4
-// Options: --out dir --plan-out plan.json --no-render --language en|ur
+// Options: --out dir --plan-out plan.json --no-render --language en|ur|hi
 //          --seed text --template id --reels-design id --character id
 //          --music id|--no-music --fps 5-30 --chunk-scenes n
 //          --max-chunks n --fresh
@@ -48,7 +48,7 @@ Voice: --transcript file.txt for word captions. Without it, Ears
   captions; --no-transcribe opts out. Without either, captions show
   scene headlines only — speech is never faked.
 Media on any route: --photo img.jpg | --video clip.mp4
-Style: --language en|ur --seed text --template id --reels-design id
+Style: --language en|ur|hi (Roman Urdu/Hindi message auto-converts to native script + voice)|hi --seed text --template id --reels-design id
        --character id --music id|--no-music --title "My title"
 Render: --out dir --plan-out plan.json --no-render --fps 5-30
         --chunk-scenes n --max-chunks n --fresh

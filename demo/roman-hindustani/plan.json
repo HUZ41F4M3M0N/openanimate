@@ -1,0 +1,31 @@
+{
+  "title": "Roman Urdu + Roman Hindi",
+  "brand": "OpenAnimate",
+  "character": "pip",
+  "template": "story",
+  "music": false,
+  "scenes": [
+    {
+      "role": "hook",
+      "headline": "السلام علیکم دوستوں",
+      "label": "Roman Urdu",
+      "narration": "السلام علیکم دوستوں. میرا نام حذیفہ ہے. آج ہم ایک چھوٹی سی کہانی سنیں گے. بہت شکریہ.",
+      "language": "ur",
+      "voice": "piper-ur_PK-fasih",
+      "pose": "wave",
+      "expression": "grin",
+      "sky": "dawn"
+    },
+    {
+      "role": "cta",
+      "headline": "नमस्ते दोस्तों",
+      "label": "Roman Hindi",
+      "narration": "नमस्ते दोस्तों. मेरा नाम प्रिया है. आज हम एक छोटी सी कहानी सुनेंगे. बहुत धन्यवाद.",
+      "language": "hi",
+      "voice": "indic-hi-female",
+      "pose": "celebrate",
+      "expression": "happy-eyes",
+      "sky": "day"
+    }
+  ]
+}

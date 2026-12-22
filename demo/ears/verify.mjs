@@ -70,8 +70,8 @@ if (!engine.available) {
   ok(["transcript", "srt", "vtt", "json", "report"]
     .every((k) => fs.existsSync(files[k])), "all output files written");
   ok(fs.readFileSync(files.srt, "utf8").includes("-->"), "SRT file has cues");
-  ok(result.honestLimits.some((l) => l.includes("Roman Urdu")),
-    "honest limits include Roman Urdu gap");
+  ok(result.honestLimits.some((l) => l.includes("Roman output")),
+    "honest limits include Roman draft caveat");
 }
 ok(EARS_MODELS.small.bytes === 190085487 && EARS_MODELS.turbo.bytes === 574041195,
   "model sizes pinned for exact-size ready check");

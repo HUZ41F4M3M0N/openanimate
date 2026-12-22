@@ -274,6 +274,19 @@ export async function synthesizeChunk(text, voice, outFile, preset = null, { raw
     return finalDuration;
   }
   const meta = getVoice(voice);
+  // Step 2 signature presets (Urdu/Hindi): fixed base voice + frozen
+  // prosody/EQ/formant chain. Synthesize the base raw, then run the
+  // signature chain through the same clean master as every voice
+  // (applyVoiceCharacter includes it — no second master pass).
+  if (meta.engine === "signature-preset") {
+    const rawFile = outFile.replace(/\.wav$/i, "") + ".sigraw.wav";
+    ensureDir(path.dirname(outFile));
+    const rawDuration = await synthesizeChunk(text, meta.baseVoice, rawFile, null, { raw: true });
+    await applyVoiceCharacter(rawFile, outFile, meta.signatureChain || {});
+    const finalDuration = await probeDuration(outFile);
+    finalizePhonemeSidecar(rawFile, outFile, rawDuration, finalDuration);
+    return finalDuration;
+  }
   if (!raw) {
     // Quality overhaul: plain narration also passes the clean master
     // chain (48 kHz soxr, measured linear gain to -16 LUFS, limiter)

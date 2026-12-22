@@ -266,7 +266,8 @@ export function buildTimeline(plan, sceneChunks, { scenePad = 0.35, tailPad = 0.
     const words = [];
     for (const chunk of chunks) {
       const ws = chunk.text.split(/\s+/).filter(Boolean);
-      const weights = ws.map((w) => Math.max(2, w.replace(/[^\p{L}\p{N}]/gu, "").length) + (/[.!?…]$/.test(w) ? 3 : /[,;:]$/.test(w) ? 1.5 : 0));
+      // Urdu (۔ ؟ ،) and Hindi (।) punctuation counts for timing too.
+      const weights = ws.map((w) => Math.max(2, w.replace(/[^\p{L}\p{N}]/gu, "").length) + (/[.!?…۔؟।]$/.test(w) ? 3 : /[,;:،؛]$/.test(w) ? 1.5 : 0));
       const totalW = weights.reduce((a, b) => a + b, 0);
       let ct = t;
       ws.forEach((w, wi) => {
@@ -277,16 +278,29 @@ export function buildTimeline(plan, sceneChunks, { scenePad = 0.35, tailPad = 0.
       srt.push(`${srt.length + 1}\n${fmt(t)} --> ${fmt(t + chunk.duration)}\n${chunk.text}\n`);
       t += chunk.duration;
     }
-    // caption cards: group ≤4 words, break after punctuation
+    // Caption cards: ≤4 words AND width-aware (Captions Step 4).
+    // Four long Urdu/Hindi words at caption size overflow the
+    // 940px safe width and wrap mid-phrase / clip at the edges, so
+    // Urdu cards cap at ~26 chars, Hindi ~30, others ~34 (a single
+    // long word still gets its own card). Break after Urdu/Hindi
+    // sentence punctuation (۔ ؟ ।) as well as Latin.
+    const maxChars = capCode === "ur" || capDir === "rtl" ? 26
+      : ["hi", "ne", "mr"].includes(capCode) ? 30 : 34;
+    const charLen = (s) => [...String(s)].length;
     let card = [];
+    let cardChars = 0;
     const flush = () => {
       if (!card.length) return;
       cards.push({ start: card[0].start, end: card[card.length - 1].end, words: card, dir: capDir, lang: capCode });
       card = [];
+      cardChars = 0;
     };
     for (const w of words) {
+      const wl = charLen(w.w);
+      if (card.length && (card.length >= 4 || cardChars + 1 + wl > maxChars)) flush();
       card.push(w);
-      if (card.length >= 4 || /[.!?…]$/.test(w.w)) flush();
+      cardChars += (cardChars ? 1 : 0) + wl;
+      if (/[.!?…۔؟।]$/.test(w.w)) flush();
     }
     flush();
     // Built-in editing: scene.padAfter (hold op) replaces the

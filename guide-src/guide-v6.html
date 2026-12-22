@@ -1,0 +1,413 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>OpenAnimate Guide v6</title>
+<style>
+@page{size:A4;margin:18mm 16mm}*{box-sizing:border-box}body{font-family:DejaVu Sans,Arial,sans-serif;color:#191735;line-height:1.55;font-size:11pt;margin:0}
+.cover{height:245mm;background:linear-gradient(150deg,#17113d,#4b2a9e 55%,#0e7c86);color:#fff;border-radius:10mm;padding:22mm 16mm}
+.cover h1{font-size:44pt;margin:18mm 0 4mm}.cover .sub{font-size:16pt;color:#ffe2a8}.cover p{font-size:12pt;max-width:135mm}
+.badge{display:inline-block;background:#ffb52e;color:#231400;font-weight:bold;padding:2mm 5mm;border-radius:99px}
+h2{font-size:20pt;color:#35247e;border-bottom:3px solid #ffb52e;padding-bottom:2mm;page-break-before:always}
+h2.first{page-break-before:auto}h3{color:#0e6b74;margin-bottom:1mm}
+code,pre{font-family:DejaVu Sans Mono,monospace}pre{background:#171735;color:#e8f6ff;padding:4mm;border-radius:3mm;white-space:pre-wrap;font-size:9.5pt}
+code{background:#eeeaff;padding:.3mm 1.2mm;border-radius:1mm}pre code{background:none;padding:0}
+.card{background:#f4f2ff;border-left:4px solid #6d4bd8;padding:3mm 5mm;border-radius:2mm;margin:3mm 0}
+.warn{background:#fff4df;border-left-color:#ffb52e}.grid{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+.stat{background:#171735;color:#fff;border-radius:3mm;padding:4mm}.stat b{font-size:19pt;color:#ffb52e;display:block}
+img.sheet{width:100%;max-height:165mm;object-fit:contain;border:1px solid #ccc;border-radius:3mm;margin:2mm 0;background:#fff}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:2mm;text-align:left;vertical-align:top}th{background:#35247e;color:#fff}
+.small{font-size:9.5pt;color:#444}.toc li{margin:1.2mm 0}
+</style></head><body>
+<section class="cover"><span class="badge">VERSION 6 · FREE FOREVER · OPEN SOURCE</span>
+<h1>OpenAnimate 🎬</h1><div class="sub">Topic in. Animated vertical video out.</div>
+<p>Make finished 1080×1920 animated videos with script, voiceover, lip sync, music, sound effects, animation and captions — on your own computer. No paid APIs, no API keys, no watermarks.</p>
+<p>Works with Claude Code, Antigravity, Codex, Cursor, Claude Desktop and other AI tools — as a skill, and as an MCP server with 23 tools.</p>
+<p><b>20,983 presets · 252 voices · 101,081 characters · 62 languages (50 native + 12 robotic fallback)</b></p>
+<p>New in v6: Urdu + Hindi with equal importance (Roman Urdu/Hindi input, signature voices Noor/Rayan in both languages, more accurate Ears, captions in both scripts), 6 original faceless short formats, 100,000 human characters (101,081 total), 35 graphics keywords + Poly Haven CC0 textures, a UniRig auto-rigging link (external, GPU/Colab), and the Motion Director. Everything from v5 — Eyes, Ears, Mouth and the 10 connected steps — is still here.</p></section>
+
+<h2 class="first">Contents</h2><ol class="toc">
+<li>What OpenAnimate is — and what is new in v6</li><li>Install in 3 steps</li><li>Your first video</li>
+<li>Templates (1,148)</li><li>Reels Designs (1,120)</li><li>The 7 animation categories (1,000+ each)</li>
+<li>Lip sync &amp; beak animation</li><li>Music &amp; sound effects (1,040 + 1,188)</li><li>Real photos &amp; video clips (800 layouts)</li>
+<li>Voices (252), voice quality &amp; pronunciation</li><li>Accents (2,440)</li><li>Languages (62 = 50 native + 12 robotic)</li>
+<li>Built-in editing (11 ops)</li><li>Reverse engineering + official REA</li><li>Official Sculta 3D (external, GPL-3.0)</li>
+<li>Unlimited generation</li><li>MCP Version — 23 tools</li><li>Eyes, Ears, Mouth + 10 connected steps (v5)</li><li>What is new in v6</li><li>Honest limits</li><li>Licenses &amp; credits</li><li>Troubleshooting</li></ol>
+
+<h2>1. What OpenAnimate is — and what is new in v6</h2>
+<p>Tell your AI coding tool <i>“make a 40-second animated video about X”</i> and OpenAnimate builds the whole video locally: it writes scenes, speaks the narration with a free local voice, animates original code-drawn characters with lip sync, ducks synthesized music under the voice, adds word-by-word captions, checks still frames, and renders a loudness-normalized MP4 plus an <code>.srt</code> subtitle file.</p>
+<div class="grid">
+<div class="stat"><b>20,983</b>presets in 19 libraries</div>
+<div class="stat"><b>252</b>free local voices (228 natural + 24 robotic)</div>
+<div class="stat"><b>101,081</b>characters — 1,081 core cast + 100,000 humans</div>
+<div class="stat"><b>1080×1920</b>vertical MP4 at 30fps</div></div>
+<h3>What arrived in v4/v5 (still here)</h3>
+<table><tr><th>New</th><th>What it does</th></tr>
+<tr><td>Lip sync + beak</td><td>Mouths (and beaks/bills/jaws) move with the real voice energy and letters — on by default.</td></tr>
+<tr><td>Music + SFX</td><td>1,040 synthesized music loops + 1,188 synthesized effects. No samples, no copyrighted tracks.</td></tr>
+<tr><td>Real media</td><td>Your own photos, slideshows and video clips inside scenes — 800 layout presets.</td></tr>
+<tr><td>Icelandic + robotic fallback</td><td>Icelandic joins the 50 native languages; 12 more languages speak through a clearly-labelled robotic voice instead of silence.</td></tr>
+<tr><td>Voice quality</td><td>Adaptive de-boxing, clean-voice defaults, phone-safe natural voice space, gentler music/SFX mix.</td></tr>
+<tr><td>Pronunciation dictionary</td><td>Urdu/Hindi words respelled for the voice engine only — captions keep your original text.</td></tr>
+<tr><td>Editing</td><td>11 edit ops with a per-scene hash cache — only changed scenes re-render.</td></tr>
+<tr><td>Reverse + REA</td><td>Measure a reference's structure/style into an original plan; official REA (morluto/rea, MIT) linked as an external tool.</td></tr>
+<tr><td>Sculta 3D</td><td>Official Sculta (wrong-nebula/sculta, GPL-3.0) linked as an external tool only — never bundled.</td></tr>
+<tr><td>Unlimited generation</td><td>Prompt / message / voice / reference / REA routes, no scene or duration cap, chunked render with resume.</td></tr>
+<tr><td>MCP tools</td><td>Grew from 8 to 19 in v5 (eyes, ears, brain, real sounds, roman Urdu) and to <b>23 in v6</b> (graphics keywords, Poly Haven, UniRig, Motion Director).</td></tr></table>
+<div class="card"><b>Free means free:</b> MIT-licensed code, license-audited voices, no account, no card, no watermark. After the first model download, rendering works offline.</div>
+
+<h2>2. Install in 3 steps</h2>
+<p><b>You need:</b> Node.js 20+, FFmpeg, about 1.5&nbsp;GB free disk. No GPU needed. (The optional robotic-fallback voices need Node 24+; everything else stays Node 20+.)</p>
+<h3>Step 1 — add the skill</h3><pre>npx skills add HUZ41F4M3M0N/openanimate</pre>
+<p>This auto-detects your installed AI tools. Manual alternative: copy the folder containing <code>SKILL.md</code> to <code>.claude/skills/openanimate/</code> (Claude Code) or <code>.agents/skills/openanimate/</code> (Codex, Cursor, Antigravity).</p>
+<h3>Step 2 — one-time setup</h3><pre>cd openanimate
+npm install
+node scripts/doctor.mjs</pre>
+<p>Doctor checks Node, FFmpeg, packages and disk, prints the library counts, and reports whether the optional REA / Sculta external tools are reachable. Fix anything it flags before rendering.</p>
+<h3>Step 3 — first render downloads</h3>
+<p>The first render downloads the free Kokoro voice model (~90&nbsp;MB) and headless Chrome if missing. Piper/Indic voices download on first use (~15–132&nbsp;MB each) into <code>~/.cache/openanimate/voices</code>. After that, everything runs offline (except first use of the optional REA/Sculta downloads).</p>
+
+<h2>3. Your first video</h2>
+<p>Easiest: just ask your AI tool.</p>
+<div class="card">“Use the openanimate skill to make a 40-second vertical animated explainer video about why sleep matters.”</div>
+<p>Or run the pipeline yourself with a plan JSON (examples are in <code>examples/</code>):</p>
+<pre>node scripts/make.mjs examples/explainer-openanimate.json --stills  # QA frames first
+node scripts/make.mjs examples/explainer-openanimate.json           # full render
+node scripts/qa.mjs openanimate-out/openanimate-animation-by-code.mp4</pre>
+<p>Output lands in <code>./openanimate-out/</code>. Always look at the stills first — one frame per scene — then render. A short video takes a few minutes on a normal computer; renders are CPU work, so longer videos take proportionally longer.</p>
+<h3>Browse anything</h3>
+<pre>node scripts/list.mjs templates urdu-kahani
+node scripts/list.mjs voices
+node scripts/list.mjs languages
+node scripts/list.mjs music calm
+node scripts/list.mjs sfx
+node scripts/list.mjs media-layouts</pre>
+
+<h2>4. Templates — 1,148 ready recipes</h2>
+<p>41 families × 28 moods: story/kahani, listicle, explainer, ads, news, motivational, educational, comedy, horror, romantic, sports, business, Urdu kahani, Urdu motivational, calm reminder, kids, quiz, facts, comparison, before/after, biography, history, science, tech review, finance tips, health tips, travel, food, gaming, movie review, book summary, quote, riddle, dialogue duo, interview, tutorial, myth-busting, countdown, ranking, timeline, case study.</p>
+<p>A template is a tested combination of character, background, design, theme, style, animations, voice character, tone, controls, accent and language, plus a scene structure (hook → … → CTA), narration guidance, and in v4 a fitting default music track with hook/badge/CTA sound cues. Honest note: recipes composed from the libraries, not 1,148 hand-drawn designs — the narration is still written by you or your AI.</p>
+<pre>node scripts/template.mjs urdu-kahani --topic "ایک چھوٹی چڑیا" --out plan.json
+node scripts/make.mjs plan.json   # after replacing the [placeholder] narration</pre>
+<p>Or set <code>"template": "listicle"</code> in a plan, or pass <code>--template listicle</code>. Precedence: scene &gt; plan &gt; template.</p>
+<img class="sheet" src="img/templates-sheet.jpg" alt="Templates sheet">
+
+<h2>5. Reels Designs — 1,120 short-form recipes</h2>
+<p>20 families × 56 variants: hook-heavy, listicle, story, facts, quiz, motivational, comedy, horror, educational, ads, news, Urdu, kids, sports, business, comparison, countdown, quote, tutorial, dialogue.</p>
+<p>Each preset really renders: a hook title card, one of 10 caption styles (karaoke highlight, pop-word, bold centre, bottom bar, typewriter, bounce, outline, shadow box, sticker, minimal lower), a layout, a progress indicator (bar, segments, dots, numbers, ring), number badges, a CTA end card (follow, comment-keyword, save, share, part-2, loop, question), a safe-zone profile (universal/TikTok/Reels/Shorts) and punch-in motion beats.</p>
+<pre>node scripts/make.mjs plan.json --reels-design listicle-viral</pre>
+<div class="card warn"><b>Honest:</b> these are design recipes. They do not promise views, reach or any algorithm result. Safe zones are conservative approximations, not official platform specifications.</div>
+<img class="sheet" src="img/reels-designs-sheet.jpg" alt="Reels designs sheet">
+
+<h2>6. The 7 animation categories — 1,000+ each</h2>
+<table><tr><th>Category</th><th>Count</th><th>What it controls</th><th>Plan field</th></tr>
+<tr><td>Characters</td><td>101,081</td><td>Who is on screen: 1,081 core cast + 100,000 humans (chapter 19), 7 poses, 5 expressions each</td><td><code>character</code></td></tr>
+<tr><td>Backgrounds</td><td>1,050</td><td>The scene behind everything</td><td><code>background</code></td></tr>
+<tr><td>Designs</td><td>1,050</td><td>Layout / composition of each scene</td><td><code>design</code></td></tr>
+<tr><td>Themes</td><td>1,050</td><td>Colours, gradient, caption colours (contrast-checked)</td><td><code>theme</code></td></tr>
+<tr><td>Styles</td><td>1,056</td><td>Drawing look: ink, paint, pixel, comic, cinematic…</td><td><code>style</code></td></tr>
+<tr><td>Shapes</td><td>1,051</td><td>Decorative vector elements</td><td><code>shapes</code></td></tr>
+<tr><td>Animations</td><td>1,063</td><td>Entrances, loops, text motion, transitions, camera, effects</td><td><code>animation</code></td></tr></table>
+<p>Mix freely per plan or per scene — design = layout, theme = colours, style = drawing look. Honest note: beyond the hand-built cores, families are parametric generated combinations, not thousands of individually hand-drawn illustrations. Captions stay readable in every combination.</p>
+
+<h2>7. Lip sync &amp; beak animation</h2>
+<p>On by default, the speaking character's mouth moves with the narration: <b>7 viseme shapes</b> (rest, slight, open, wide, round “O”, teeth, teeth-on-lip for F/V) driven by the <b>real audio energy</b> of the generated voice — pauses close the mouth, in every language — plus the letter being spoken (Latin, Urdu/Arabic script, Devanagari and kana are mapped; other scripts use energy-only shapes). Shapes are held at least 100&nbsp;ms so they do not flicker. In duo scenes only the speaker's mouth moves; the listener keeps the expression mouth.</p>
+<h3>Beaks, bills, snouts and jaws</h3>
+<p>Beak/bill/snout/frog/lips/fang characters animate too: the lower beak, bill or jaw separates by viseme — round vowels give a narrow tip-gap, teeth/F-V sounds give small chatter, wide sounds give the biggest gap with tongue — and everything closes in pauses.</p>
+<pre>{ "lipSync": false }        // per plan or per scene: opt out
+node scripts/make.mjs plan.json --no-lip-sync   // CLI opt-out (--lip-sync forces on)</pre>
+<div class="card warn"><b>Honest:</b> cartoon lip sync, not phoneme-perfect. Shapes follow energy + letters; it is charming and consistent, not frame-by-frame cartoon animation.</div>
+<img class="sheet" src="img/lip-sync-sheet.jpg" alt="Lip sync sheet">
+<img class="sheet" src="img/beak-lip-sync-sheet.jpg" alt="Beak lip sync sheet">
+
+<h2>8. Music &amp; sound effects — synthesized, copyright-safe</h2>
+<p><b>1,040 generated music loops</b> in 16 moods (happy, calm, motivational, horror, romantic, kids, news, ads, storybook, epic, funny, urdu-kahani, corporate, lofi, cinematic, mystery — signatures like <code>happy-pop</code>, <code>calm-piano</code>, <code>horror-dark</code>, <code>urdu-kahani</code>) and <b>1,188 synthesized sound effects</b> in 44 types (whoosh, pop, ding, success, boom, sparkle, applause, thunder, rain, birds, coin, heartbeat, riser, magic, powerup…). Everything is composed and rendered in code on demand and cached — no samples, no copyrighted tracks, free forever.</p>
+<p>Template plans already carry a fitting default track. The loop is seamless, fades in/out, and <b>ducks under the narration</b> automatically (sidechain), rising again in pauses; the final mix is limited to ≤ −1&nbsp;dBFS so the voice stays clear. Default music volume is 22 with strong ducking; SFX default to 50 — the voice always wins.</p>
+<pre>{ "music": "calm-piano", "musicVolume": 22 }   // plan or scene; "music": false opts out
+{ "sfx": [{ "id": "ding", "at": "word:3" }] }  // at: "start" | "end" | seconds | "word:n"
+node scripts/make.mjs plan.json --music happy-pop --no-sfx
+node scripts/list.mjs music calm
+node scripts/list.mjs sfx</pre>
+<p>Template/reels plans get default hook-whoosh / badge-pop / CTA-ding cues (<code>"sfx": false</code> opts out). CLI: <code>--music</code>, <code>--no-music</code>, <code>--music-volume</code>, <code>--sfx-volume</code>, <code>--no-sfx</code>.</p>
+<div class="card warn"><b>Honest:</b> synthesized loops and effects, not studio recordings or real songs. Variants are parametric (key/tempo/instrumentation/intensity; pitch/duration/intensity) and labelled as such. You may still add platform-licensed sounds when posting.</div>
+<img class="sheet" src="img/music-sfx-sheet.jpg" alt="Music and SFX sheet">
+
+<h2>9. Real photos &amp; video clips in scenes</h2>
+<p>Put your own media in any scene: a photo with Ken Burns zoom/pan, a timed slideshow, or a real video clip. Character, lip sync, captions, reels overlays and music all keep working over the media.</p>
+<pre>{ "photo": "shop.jpg" }                                  // Ken Burns motion
+{ "photos": ["a.jpg", "b.jpg", "c.jpg"] }                // slideshow, fade/slide/zoom
+{ "video": "clip.mp4", "mediaStart": 2, "mediaEnd": 9,
+  "mediaLoop": true, "mediaAudio": "keep" }             // clip sound, ducked under narration</pre>
+<p><b>800 media-layout presets</b> (<code>node scripts/list.mjs media-layouts</code>): placement background / card / inset / split-top / split-bottom / polaroid / circle / arch × 10 motions × 8 frames — signatures like <code>ken-burns-story</code>, <code>video-background</code>, <code>photo-card</code>, <code>polaroid-photo</code>, <code>split-character-photo</code>, <code>slideshow-fade</code>. Or set fields directly: <code>mediaLayout</code>, <code>mediaFit</code> (cover/contain/fill), <code>mediaPosition</code>, <code>mediaMotion</code>, <code>mediaOverlay</code> (dark/gradient/light readability scrim), <code>mediaCharacter</code>, <code>mediaCaption</code>. Plan fields are defaults for every scene; scene wins. CLI: <code>--photo</code>, <code>--video</code>, <code>--media-layout</code>.</p>
+<p>Local files (jpg/png/webp; mp4/webm/mov via FFmpeg) or http(s) URLs — remote media downloads once into a local cache, size/type validated. Missing or corrupt media is a clear error, never a silent broken render.</p>
+<div class="card warn"><b>Honest:</b> you are responsible for the rights to photos and clips you put in scenes. Large or long clips render slower (per-frame seek). The demo media in <code>demo/media-clips/</code> is synthetic, generated locally.</div>
+<img class="sheet" src="img/media-clips-sheet.jpg" alt="Media clips sheet">
+
+<h2>10. Voices — 252, voice quality &amp; pronunciation</h2>
+<h3>252 free local voices</h3>
+<p>54 Kokoro voices (Apache-2.0) + 2 original signature blends (Noor/Rayan) + 4 Urdu/Hindi signature presets + 138 license-audited Piper voices + 30 Indic/Turkish/Galician voices = <b>228 natural voices</b>, plus <b>24 robotic-fallback voices</b> (chapter 12). Only CC0 / public-domain / Unlicense / MIT / Apache-2.0 / CC&nbsp;BY natural voices are included; non-commercial, ShareAlike and unclear-license models were excluded after audit. Pick per plan or per scene with <code>"voice": "&lt;id&gt;"</code>; browse with <code>node scripts/list.mjs voices</code> — every voice carries an honest quality tier (<code>studio</code> / <code>good</code> / <code>basic</code> / <code>robotic</code>), and defaults use the best tier available.</p>
+<h3>Characters, tones, controls</h3>
+<ul>
+<li><b>1,216 voice characters</b> — original presets over the base voices (pitch + speed + formant + EQ + effects): narrator, cartoon, robot, monster, mascot, hero, ads, Urdu, pirate, wizard, news, whisper, trailer… Set <code>"voiceCharacter"</code>, or <code>"voiceCast": true</code> to auto-cast visual characters. Parametric presets, not 1,216 real people.</li>
+<li><b>1,144 tones</b> — a feeling layer on any voice (happy, sad, excited, dramatic, whisper, epic, horror, motivational…) with real pause shaping at punctuation, Urdu punctuation included. Prosody/effects presets: sad slows and softens, it does not cry.</li>
+<li><b>1,096 controls + direct numbers</b> — named mixes (<code>cinema</code>, <code>asmr</code>, <code>tiktok-loud</code>, <code>phone-call</code>…) plus direct <code>volume</code> 0–100, <code>speed</code> 0.5–2.0, <code>pitch</code> −12…+12, <code>echo</code>/<code>reverb</code> 0–100, in the plan, per scene, or via CLI flags.</li></ul>
+<h3>Voice quality &amp; the video mix</h3>
+<p>Every narration chunk passes one clean speech master: soxr resample to 48&nbsp;kHz, gentle high-pass/de-ess/presence, soft compression, measured linear gain to a consistent loudness (loudnorm is only a meter, never a dynamic processor — no pumping), and a true-peak limiter. The correction is <b>adaptive per chunk</b>: the raw spectrum is measured, so dark/boxy voices (for example Urdu Fasih) get stronger box-cut, presence, air and a parallel-clarity blend than bright voices — neither stays packed-in nor turns harsh.</p>
+<p>The final mix opens the mono voice with a <b>phone-safe natural voice space</b> by default (<code>"voiceSpace": "natural"</code>; <code>"studio"</code> and <code>"wide"</code> are opt-in, mono-compatible so nothing cancels on a phone speaker). <b>Clean-voice default:</b> templates no longer auto-stack announcer/dramatic/cinema shaping on clean narration, and an explicit plan <code>voice</code> gets no template character/accent shaping — dramatic shaping is opt-in via explicit <code>tone</code>/<code>controls</code>. Music defaults to volume 22 with stronger ducking, SFX to 50, and shaping layers no longer stack without limit.</p>
+<div class="card warn"><b>Honest:</b> free local TTS still will not equal paid studio voices (for example ElevenLabs). Kokoro studio-tier voices come closest; Piper quality varies by voice; de-boxing opens the sound but cannot add a true studio room to small-model sources. The robotic fallback stays robotic by design.</div>
+<h3>Urdu/Hindi pronunciation dictionary</h3>
+<p>Known Urdu/Hindi words are respelled for the voice engine only (tashkeel/dictionary) — <b>captions keep your original text</b>. For example السلام علیکم is spoken in full, and حذیفہ، شکریہ، صاف and Hindi नमस्ते get explicit forms, with stronger per-voice overrides for weaker models (Urdu female Aegis, Hindi female). The dictionary is user-extensible: edit <code>scripts/lib/pronunciation-dictionary.json</code>, merge your own file with <code>OPENANIMATE_PRONUNCIATION_DICT</code>, or disable with <code>OPENANIMATE_PRONUNCIATION=off</code>.</p>
+<div class="card warn"><b>Honest:</b> unseen words can still be mispronounced by the free voices. The A/B samples in <code>demo/pronunciation/</code> need a human ear-check — no local speech recognition is bundled to verify them automatically.</div>
+
+<h2>11. Accents — 2,440 presets, 80 families</h2>
+<p>Built only from accents actually present in the voice registry, each with 12 delivery styles (news, story, teacher, ads, friendly, formal, energetic, calm, documentary, podcast, greeting, kids-story), plus 12 clearly-labelled robotic-fallback families. Signature ids you can type directly:</p>
+<p><code>american</code> · <code>british</code> · <code>scottish</code> · <code>irish</code> · <code>australian</code> · <code>canadian</code> · <code>south-african</code> · <code>new-york</code> · <code>southern-us</code> · <code>northern-irish</code> · <code>welsh-english</code> · <code>new-zealand</code> · <code>icelandic</code> · <code>pakistani-urdu</code> · <code>urdu-news</code> · <code>indian-english</code> · <code>hindi-native</code> · <code>japanese-native</code> · <code>german-accent</code> · <code>french-accent</code> · <code>spanish-accent</code> · <code>arabic-accent</code> · <code>persian</code> …</p>
+<div class="card warn"><b>Still missing, honestly:</b> Texan and Cockney — no documented license-safe speaker was found, so they are not faked with effects. Southern US means NC/Alabama/Tennessee speakers, not Texas.</div>
+
+<h2>12. Languages — 62 = 50 native + 12 robotic fallback</h2>
+<p>Never “62 native”: <b>50 languages speak native text</b> in their own script, with correct-direction captions (RTL for Urdu, Arabic, Persian), and <b>12 more speak through a robotic fallback</b> — 2,080 language presets in total.</p>
+<ul>
+<li><b>Urdu</b> — Fasih (male) and Aegis (female) speak real Urdu script. <code>"language": "ur"</code> or preset <code>urdu-female</code>.</li>
+<li><b>Hindi</b> — Devanagari, female + male (<code>hindi</code>, <code>hindi-male</code>). Write numbers as Hindi words. Roman Hindi/Hinglish input is converted to Devanagari by the v6 bridge (chapter 19).</li>
+<li><b>Japanese</b> — kana/kanji with dictionary readings (<code>japanese</code>, <code>japanese-male</code>). Pitch accent is flat/approximate.</li>
+<li><b>New in v4: Icelandic</b> — Búi, Salka, Steinn and Ugla (Talrómur, CC BY 4.0) join the native list.</li>
+<li>Plus Bengali, Tamil, Turkish (9 voices), Marathi, Gujarati, Punjabi, Malayalam, Kannada, Odia, Assamese, Galician, English, Spanish, German, French, Dutch, Portuguese, Italian, Polish, Ukrainian, Russian, Arabic, Persian, Chinese and more.</li></ul>
+<h3>The robotic fallback (12 languages, 24 voices)</h3>
+<p>Indonesian, Korean, Thai, Malay, Sindhi, Sinhala, Swahili, Amharic, Catalan, Irish, Hebrew and Kurdish (Kurmanji) have no license-safe natural voice in two audits — so instead of silence they speak native text through eSpeak NG formant synthesis, two variants each. Every voice, preset and language is labelled <code>quality: "robotic-fallback"</code> and the build warns when one is chosen, so they are never mistaken for real speakers. Intelligibility varies: Thai phonemes are rough, unvocalized Hebrew comes out consonant-heavy. The synthesizer is an optional GPL-3.0-or-later npm component, never bundled into this MIT repo, and needs Node 24+ (older Node gets a clear error only if a robotic voice is used).</p>
+<div class="card warn"><b>Still not supported:</b> Filipino, Pashto, Hausa and Yoruba — no natural voice and no eSpeak voice either. Nothing is faked to fill the list; the audits are in <code>demo/languages-missing/audit.md</code> and <code>demo/zubaanen-accents-2/audit.md</code>.</div>
+<p>Set <code>"language": "ur"</code> per plan/scene, a preset id, or <code>"auto"</code> to detect the script (Latin-script detection is heuristic — set the code explicitly when you can).</p>
+<img class="sheet" src="img/espeak-robotic-sheet.jpg" alt="Robotic fallback sheet">
+
+<h2>13. Built-in editing — 11 ops, incremental render</h2>
+<p>Edit a finished video without re-rendering everything. The plan is the project; an edit is a list of ops applied to it. Each scene's narration audio and silent video segment are cached by content hash, so only changed scenes re-synthesize and re-render — unchanged scenes are reused byte-for-byte.</p>
+<pre># First run through the editing cache (populates it):
+node scripts/edit.mjs plan.json
+# Then edits are fast — only what changed re-renders:
+node scripts/edit.mjs plan.json --set 2.headline="New headline" --set 2.character=hoot
+node scripts/edit.mjs plan.json --move 3:1 --trim 0.5:12
+node scripts/edit.mjs plan.json --ops ops.json --plan-out edited.json</pre>
+<p>The 11 ops (scene numbers are 1-based): <code>set-scene</code>, <code>set-plan</code>, <code>move</code>, <code>reorder</code>, <code>remove</code>, <code>duplicate</code>, <code>insert</code>, <code>split</code>, <code>merge</code>, <code>hold</code> (seconds held after narration), <code>trim</code> (final video start/end). MCP: <code>openanimate_edit_video</code>. Measured on the demo: a 4-scene first render is 489 frames; a cached re-render is 0 frames (~5s); a one-scene text edit re-renders 123/489 frames.</p>
+<div class="card warn"><b>Honest:</b> renders done through <code>make.mjs</code> do not populate the editing cache — run the plan through <code>edit.mjs</code> once first. Music/SFX changes only remix audio; a global theme/style change re-renders every scene; moving a scene re-renders it (progress bar/badges depend on position); trim re-encodes the final mix for a frame-accurate cut. Cache: <code>~/.cache/openanimate/editing</code>.</div>
+<img class="sheet" src="img/editing-sheet.jpg" alt="Editing sheet">
+
+<h2>14. Reverse engineering + official REA</h2>
+<h3>Reference style → original video</h3>
+<p>Give OpenAnimate a reference video or image and it measures the <b>structure and style only</b> — scene count, durations and pacing, dominant colour palette, brightness/saturation, caption-region text band, subject placement, audio energy/silence — then maps those measurements to the closest OpenAnimate presets (template, reels design, theme, caption/hook style, layout, music) with a confidence and a plain reason for each, and scaffolds an <b>original</b> plan for your own topic in that style.</p>
+<pre>node scripts/reverse.mjs reference.mp4 --topic "watering houseplants"
+# writes openanimate-out/reverse-reference/{analysis.json,report.md,plan.json}
+node scripts/make.mjs openanimate-out/reverse-reference/plan.json</pre>
+<div class="card warn"><b>Guardrail:</b> no frames, audio, exact text, characters or logos are extracted or copied from the reference — style/structure inspiration only, and the generated video is original work with your own words. <b>Honest limits:</b> measurement heuristics, not understanding. Narration text is NOT extracted (no local speech-to-text is bundled), exact fonts/brands/characters cannot be identified, and palette/scene/caption detection is approximate on busy footage. A style approximation, not a clone.</div>
+<h3>Official REA linked (Reverse Engineer Anything)</h3>
+<p><b>REA</b> (github.com/morluto/rea, MIT, npm <code>rea-agents</code>) is the official reverse-engineering tool for apps, games, websites and binaries. OpenAnimate links it as an <b>external free tool</b> (<code>npx -y rea-agents</code>; first run downloads it; <code>OPENANIMATE_REA_BIN</code> for a local binary) and turns its evidence into an original explainer video: the question, what REA measured, how it fits together, honest limits, build your own.</p>
+<pre>node scripts/rea.mjs path/to/app-or-video --question "how does X work?"
+node scripts/generate.mjs --rea reference.mp4 --question "how is it structured?"
+{ "rea": { "target": "path", "question": "...", "kind": "auto" } }   // plan or scene field</pre>
+<p>MCP: <code>openanimate_rea</code> (no args = engine check). Doctor reports REA availability.</p>
+<div class="card warn"><b>Lawful use only:</b> analyze software you own or are authorized to examine (research, education, interoperability, preservation). Never copy copyrighted assets, code, exact text, characters or logos into videos. <b>Honest limits:</b> JS/Electron app folders and ASAR analyze with no extra providers; native decompilation needs a provider (Ghidra free, Hopper/IDA/JEB commercial) — OpenAnimate installs none of them. REA cannot analyze video content, so a reference-video target combines real REA byte-entropy evidence with OpenAnimate's own video reverse, labelled as such in every report.</div>
+<img class="sheet" src="img/reverse-sheet.jpg" alt="Reverse engineering sheet">
+<img class="sheet" src="img/rea-sheet.jpg" alt="REA sheet">
+
+<h2>15. Official Sculta 3D — external tool only (GPL-3.0)</h2>
+<p>The original <b>Sculta</b> (github.com/wrong-nebula/sculta) is a pure-Rust headless 3D modeling engine for AI agents: real booleans and B-rep modeling, watertight meshes, GLB/STEP export and studio renders, driven by Sculta-Pipe code. OpenAnimate links to it with the <code>"sculta3d"</code> scene field (plan level = default, scene wins):</p>
+<pre>{ "narration": "...", "sculta3d": { "example": "rocket" } }
+{ "narration": "...",
+  "sculta3d": { "script": "mug = cyl(0.45, 0.9, segs=48) | shell(0.06)" } }
+{ "narration": "...", "sculta3d": { "scriptFile": "part.sculta",
+    "animation": "views", "views": ["iso", "front", "right", "top"],
+    "placement": "card" } }</pre>
+<p>Examples: <code>flange</code> (boolean bolt holes), <code>mug</code> (shell + torus handle), <code>rocket</code>, <code>trophy</code> (revolved profile). Animation: <code>views</code> (crossfade studio views with slow zoom), <code>kenburns</code>, <code>none</code>. CLI: <code>--sculta3d rocket</code>. MCP: <code>openanimate_sculta3d</code> (example/script/scriptFile → MP4 + GLB + view PNGs + scene snippet).</p>
+<div class="card"><b>License:</b> original Sculta is <b>GPL-3.0-or-later</b>; OpenAnimate is MIT, so Sculta is invoked as an <b>external tool only — never bundled or copied into OpenAnimate</b>. It runs free via <code>npx -y sculta-3d</code> (first run downloads the npm package, internet once), or set <code>OPENANIMATE_SCULTA3D_BIN</code> to a local binary for offline use. Models you create (GLB/PNG/video) are yours; Sculta itself stays GPL. Renders are hash-cached, then ride the normal media path — captions, character, lip sync, music and editing keep working. If the engine cannot run, <code>sculta3d</code> scenes fail with a clear install error; renders are never faked.</div>
+<div class="card warn"><b>Honest limits:</b> Sculta renders studio stills (light background, small view label, no alpha) — no true turntable video, so motion is view crossfades + Ken Burns zoom; first run needs internet for the npm download.</div>
+<p class="small">Note: the separate <code>"sculta"</code> field is OpenAnimate's own small local 3D editor companion (primitives + sculpt brushes, presets like <code>robot-head</code>, turntable/bounce/spin) — a lightweight shaded-object renderer, not Blender and not the official Sculta engine. Use <code>"sculta3d"</code> for the original.</p>
+<img class="sheet" src="img/sculta-original-sheet.jpg" alt="Official Sculta sheet">
+
+<h2>16. Unlimited generation — five ways in, no cap</h2>
+<p>One command, five routes — and <b>no length limit in code</b>:</p>
+<pre># Prompt: topic -> auto script, any length
+node scripts/generate.mjs --prompt "saving money habits" --duration 60
+node scripts/generate.mjs --prompt "history of trains" --long        # ~3 min
+node scripts/generate.mjs --prompt "your topic" --scenes 500         # works
+node scripts/generate.mjs --prompt "محنت کی کہانی" --language ur
+
+# Message: your exact words become the narration
+node scripts/generate.mjs --message "Assalamualaikum doston. Aaj ki baat..."
+node scripts/generate.mjs --message-file message.txt
+
+# Voice: your recording is the narration (split on pauses)
+node scripts/generate.mjs --voice my-recording.wav --transcript words.txt
+
+# Reference: original video in a reference's measured style
+node scripts/generate.mjs --reference ref.mp4 --topic "growing tomatoes"
+
+# REA: evidence about an app/binary -> original explainer
+node scripts/generate.mjs --rea reference.mp4 --question "how is it structured?"
+
+# Layer real media on any route
+node scripts/generate.mjs --prompt "my shop tour" --photo shop.jpg</pre>
+<p>The prompt route writes an original script structure (hook → points/examples/twists in chapters → lesson → CTA) scaled to the requested duration/scene count, and auto-picks template, reels design, character and music deterministically (<code>--seed</code> changes the picks; same seed + prompt = same picks). The message route splits your words into scenes without rewriting their meaning. The voice route splits your recording on pauses, masters each segment, and uses your actual voice with lip sync from voice energy and music ducked underneath. Long videos render in chunks with a <b>resume manifest</b>: interrupt a render, rerun the same command, and finished chunks are skipped. MCP: <code>openanimate_generate_video</code>.</p>
+<div class="card warn"><b>Honest:</b> “unlimited” means no fixed scene/duration cap — practical limits are disk space and render time (a 10-minute video takes roughly 10× a 1-minute render; <code>--fps 12</code> speeds long renders with slightly less smooth motion). Output is OpenAnimate-style animation, <b>not photoreal AI video</b>. Prompt narration is original scaffold text about your topic — edit any scene in the plan (<code>--plan-out</code>) for your exact script. The voice route without <code>--transcript</code> shows headline-only captions: speech is not transcribed or faked.</div>
+<img class="sheet" src="img/generate-sheet.jpg" alt="Generate sheet">
+
+<h2>17. MCP Version — 23 tools</h2>
+<p>OpenAnimate also runs as a local MCP server, so AI tools call it directly instead of shelling out to scripts. Free, no API keys, no hosting — it runs on your computer over stdio.</p>
+<table><tr><th>Tool</th><th>What it does</th></tr>
+<tr><td><code>openanimate_list_categories</code></td><td>Counts + families for all 19 libraries (20,983 presets)</td></tr>
+<tr><td><code>openanimate_search_presets</code></td><td>Search a category, paged small results</td></tr>
+<tr><td><code>openanimate_get_preset</code></td><td>Full details of one preset</td></tr>
+<tr><td><code>openanimate_scaffold_plan</code></td><td>Template + topic → starter plan</td></tr>
+<tr><td><code>openanimate_validate_plan</code></td><td>Check a plan before rendering</td></tr>
+<tr><td><code>openanimate_create_video</code></td><td>Render the MP4 + captions, with progress</td></tr>
+<tr><td><code>openanimate_text_to_speech</code></td><td>Speech to a local .wav (252 voices, 62 languages)</td></tr>
+<tr><td><code>openanimate_edit_video</code></td><td>11 edit ops, incremental re-render</td></tr>
+<tr><td><code>openanimate_reverse_engineer</code></td><td>Reference style/structure → original plan</td></tr>
+<tr><td><code>openanimate_sculta</code></td><td>Local 3D companion preset/recipe → looping clip + scene snippet</td></tr>
+<tr><td><code>openanimate_sculta3d</code></td><td>Official Sculta example/script → GLB + studio-views clip + scene snippet</td></tr>
+<tr><td><code>openanimate_generate_video</code></td><td>Prompt/message/voice/reference/REA → unlimited-length video</td></tr>
+<tr><td><code>openanimate_rea</code></td><td>Official REA evidence → original explainer plan</td></tr>
+<tr><td><code>openanimate_eyes</code></td><td>See a video frame by frame: every-frame scan + keyframe contact sheets</td></tr>
+<tr><td><code>openanimate_ears</code></td><td>Hear speech: Urdu/Hindi/English transcript + word timestamps + SRT/VTT</td></tr>
+<tr><td><code>openanimate_brain</code></td><td>Offline topic → scene-plan draft (external model)</td></tr>
+<tr><td><code>openanimate_real_sounds</code></td><td>Wikimedia Commons CC0/public-domain real sounds</td></tr>
+<tr><td><code>openanimate_roman_urdu</code></td><td>Roman Urdu/Hindi ↔ native script bridge</td></tr>
+<tr><td><code>openanimate_graphics_keywords</code></td><td>35 graphics-effects keywords, paired with exact targets (v6)</td></tr>
+<tr><td><code>openanimate_polyhaven</code></td><td>Poly Haven CC0 textures/models/HDRIs on demand (v6)</td></tr>
+<tr><td><code>openanimate_unirig</code></td><td>UniRig auto-rigging recipe/check — external GPU/Colab (v6)</td></tr>
+<tr><td><code>openanimate_motion_director</code></td><td>Shot plan / audit / cue sheet / checklist (v6)</td></tr>
+<tr><td><code>openanimate_doctor</code></td><td>Health check</td></tr></table>
+<h3>Setup</h3>
+<ol><li><code>npm install</code> once in the OpenAnimate folder.</li>
+<li>Check it starts: <code>node mcp/server.mjs</code> (one ready line, then it waits — Ctrl+C to stop).</li>
+<li>Add the config for your tool below, replacing <code>/path/to/openanimate</code> with your real path. Restart the tool and ask: <i>“Use openanimate to make a short Urdu story video about a small bird.”</i></li></ol>
+<p><b>Claude Code</b> (<code>.mcp.json</code>), <b>Cursor</b> (<code>.cursor/mcp.json</code>), <b>Claude Desktop</b> (<code>claude_desktop_config.json</code>), <b>Antigravity</b> (<code>mcp_config.json</code>):</p>
+<pre>{
+  "mcpServers": {
+    "openanimate": {
+      "command": "node",
+      "args": ["/path/to/openanimate/mcp/server.mjs"]
+    }
+  }
+}</pre>
+<p><b>VS Code</b> (<code>.vscode/mcp.json</code> — note <code>servers</code>, not <code>mcpServers</code>):</p>
+<pre>{
+  "servers": {
+    "openanimate": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/path/to/openanimate/mcp/server.mjs"]
+    }
+  }
+}</pre>
+<p><b>Codex</b> (<code>~/.codex/config.toml</code>):</p>
+<pre>[mcp_servers.openanimate]
+command = "node"
+args = ["/path/to/openanimate/mcp/server.mjs"]</pre>
+<div class="card warn">Renders take minutes, so give your MCP client a generous tool timeout (some default to 60 seconds). Full beginner steps: <code>mcp/README.md</code>.</div>
+
+<h2>18. Eyes, Ears, Mouth + 10 connected steps (new in v5)</h2>
+<h3>Eyes — seeing video frame by frame</h3>
+<p><code>node scripts/eyes.mjs video.mp4</code> scans every frame (scene cuts, black/freeze/flash, caption changes), picks keyframes with contact sheets, and can ask a local vision model (MiniCPM-V, Apache-2.0, external download ~1.6 GB, never bundled) what the frames show. Model output is labelled AI-guess. Host mode needs no download: sheets + a prompt for your AI tool. Honest limit: every frame gets fast deterministic checks; AI understanding runs on keyframes, and Urdu Nastaliq reading is unverified.</p>
+<h3>Ears — hearing speech</h3>
+<p><code>node scripts/ears.mjs audio-or-video --language ur|hi|en</code> uses whisper.cpp (MIT, external) + Silero VAD for transcript, SRT/VTT captions and word timestamps. Voice-route videos auto-caption when Ears is installed. Honest limit: Urdu/Hindi transcription is draft quality — names and greetings can be wrong; check before publishing. No Roman Urdu transcript.</p>
+<h3>Mouth — signature voices + phoneme lip sync</h3>
+<p>Two original signature voices, <b>Noor</b> (female) and <b>Rayan</b> (male), are Kokoro style blends — same identity in every video, no cloning. Lip sync now uses measured phoneme durations where available (M/B/P closures, W/U rounding). In v6 Noor/Rayan also speak Urdu and Hindi as frozen signature presets (chapter 19). Honest limit: the Urdu Fasih/Aegis licence chain is flagged unresolved in <code>demo/mouth/audit.md</code> — do not call them clean MIT bundle material.</p>
+<h3>The 10 connected steps</h3>
+<table><tr><th>Step</th><th>What it does</th></tr>
+<tr><td>1. Real sounds</td><td>Wikimedia Commons CC0/public-domain only, licence-checked per file, cached with credits, synth fallback offline.</td></tr>
+<tr><td>2. Brain</td><td>node-llama-cpp + Qwen3-4B (Apache-2.0, external ~2.5 GB): topic → hook/script/scene-plan JSON, offline. Honest limit: slow on CPU.</td></tr>
+<tr><td>3. Roman Urdu + Hindi</td><td>Roman Urdu ↔ Urdu script and Roman Hindi ↔ Devanagari bridge (equal importance, chapter 19) + translation tools. Honest limit: translation model is gated/login-only, so translation is partial; no account is created for you.</td></tr>
+<tr><td>4. Karaoke captions</td><td>Word-timed ASS/libass captions (<code>captionStyle:"karaoke-ass"</code>), Nastaliq font path included.</td></tr>
+<tr><td>5. Anime.js</td><td>Seekable deterministic motion timelines (MIT).</td></tr>
+<tr><td>6. Render speed</td><td>Parallel frame-chunk rendering; needs enough RAM, single-worker fallback.</td></tr>
+<tr><td>7. Icons/fonts/avatars</td><td>Tabler icons (MIT), Fontsource OFL fonts incl. Nastaliq + Devanagari, DiceBear CC0 styles only.</td></tr>
+<tr><td>8. Charts/diagrams/code</td><td>ECharts, Mermaid and Shiki Magic Move scenes.</td></tr>
+<tr><td>9. Real 3D</td><td>Three.js low-poly 3D scenes. Honest limit: Kenney assets are not bundled (site blocked download); shapes are original.</td></tr>
+<tr><td>10. Install/publish</td><td>One-line skills install, MCP registry metadata prepared (not submitted), visual QA gate, YouTube upload opt-in with your own OAuth and confirm-before-publish. Your account is never connected automatically.</td></tr></table>
+<p>MCP reached <b>19 tools</b> in v5 and <b>23 tools</b> in v6 (chapter 17). Full licences: <code>THIRD_PARTY_LICENSES.md</code>.</p>
+
+
+<h2>19. What is new in v6</h2>
+<h3>Urdu + Hindi — equal importance</h3>
+<p><b>Roman input:</b> write Roman Urdu <i>or</i> Roman Hindi/Hinglish and OpenAnimate converts it to native script (Urdu Nastaliq / Devanagari), so native voices speak it and captions show native script. A 604-word shared-Hindustani dictionary plus phonetic rules (original, draft-labelled, unknown words reported) auto-detects Urdu vs Hindi — purely shared sentences are flagged ambiguous, never guessed; force with <code>--lang ur|hi</code>. The generate message route auto-converts Roman text and picks the native voice.</p>
+<pre>node scripts/roman-hindustani.mjs "assalamualaikum doston, aaj ki kahani"
+node scripts/roman-hindustani.mjs "namaste doston, aaj ki kahani" --lang hi</pre>
+<p><b>Signature voices in both languages:</b> <code>signature-ur-female</code> “Noor Urdu”, <code>signature-ur-male</code> “Rayan Urdu”, <code>signature-hi-female</code> “Noor Hindi”, <code>signature-hi-male</code> “Rayan Hindi” — the same Noor/Rayan identity as the English blends. Honest limit: no licence-clean Urdu/Hindi model exposes style vectors to blend, so these are <b>frozen signature presets</b> (fixed base voice + fixed pitch/speed/EQ/formant recipe), not a new trained voice, not a clone, and not literally the same speaker across languages.</p>
+<p><b>Ears accuracy:</b> a native-script bias prompt (names/greetings/common words) plus a conservative correction dictionary for known error patterns improve Urdu and Hindi equally; low-confidence words are flagged, raw text + corrections are kept in JSON, and a Roman draft is written to <code>transcript-roman.txt</code>. Urdu/Hindi use the larger turbo model by default when downloaded. Honest limit: transcription is still <b>draft quality</b> — correct it before publishing captions.</p>
+<p><b>Captions in both scripts:</b> karaoke ASS captions use Noto Nastaliq Urdu (RTL) for Urdu and Noto Sans Devanagari for Hindi; burned HTML captions always use the bundled OFL Nastaliq/Devanagari fonts, auto-loaded whenever a plan contains Urdu/Hindi text. Caption cards are width-aware (Urdu ≤26 chars, Hindi ≤30) and break on Urdu/Hindi punctuation.</p>
+
+<h3>6 faceless short formats</h3>
+<p>Six original niches with beat structures — <code>what-if-science</code>, <code>mystery-file</code>, <code>survival-steps</code>, <code>history-atlas</code>, <code>true-story-comedy</code>, <code>inside-explainer</code> — with script discipline (flowing spoken lines, one scene = one 1.5–3.5s cut, hook → escalation → myth/surprise → twist → loop ending, facts checked with <code>plan.sources</code>), a frame-QA checklist, and a publish pack (title/caption/hashtags/cover scene).</p>
+<pre>node scripts/faceless.mjs list
+node scripts/faceless.mjs scaffold "why the sky is blue"
+node scripts/faceless.mjs audit plan.json
+node scripts/faceless.mjs pack plan.json</pre>
+<div class="card warn"><b>Honest:</b> scaffold narration is placeholders to write from checked facts — never invented facts, never another creator's script or style, and no views/reach promise.</div>
+<img class="sheet" src="../demo/faceless/faceless-sheet.png" alt="Faceless formats sheet">
+
+<h3>100,000 human characters — 101,081 total</h3>
+<p><b>OpenAnimate World humans:</b> 100,000 original parametric cartoon humans, <code>human-0001</code>…<code>human-100000</code>, each with a unique name and unique trait combination (the first 10,000 are frozen from earlier steps), in three style families: flat-journey, big-eye and dark-story. Ages child/young/adult/elder; varied skin, face, hair (including hijab/turban), eyes, brows, nose, facial hair, glasses, accessories, outfits (including kurta, sari, shalwar, sherwani), professions with props, patterns, bottom/shoe styles, freckles, dimples, mole and lashes. Same ID = same person forever. Use any id as a scene <code>"character"</code> — poses, expressions and lip sync included.</p>
+<pre>node scripts/humans.mjs count
+node scripts/humans.mjs search "elder woman hijab teacher"
+node scripts/humans.mjs get human-04242</pre>
+<div class="card warn"><b>Honest:</b> system-generated parametric combinations, not 100,000 hand-drawn people and not photo-real; some may look like cousins. The catalog is generated in code on demand — no large JSON ships with the install — and trait search uses a lazily built index (milliseconds over 100,000 rows after first build).</div>
+<img class="sheet" src="../demo/human-world/humans-showcase-sheet.png" alt="Human characters showcase">
+
+<h3>Graphics keywords (35) + Poly Haven CC0 textures</h3>
+<p><b>35 original graphics-effects keywords</b> (interior-mapping, instancing-variation, volumetrics, ambient-occlusion, rim-light, subsurface, depth-fog, bloom, film-grain, …). Rule: every keyword pairs with the exact detail it changes — <code>{keyword:"interior-mapping", target:"tavern windows"}</code>; vague “more realistic” alone fails the audit. Nine are implemented in the Three.js renderer today (interior-mapping, instancing-variation, volumetrics, depth-fog, ambient-occlusion, rim-light, particle-dust, subsurface, normal-detail); the rest are prompt/audit vocabulary until implemented.</p>
+<pre>node scripts/graphics.mjs list
+node scripts/graphics.mjs audit plan.json
+{ "graphics": [{ "keyword": "rim-light", "target": "hero character" }] }</pre>
+<p><b>Poly Haven</b> (all assets CC0 — commercial use, no attribution required; credits recorded anyway): search/download textures, models and HDRIs on demand into a local cache, never bundled, so the install stays light. Use a texture as <code>three:{shape:"house", texture:"dark_brick_wall"}</code>. Not downloaded or offline = original flat colours fallback, never a fake texture.</p>
+<pre>node scripts/polyhaven.mjs --search "brick wall"
+node scripts/polyhaven.mjs --download "brick wall"</pre>
+
+<h3>UniRig auto-rigging — external link (MIT)</h3>
+<p><b>UniRig</b> (github.com/VAST-AI-Research/UniRig, code MIT) predicts a skeleton for any 3D mesh (.obj/.fbx/.glb/.vrm) and skins it, outputting a rigged <code>.glb</code>. Like official Sculta/REA it is <b>linked, never bundled</b>: it needs an <b>NVIDIA CUDA GPU with ≥8&nbsp;GB VRAM</b>, so OpenAnimate stays light and CPU-friendly. No GPU? Use a <b>free Google Colab T4</b> with the one-cell recipe / ready notebook in the repo (<code>demo/unirig/</code>) — proven live: a giraffe mesh rigged in ~6 minutes.</p>
+<pre>node scripts/unirig.mjs --check
+node scripts/unirig.mjs --recipe
+node scripts/unirig.mjs --notebook unirig.ipynb</pre>
+<div class="card warn"><b>Honest limits:</b> skeleton quality varies — eyeball the bones before trusting the skin. Colab deletes files on runtime reset, so download the result and save the notebook in Drive. <b>Rigged .glb playback inside OpenAnimate is not built yet</b> (3D today is Three.js shapes + Poly Haven textures; glTF import + bone animation is the next step) — meanwhile the rigged file plays in Blender, three.js or any glTF viewer.</div>
+
+<h3>Motion Director</h3>
+<p>A director/audit layer so scenes move alive instead of machine-flat. <b>Shot plan first</b> — one line per beat: movement | light | camera | sound, beats landing on stressed narration words — then audit, cue sheet and delivery checklist. Render it with <code>"director": true</code> on the plan or a scene: <b>anticipation</b> crouch, arc travel, landing squash/settle, <b>follow-through</b> (a ribbon lagging the leader), a soft tinted shadow that agrees with the key light, <b>parallax</b> background/foreground (foreground blurred), one slow push-in, and idle breathing. Seven easing tokens + substepped springs, follow-the-leader trail chains, and a stressed-word <b>cue sheet</b> whose <code>word:n</code> SFX cues the mixer resolves from real TTS timings.</p>
+<pre>node scripts/motion-director.mjs plan plan.json
+node scripts/motion-director.mjs audit plan.json
+node scripts/motion-director.mjs cues plan.json
+{ "director": true, "move": "jump", "camera": { "moves": ["push-in"] } }</pre>
+<div class="card warn"><b>Honest limits:</b> the audit is heuristic over declared plan fields — it cannot see pixels, so pair it with Eyes QA on the busiest frames. Renderer effects are stylised 2D, not physics. Old plans without <code>director</code> render exactly as before.</div>
+
+<h2>20. Honest limits</h2>
+<ul>
+<li>Presets are recipes over shared systems — templates, reels designs, voice characters, tones, accents, music/SFX variants and media layouts are parametric combinations, not thousands of hand-made originals.</li>
+<li>No virality or income promise anywhere. Reels safe zones are approximations.</li>
+<li>62 languages = 50 native + 12 robotic fallback, never “62 native”. Filipino, Pashto, Hausa and Yoruba are unsupported; Texan and Cockney accents are missing. Nothing is faked to fill a list.</li>
+<li>Robotic voices are formant synthesis — intelligible to varying degrees, clearly not a natural speaker — and need Node 24+ plus the optional GPL component.</li>
+<li>Free local TTS will not equal paid studio voices. Unseen Urdu/Hindi words can still be mispronounced; pronunciation samples need a human ear-check.</li>
+<li>Lip sync is cartoon-style (energy + letters), not phoneme-perfect; characters are flat code-drawn SVG mascots, not frame-by-frame cartoon animation.</li>
+<li>Music and SFX are synthesized, not studio recordings or real songs.</li>
+<li>Real media: you are responsible for the rights to photos/clips you use; large/long clips render slower.</li>
+<li>Reverse engineering measures structure/style only — no narration text, frames, audio, characters or logos are extracted; it is a style approximation, not a clone. REA cannot analyze video content and installs no decompilation providers.</li>
+<li>Official Sculta is an external GPL-3.0 tool (studio stills, no true turntable video); first REA/Sculta use needs internet for the download.</li>
+<li>“Unlimited” generation has no code cap, but disk and render time are real; output is not photoreal AI video, and voice-route captions need your transcript.</li>
+<li>First use needs internet for model downloads; renders take minutes of CPU. Caption word timing is interpolated from measured speech, not forced alignment.</li>
+<li>Eyes/Ears/Brain models are external downloads; Brain is slow on CPU, Urdu speech-to-text is draft quality, Roman Urdu translation is partial (gated model), Kenney 3D assets are not bundled, Urdu/Hindi signature voices are frozen presets (not style blends), and the Urdu Fasih/Aegis licence chain is flagged unresolved.</li>
+<li>Indic languages: write numbers as words; digits and Latin words inside Indic text are dropped. Roman Urdu/Hindi input is converted by the v6 bridge, but it is dictionary-grade and draft-labelled — check names and unknown words. Japanese pitch accent is flat.</li>
+<li>v6: faceless scaffolds are placeholders for checked facts (no views promise); the 100,000 humans are parametric combinations, some may look like cousins; only 9 of 35 graphics keywords are implemented in the renderer so far; Poly Haven assets download on demand (flat-colour fallback offline); UniRig is external and needs an NVIDIA GPU ≥8&nbsp;GB or free Colab T4, and rigged .glb playback inside OpenAnimate is not built yet; Motion Director audit is heuristic over plan fields and its effects are stylised 2D, not physics.</li>
+</ul>
+
+<h2>21. Licenses &amp; credits</h2>
+<p>OpenAnimate code is <b>MIT</b> — free forever, including commercial use. Voices keep their own licenses, all attribution-at-most: Kokoro Apache-2.0; Piper voices CC0 / public domain / Unlicense / MIT / Apache-2.0 / CC&nbsp;BY (per-voice audit in <code>demo/voices/piper-license-audit.md</code>), including Icelandic Talrómur CC BY 4.0; Indic Tiny TTS acoustic CC-BY-4.0 with MIT Vocos vocoder; Enpe Turkish Apache-2.0; Proxecto Nós Galician Apache-2.0 / CC&nbsp;BY&nbsp;4.0; Japanese readings via kuromoji (Apache-2.0, IPADIC attribution) and Koniwa voice credits (CC&nbsp;BY&nbsp;3.0). The Irish voice must be credited as <b>“Jenny (Dioco)”</b>.</p>
+<p>External tools keep their own licenses and are never bundled: <b>REA</b> (morluto/rea) is MIT; <b>official Sculta</b> (wrong-nebula/sculta) is GPL-3.0-or-later and is invoked externally only; espeak-ng / the eSpeak NG robotic synthesizer (GPL-3.0-or-later) is an optional separate component; <b>UniRig</b> (VAST-AI-Research) is MIT and linked externally only; <b>Poly Haven</b> assets are CC0, downloaded on demand and never bundled. Music and SFX are synthesized in code — no samples. Full attributions are in the README.</p>
+
+<h2>22. Troubleshooting</h2>
+<table><tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Doctor flags FFmpeg/Node</td><td>Install Node 20+ and FFmpeg, re-run <code>node scripts/doctor.mjs</code></td></tr>
+<tr><td>First render is slow</td><td>Normal — model + Chrome download once, then offline</td></tr>
+<tr><td>Unknown preset id</td><td>Browse exact ids: <code>node scripts/list.mjs &lt;category&gt; [filter]</code></td></tr>
+<tr><td>Robotic voice errors</td><td>It needs Node 24+ and the optional component; natural voices work on Node 20+</td></tr>
+<tr><td>Word pronounced wrong (Urdu/Hindi)</td><td>Add it to <code>scripts/lib/pronunciation-dictionary.json</code> or your merged dictionary file</td></tr>
+<tr><td>Media scene fails</td><td>Check the photo/video path or URL — missing/corrupt media is a clear error by design</td></tr>
+<tr><td>REA / Sculta scene fails</td><td>First run downloads the external tool (internet once); check with <code>node scripts/doctor.mjs</code></td></tr>
+<tr><td>Edit re-renders everything</td><td>Run the plan through <code>edit.mjs</code> once to populate the cache; global theme/style changes re-render all scenes</td></tr>
+<tr><td>Long render interrupted</td><td>Rerun the same <code>generate.mjs</code> command — finished chunks are skipped via the resume manifest</td></tr>
+<tr><td>MCP tool times out</td><td>Raise the client's tool timeout; renders take minutes</td></tr>
+<tr><td>Wrong language detected</td><td>Set <code>"language"</code> explicitly instead of <code>"auto"</code></td></tr>
+<tr><td>Roman Urdu/Hindi flagged ambiguous</td><td>Force it: <code>--lang ur</code> or <code>--lang hi</code> — shared sentences are never guessed</td></tr>
+<tr><td>UniRig will not run locally</td><td>It needs an NVIDIA GPU ≥8&nbsp;GB; use the free Colab T4 recipe/notebook (<code>node scripts/unirig.mjs --notebook</code>)</td></tr>
+<tr><td>Captions look crowded</td><td>Shorten narration lines; check stills before rendering</td></tr></table>
+<p class="small">OpenAnimate v6 · github.com/HUZ41F4M3M0N/openanimate · Free and open source forever. Make something of your own with it.</p>
+</body></html>

@@ -30,7 +30,7 @@ await client.connect(transport);
 check("initialize handshake", true, JSON.stringify(client.getServerVersion()));
 
 const { tools } = await client.listTools();
-check("tools/list", tools.length === 19 && tools.some((t) => t.name === 'openanimate_edit_video') && tools.some((t) => t.name === 'openanimate_reverse_engineer') && tools.some((t) => t.name === 'openanimate_sculta') && tools.some((t) => t.name === 'openanimate_generate_video') && tools.some((t) => t.name === 'openanimate_sculta3d') && tools.some((t) => t.name === 'openanimate_rea') && tools.some((t) => t.name === 'openanimate_eyes') && tools.some((t) => t.name === 'openanimate_ears') && tools.some((t) => t.name === 'openanimate_brain') && tools.some((t) => t.name === 'openanimate_real_sounds') && tools.some((t) => t.name === 'openanimate_roman_urdu'), tools.map((t) => t.name).join(", "));
+check("tools/list", tools.length === 23 && tools.some((t) => t.name === 'openanimate_edit_video') && tools.some((t) => t.name === 'openanimate_reverse_engineer') && tools.some((t) => t.name === 'openanimate_sculta') && tools.some((t) => t.name === 'openanimate_generate_video') && tools.some((t) => t.name === 'openanimate_sculta3d') && tools.some((t) => t.name === 'openanimate_rea') && tools.some((t) => t.name === 'openanimate_eyes') && tools.some((t) => t.name === 'openanimate_ears') && tools.some((t) => t.name === 'openanimate_brain') && tools.some((t) => t.name === 'openanimate_real_sounds') && tools.some((t) => t.name === 'openanimate_roman_urdu') && tools.some((t) => t.name === 'openanimate_graphics_keywords') && tools.some((t) => t.name === 'openanimate_polyhaven') && tools.some((t) => t.name === 'openanimate_unirig') && tools.some((t) => t.name === 'openanimate_motion_director'), tools.map((t) => t.name).join(", "));
 
 const call = async (name, args = {}, opts) => {
   const res = await client.callTool({ name, arguments: args }, undefined, opts);
@@ -41,10 +41,10 @@ const call = async (name, args = {}, opts) => {
 };
 
 let r = await call("openanimate_list_categories");
-check("list_categories", r.json?.categories?.voices?.count === 248 &&
+check("list_categories", r.json?.categories?.voices?.count === 252 &&
   r.json?.categories?.templates?.count === 1148 &&
   r.json?.categories?.languages?.count === 62 &&
-  r.json?.totalPresets === 20983,
+  r.json?.totalPresets === 220987 && r.json?.categories?.["human-characters"]?.count === 100000 && r.json?.categories?.characters?.count === 101081,
   `total ${r.json?.totalPresets} presets`);
 
 r = await call("openanimate_search_presets", { category: "templates", query: "urdu", limit: 5 });
@@ -53,7 +53,7 @@ check("search_presets templates~urdu", r.json?.totalMatches > 0 &&
   `${r.json?.totalMatches} matches, first ${r.json?.results?.[0]?.id}`);
 
 r = await call("openanimate_search_presets", { category: "voices", family: "ur-PK" });
-check("search_presets voices ur-PK", r.json?.totalMatches === 2,
+check("search_presets voices ur-PK", r.json?.totalMatches === 4,
   r.json?.results?.map((x) => x.id).join(", "));
 
 r = await call("openanimate_get_preset", { category: "languages", id: "ur" });

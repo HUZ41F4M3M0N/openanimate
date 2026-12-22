@@ -1,0 +1,150 @@
+{
+  "cases": [
+    {
+      "id": "ur-1",
+      "lang": "ur",
+      "voice": "signature-ur-male",
+      "known": "السلام علیکم حذیفہ، آپ کیسے ہیں؟ بہت شکریہ آپ کی محبت اور مہربانی کا۔",
+      "audio": "audio/ur-1.wav",
+      "before": {
+        "text": "السلامو علیکم صفہ آپ کیسے ہیں بہت شکریہ آپ کی محبت اور مہربانی کا",
+        "model": "small",
+        "whisperSeconds": 22.22,
+        "errors": 2,
+        "words": 14,
+        "wer": 14.3
+      },
+      "after": {
+        "text": "السلام علیکم، حذیفہ، آپ کیسے ہیں؟ بہت شکریہ آپ کی محبت اور مہربانی کا۔",
+        "rawText": "السلام علیکم، حذیفہ، آپ کیسے ہیں؟ بہت شکریہ آپ کی محبت اور مہربانی کا۔",
+        "model": "turbo",
+        "whisperSeconds": 87.53,
+        "romanText": "assalam o alaikum, huzaifa, aap kaise hain؟ bohat shukriya aapki mohabbat aur meharbani ka.",
+        "corrections": 0,
+        "lowConfidenceWords": [],
+        "errors": 0,
+        "words": 14,
+        "wer": 0
+      }
+    },
+    {
+      "id": "ur-2",
+      "lang": "ur",
+      "voice": "signature-ur-female",
+      "known": "آج ہم ایک چھوٹی سی کہانی سنیں گے۔ میرا نام حذیفہ ہے اور یہ میری ویڈیو ہے۔ اللہ حافظ۔",
+      "audio": "audio/ur-2.wav",
+      "before": {
+        "text": "آج ہم ایک چھوٹیسی کہانی سنیں گے میرا نام حزیصہ ہے اور یہ میری ویڈیو ہے اللہ حافظ",
+        "model": "small",
+        "whisperSeconds": 27.73,
+        "errors": 3,
+        "words": 19,
+        "wer": 15.8
+      },
+      "after": {
+        "text": "آج ہم ایک چھوٹی سی کہانی سنیں گے۔ میرا نام حذیفہ ہے اور یہ میری ویڈیو ہے۔ اللہ حافظ۔",
+        "rawText": "آج ہم ایک چھوٹی سی کہانی سنیں گے۔ میرا نام حذیفہ ہے اور یہ میری ویڈیو ہے۔ اللہ حافظ",
+        "model": "turbo",
+        "whisperSeconds": 88.41,
+        "romanText": "aaj hum ek chhoti si kahani سنیں گے۔ mera naam huzaifa hai aur ye meri video hai. allah حافظ۔",
+        "corrections": 1,
+        "lowConfidenceWords": [],
+        "errors": 0,
+        "words": 19,
+        "wer": 0
+      }
+    },
+    {
+      "id": "hi-1",
+      "lang": "hi",
+      "voice": "signature-hi-female",
+      "known": "नमस्ते हुज़ैफ़ा, आप कैसे हैं? बहुत धन्यवाद आपकी मोहब्बत और मेहरबानी का।",
+      "audio": "audio/hi-1.wav",
+      "before": {
+        "text": "निमस्ते हुजाफा, आप कैसे है, बहुत दन्निवाद आपकी मुहबत और महर्भानी का.",
+        "model": "small",
+        "whisperSeconds": 25.9,
+        "errors": 6,
+        "words": 12,
+        "wer": 50
+      },
+      "after": {
+        "text": "नमस्ते, हुज़ैफ़ा, आप कैसे हैं? बहुत धन्यवाद आपकी मोहब्बत और महरबानी का।",
+        "rawText": "नमस्ते, हुज़ैफ़ा, आप कैसे हैं? बहुत धन्यवाद आपकी मोहब्बत और महरबानी का।",
+        "model": "turbo",
+        "whisperSeconds": 93.15,
+        "romanText": "namaste, huzaifa, aap kaise hain? bahut dhanyavaad aapki mohabbat aur महरबानी ka.",
+        "corrections": 0,
+        "lowConfidenceWords": [],
+        "errors": 1,
+        "words": 12,
+        "wer": 8.3
+      }
+    },
+    {
+      "id": "hi-2",
+      "lang": "hi",
+      "voice": "signature-hi-male",
+      "known": "आज हम एक छोटी सी कहानी सुनेंगे। मेरा नाम हुज़ैफ़ा है और यह मेरी वीडियो है। शुक्रिया।",
+      "audio": "audio/hi-2.wav",
+      "before": {
+        "text": "आज हम एक छोटी सी कहानी सुनेंगे मेरे नाम होजैफा है और या मेरी वीटियो है शुक्रिया",
+        "model": "small",
+        "whisperSeconds": 27.88,
+        "errors": 4,
+        "words": 17,
+        "wer": 23.5
+      },
+      "after": {
+        "text": "आज हम एक छोटी सी कहानी सुनेंगे, मेरा नाम हुज़ैफ़ा है और यह मेरी वीडियो है, शुक्रिया।",
+        "rawText": "आज हम एक छोटी सी कहानी सुनेंगे, मेरा नाम हुज़ैफ़ा है और यह मेरी वीडियो है, शुक्रिया।",
+        "model": "turbo",
+        "whisperSeconds": 96.18,
+        "romanText": "aaj hum ek chhoti si kahani sunenge, mera naam huzaifa hai aur ye meri video hai, shukriya.",
+        "corrections": 0,
+        "lowConfidenceWords": [],
+        "errors": 0,
+        "words": 17,
+        "wer": 0
+      }
+    }
+  ],
+  "summary": {
+    "ur": {
+      "before": {
+        "errors": 5,
+        "words": 33,
+        "wer": 15.2
+      },
+      "after": {
+        "errors": 0,
+        "words": 33,
+        "wer": 0
+      }
+    },
+    "hi": {
+      "before": {
+        "errors": 10,
+        "words": 29,
+        "wer": 34.5
+      },
+      "after": {
+        "errors": 1,
+        "words": 29,
+        "wer": 3.4
+      }
+    },
+    "all": {
+      "before": {
+        "errors": 15,
+        "words": 62,
+        "wer": 24.2
+      },
+      "after": {
+        "errors": 1,
+        "words": 62,
+        "wer": 1.6
+      }
+    }
+  }
+}

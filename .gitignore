@@ -111,3 +111,11 @@ demo/voice-quality/voice-quality-round2-test.mp4
 !demo/mouth/mouth-proof.mp4
 
 !demo/ten-steps/ten-steps-showcase.mp4
+
+# v6 demo heavy media stays local (proof regenerable)
+demo/captions-hindustani/captions-zoom.png
+demo/signature-hindustani/*.mp3
+demo/human-world/step1-catalog.json
+demo/mcp/mcp-test.mp4
+guide-src/img/
+OpenAnimate-Guide-v5.pdf

@@ -47,8 +47,13 @@ import { eyesAnalyze, checkEyes, EYES_MODES } from "../scripts/lib/eyes.mjs";
 import { transcribe as earsTranscribe, checkEars, EARS_LANGUAGES, EARS_MODELS } from "../scripts/lib/ears.mjs";
 import { brainPlan, checkBrain, downloadBrain } from "../scripts/lib/brain.mjs";
 import { ensureRealSound, searchCommons, checkRealSounds, REAL_SOUND_QUERIES } from "../scripts/lib/real-sounds.mjs";
-import { romanToUrdu, urduToRoman, translateIndic, checkRomanUrdu } from "../scripts/lib/roman-urdu.mjs";
+import { romanToUrdu, romanToHindi, convertRoman, detectRomanLanguage, urduToRoman, hindiToRoman, translateIndic, checkRomanHindustani } from "../scripts/lib/roman-hindustani.mjs";
 import { checkKaraoke } from "../scripts/lib/karaoke.mjs";
+import { HUMAN_CATALOG, searchHumans } from "../scripts/lib/human-world.mjs";
+import { GRAPHICS_KEYWORDS, searchGraphicsKeywords, buildGraphicsPrompt, auditGraphics, checkGraphicsKeywords } from "../scripts/lib/graphics-keywords.mjs";
+import { searchPolyHaven, ensurePolyHaven, checkPolyHaven, POLYHAVEN_TYPES } from "../scripts/lib/polyhaven.mjs";
+import { checkUniRig, unirigRecipe, unirigAbout } from "../scripts/lib/unirig-recipe.mjs";
+import { buildShotPlan, shotPlanText, buildCueSheet, auditDirector, deliveryChecklist, checkMotionDirector } from "../scripts/lib/motion-director.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const log = (...a) => console.error("[openanimate-mcp]", ...a);
@@ -60,6 +65,7 @@ const CATEGORIES = {
   controls: CONTROL_PRESETS, accents: ACCENTS, languages: LANGUAGES,
   "language-presets": LANGUAGE_PRESETS, templates: VIDEO_TEMPLATES,
   "reels-designs": REELS_DESIGNS, music: MUSIC, sfx: SFX, "media-layouts": MEDIA_LAYOUTS,
+  "human-characters": HUMAN_CATALOG,
 };
 const CATEGORY_NAMES = Object.keys(CATEGORIES);
 const categorySchema = z.enum(CATEGORY_NAMES);
@@ -94,12 +100,12 @@ function fullEntry(x) {
   return out;
 }
 
-const server = new McpServer({ name: "openanimate", version: "5.0.1" });
+const server = new McpServer({ name: "openanimate", version: "6.0.0" });
 
 // ---- list_categories -------------------------------------------------
 server.registerTool("openanimate_list_categories", {
   title: "List OpenAnimate categories and counts",
-  description: "Counts and families for every OpenAnimate library: characters, backgrounds, designs, themes, styles, shapes, animations, voices, voice-characters, tones, controls, accents, languages, language-presets, templates, reels-designs, music, sfx, media-layouts. Start here, then use openanimate_search_presets to find ids.",
+  description: "Counts and families for every OpenAnimate library: characters, backgrounds, designs, themes, styles, shapes, animations, voices, voice-characters, tones, controls, accents, languages, language-presets, templates, reels-designs, music, sfx, media-layouts, human-characters (100,000 OpenAnimate World humans, also in characters). Start here, then use openanimate_search_presets to find ids.",
   inputSchema: {},
 }, async () => {
   const categories = {};
@@ -128,6 +134,17 @@ server.registerTool("openanimate_search_presets", {
     offset: z.number().int().min(0).default(0).describe("Skip this many matches (paging)"),
   },
 }, async ({ category, query, family, limit, offset }) => {
+  // Human trait search uses the inverted index (100,000 rows, ms).
+  if (category === "human-characters" && query && (!family || family === "human-world")) {
+    const r = searchHumans(query, { limit, offset });
+    const page = r.results.map(summarise);
+    return text({
+      category, totalMatches: r.total, offset, returned: page.length,
+      ...(offset + page.length < r.total
+        ? { nextOffset: offset + page.length, hint: "call again with offset=nextOffset for more" } : {}),
+      results: page,
+    });
+  }
   let rows = CATEGORIES[category];
   if (family) rows = rows.filter((x) => (x.family || x.category) === family ||
     (category === "voices" && (x.languageCode === family || x.languageCode?.startsWith(family + "-") || x.engine === family)));
@@ -473,7 +490,7 @@ server.registerTool("openanimate_edit_video", {
 // ---- text_to_speech --------------------------------------------------
 server.registerTool("openanimate_text_to_speech", {
   title: "Text to speech (audio file)",
-  description: "Synthesize speech to a local .wav file with any of the 248 free voices / 62 languages (50 natural native + 12 eSpeak robotic-fallback — robotic formant synthesis, not natural voices; quality field says which). Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
+  description: "Synthesize speech to a local .wav file with any of the 252 free voices / 62 languages (50 natural native + 12 eSpeak robotic-fallback — robotic formant synthesis, not natural voices; quality field says which). Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
   inputSchema: {
     text: z.string().min(1).describe("Text to speak, in the language's native script where applicable"),
     voice: z.string().optional().describe("Base voice id, e.g. 'af_heart', 'piper-ur_PK-fasih'"),
@@ -931,18 +948,21 @@ server.registerTool("openanimate_eyes", {
 // ---- ears ------------------------------------------------------------
 server.registerTool("openanimate_ears", {
   title: "Ears: hear speech, get text + word timestamps",
-  description: "OpenAnimate Ears: transcribe a local audio/video file (voice recording, reference video narration) to text with word timestamps, SRT/VTT captions and JSON. whisper.cpp (MIT code + weights) + Silero VAD (MIT), external companion in ~/.cache/openanimate/ears, never bundled; download=true fetches/builds it once (small model ~190 MB, turbo ~574 MB). language ur/hi/en FORCES the script (auto can return Urdu in Devanagari). Honest limits: Urdu/Hindi is draft quality (~22-32% word error published) — correct before publishing; word timing caption-grade; Roman Urdu not produced; no speaker labels. Call with no file to check the companion.",
+  description: "OpenAnimate Ears: transcribe a local audio/video file (voice recording, reference video narration) to text with word timestamps, SRT/VTT captions and JSON. whisper.cpp (MIT code + weights) + Silero VAD (MIT), external companion in ~/.cache/openanimate/ears, never bundled; download=true fetches/builds it once (small model ~190 MB, turbo ~574 MB). language ur/hi/en FORCES the script (auto can return Urdu in Devanagari). Honest limits: Urdu/Hindi is draft quality (~22-32% word error published) — correct before publishing; word timing caption-grade; ur/hi prefer turbo when downloaded + native-script bias prompt + known-pattern corrections (raw kept) + Roman draft output + low-confidence flags; no speaker labels. Call with no file to check the companion.",
   inputSchema: {
     file: z.string().optional().describe("Local audio/video path (not a URL)"),
     language: z.enum(EARS_LANGUAGES).default("auto"),
-    model: z.enum(Object.keys(EARS_MODELS)).default("small"),
+    model: z.enum(Object.keys(EARS_MODELS)).optional().describe("Default: ur/hi turbo when downloaded else small; en/auto small"),
+    prompt: z.string().optional().describe("Extra spelling hints (names/terms)"),
+    bias: z.boolean().default(true),
+    correct: z.boolean().default(true),
     outDir: z.string().optional().describe("Output folder for transcript.txt/captions.srt/captions.vtt/transcript.json/report.md"),
     vad: z.boolean().default(true),
     download: z.boolean().default(false).describe("Download/build the companion first if missing"),
   },
 }, async (input) => {
   if (!input.file) {
-    const engine = await checkEars({ model: input.model });
+    const engine = await checkEars({ model: input.model || "small" });
     return text({ engine, models: EARS_MODELS,
       cli: "node scripts/ears.mjs <file> --language ur|hi|en [--model turbo]",
       note: "language ur/hi/en forces the script; auto can return Urdu in Devanagari." });
@@ -951,7 +971,8 @@ server.registerTool("openanimate_ears", {
     return fail("give a local audio/video file, not a URL — download it first");
   try {
     const r = await earsTranscribe(path.resolve(input.file), {
-      language: input.language, model: input.model, vad: input.vad,
+      language: input.language, model: input.model || null, vad: input.vad,
+      prompt: input.prompt || null, bias: input.bias, correct: input.correct,
       outDir: input.outDir ? path.resolve(input.outDir) : null,
       download: input.download });
     return text({ ...r.result, files: r.files,
@@ -998,20 +1019,91 @@ server.registerTool("openanimate_real_sounds", {
 });
 
 server.registerTool("openanimate_roman_urdu", {
-  title: "Roman Urdu bridge + Indic translation",
-  description: "Convert Roman Urdu to Urdu script (dictionary bridge, draft-labelled; IndicXlit/IndicTrans2 MIT external companion when installed) or Urdu script back to Roman; translate en/ur/hi via IndicTrans2 companion when present (refused honestly when absent). Check output before publishing.",
+  title: "Roman Urdu + Roman Hindi bridge + Indic translation",
+  description: "Convert Roman Urdu to Urdu script OR Roman Hindi/Hinglish to Devanagari (equal importance; 600+ word shared dictionary + phonetic rules, draft-labelled, unknown words reported). mode auto detects Urdu vs Hindi (ambiguous shared-word text is flagged, never guessed); to-urdu/to-hindi force a language; detect only classifies; to-roman converts native script back; translate en/ur/hi via IndicTrans2 companion when present (refused honestly when absent). Check output before publishing.",
   inputSchema: {
     text: z.string(),
-    mode: z.enum(["to-urdu", "to-roman", "translate"]).default("to-urdu"),
+    mode: z.enum(["auto", "to-urdu", "to-hindi", "detect", "to-roman", "translate"]).default("auto"),
     from: z.enum(["en", "ur", "hi"]).default("en"),
     to: z.enum(["en", "ur", "hi"]).default("ur"),
   },
 }, async (input) => {
   try {
-    if (input.mode === "to-urdu") return text({ text: romanToUrdu(input.text), draft: true, engine: checkRomanUrdu() });
-    if (input.mode === "to-roman") return text({ text: urduToRoman(input.text), draft: true });
+    if (input.mode === "detect") return text(detectRomanLanguage(input.text));
+    if (input.mode === "auto") return text({ ...convertRoman(input.text), engine: checkRomanHindustani() });
+    if (input.mode === "to-urdu") return text({ text: romanToUrdu(input.text), lang: "ur", draft: true, engine: checkRomanHindustani() });
+    if (input.mode === "to-hindi") return text({ text: romanToHindi(input.text), lang: "hi", draft: true, engine: checkRomanHindustani() });
+    if (input.mode === "to-roman") return text({ text: /[\u0900-\u097F]/.test(input.text) ? hindiToRoman(input.text) : urduToRoman(input.text), draft: true });
     return text(await translateIndic(input.text, { from: input.from, to: input.to }));
-  } catch (err) { return fail(`roman urdu failed: ${err.message}`); }
+  } catch (err) { return fail(`roman urdu/hindi failed: ${err.message}`); }
+});
+
+server.registerTool("openanimate_graphics_keywords", {
+  title: "Graphics keywords: name the effect + target detail",
+  description: "Original graphics-effects vocabulary for directing AI scene generation / OpenAnimate 3D scenes. Rule: every keyword must pair with the exact detail it changes (interior-mapping on tavern windows, instancing-variation on plants) — vague 'more realistic' alone fails audit. Modes: list/search vocabulary, prompt builds precise instructions for a host AI/Brain, audit checks a plan's scene.graphics / three.graphics picks. Implemented in the Three.js renderer: interior-mapping, instancing-variation, volumetrics, depth-fog, ambient-occlusion, rim-light, particle-dust, subsurface, normal-detail (with Poly Haven texture).",
+  inputSchema: {
+    mode: z.enum(["list", "search", "prompt", "audit"]).default("list"),
+    query: z.string().optional(),
+    scene: z.string().optional(),
+    picks: z.array(z.object({ keyword: z.string(), target: z.string() })).optional(),
+    plan: z.any().optional(),
+  },
+}, async (input) => {
+  try {
+    if (input.mode === "search") return text({ keywords: searchGraphicsKeywords(input.query || "") });
+    if (input.mode === "prompt") return text({ prompt: buildGraphicsPrompt(input.scene || "", input.picks || []) });
+    if (input.mode === "audit") return text(auditGraphics(input.plan || {}));
+    return text({ engine: checkGraphicsKeywords(), keywords: GRAPHICS_KEYWORDS });
+  } catch (err) { return fail(`graphics keywords failed: ${err.message}`); }
+});
+
+server.registerTool("openanimate_polyhaven", {
+  title: "Poly Haven CC0 textures/models/HDRIs",
+  description: "Search/download Poly Haven CC0 assets (commercial use, no attribution required; credits recorded anyway). Download-on-demand to ~/.cache/openanimate/polyhaven, never bundled. Textures plug into Three.js scenes as three:{shape:'house', texture:'<slug>', graphics:[{keyword:'surface-imperfection',target:'walls'}]}. Models/HDRIs download to cache for external 3D tools. Offline/not-downloaded renders fall back to original flat colours.",
+  inputSchema: {
+    query: z.string().optional().describe("Slug or search words; omit to check cache"),
+    type: z.enum(["textures", "models", "hdris"]).default("textures"),
+    searchOnly: z.boolean().default(false),
+    resolution: z.string().default("1k"),
+  },
+}, async (input) => {
+  try {
+    if (!input.query) return text({ engine: checkPolyHaven(), types: POLYHAVEN_TYPES });
+    if (input.searchOnly) return text({ results: await searchPolyHaven(input.query, { type: input.type }) });
+    return text(await ensurePolyHaven(input.query, { type: input.type, resolution: input.resolution }));
+  } catch (err) { return fail(`polyhaven failed: ${err.message}`); }
+});
+
+server.registerTool("openanimate_unirig", {
+  title: "UniRig auto-rigging (external, GPU/Colab)",
+  description: "UniRig (VAST-AI-Research/UniRig, MIT, SIGGRAPH 2025) auto-rigs a 3D mesh: skeleton prediction + skinning -> rigged .glb. External optional companion like Sculta/REA — never bundled; needs an NVIDIA CUDA GPU >= 8 GB VRAM or a free Google Colab T4 (proven live 2026-12-22, ~6 min one cell, T4 patches included). Modes: check (local GPU detection, honest), recipe (proven one-cell Colab recipe, model path parameterised), about (licence, credit, limits). Rigged .glb playback inside OpenAnimate is not built yet — glTF import is the next step.",
+  inputSchema: {
+    mode: z.enum(["check", "recipe", "about"]).default("check"),
+    model: z.string().optional().describe("Input mesh path in the Colab runtime, e.g. examples/giraffe.glb or /content/my-model.glb"),
+  },
+}, async (input) => {
+  try {
+    if (input.mode === "recipe") return text({ recipe: unirigRecipe({ model: input.model || "examples/giraffe.glb" }), note: "Paste into one Google Colab cell after Runtime -> Change runtime type -> T4 GPU. Download the rigged .glb before closing; Colab deletes files on reset." });
+    if (input.mode === "about") return text(unirigAbout());
+    return text(checkUniRig());
+  } catch (err) { return fail(`unirig failed: ${err.message}`); }
+});
+
+server.registerTool("openanimate_motion_director", {
+  title: "Motion Director: shot plan, audit, cue sheet, checklist",
+  description: "Direct a plan's movement/light/camera/sound so motion looks alive instead of machine-flat. Modes: plan (one line per beat, beats land on stressed narration words), audit (catches linear organic motion, missing anticipation/follow-through/stagger, camera moves != 1 per shot, shadow disagreeing with key light, bright background, missing sound cues; score /100), cues (cue sheet with word:n SFX cues the mixer resolves from real TTS timings + mix targets), checklist (delivery pass/fail + busiest frames for Eyes QA). Render directed motion by adding \"director\": true (plan or scene; move jump|glide-in|pop|sway, light.key, camera, sound.cue) — anticipation squash, arc, landing settle, follow-through ribbon, consistent soft shadow, parallax bg/fg, slow push-in. Original implementation, no new deps. Honest limits: audit is heuristic over declared fields; renderer effects are stylised 2D; loudness targets are guidance, narration loudness itself is measured by the render pipeline.",
+  inputSchema: {
+    mode: z.enum(["plan", "audit", "cues", "checklist"]).default("plan"),
+    plan: z.any().describe("OpenAnimate plan JSON object with scenes[]"),
+  },
+}, async (input) => {
+  try {
+    const plan = input.plan || {};
+    if (input.mode === "audit") return text(auditDirector(plan));
+    if (input.mode === "cues") return text(buildCueSheet(plan));
+    if (input.mode === "checklist") return text(deliveryChecklist(plan));
+    return text({ shotPlan: buildShotPlan(plan), text: shotPlanText(plan) });
+  } catch (err) { return fail(`motion director failed: ${err.message}`); }
 });
 
 // ---- doctor ----------------------------------------------------------
@@ -1085,9 +1177,11 @@ server.registerTool("openanimate_doctor", {
         : "optional Ears companion not downloaded yet — voice route captions need a supplied transcript until then",
       ...(ears.available ? {} : { fix: "run `node scripts/ears.mjs --download` once (free, ~190 MB model + source build)" }) });
   }
+  checks.push({ name: "unirig-auto-rigging", ok: true, detail: checkUniRig().detail });
+  checks.push({ name: "motion-director", ok: true, detail: checkMotionDirector().detail });
   checks.push({ name: "brain-llm", ok: true, detail: checkBrain().detail });
   checks.push({ name: "real-sounds", ok: true, detail: checkRealSounds().detail });
-  checks.push({ name: "roman-urdu", ok: true, detail: checkRomanUrdu().detail });
+  checks.push({ name: "roman-urdu-hindi", ok: true, detail: checkRomanHindustani().detail });
   checks.push({ name: "karaoke-captions", ok: true, detail: (await checkKaraoke()).detail });
   try {
     const stat = fs.statfsSync(ROOT);
@@ -1105,4 +1199,4 @@ server.registerTool("openanimate_doctor", {
 
 const transport = new StdioServerTransport();
 await server.connect(transport);
-log(`ready — ${Object.values(CATEGORIES).reduce((a, l) => a + l.length, 0)} presets, 19 tools, stdio transport`);
+log(`ready — ${Object.values(CATEGORIES).reduce((a, l) => a + l.length, 0)} presets, 23 tools, stdio transport`);

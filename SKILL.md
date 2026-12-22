@@ -4,13 +4,13 @@ description: Make a finished vertical animated video (MP4, 1080x1920) from a top
 license: MIT
 compatibility: Requires Node.js 20+, FFmpeg, and internet on first run (downloads free voice model + headless Chrome). Works in Claude Code, Antigravity, Codex, Cursor and other Agent Skills tools.
 metadata:
-  version: "5.0.1"
+  version: "6.0.0"
   author: OpenAnimate contributors
 ---
 
-> Demo media note: old demo videos/sheets/samplers are not shipped (v5.0.1, keeps install light); demo scripts/plans/verifies remain and regenerate them locally.
+> Demo media note: old demo videos/sheets/samplers are not shipped (v6.0.0, keeps install light); demo scripts/plans/verifies remain and regenerate them locally.
 >
-> Human-readable guide: `OpenAnimate-Guide-v5.pdf` in this folder (beginner setup, all libraries, MCP configs).
+> Human-readable guide: `OpenAnimate-Guide-v6.pdf` in this folder (beginner setup, all libraries, MCP configs).
 
 # OpenAnimate — free animation videos from a topic
 
@@ -165,7 +165,7 @@ The scaffold plan carries `_guidance` (structure, hook formula, words
 per scene) and `[placeholder]` narration per scene role — replace
 every placeholder with real script before rendering. Urdu templates
 default to Urdu language/accent/voice characters with RTL captions;
-write their narration in Urdu script, not Roman Urdu. Precedence:
+write narration in Urdu script, or Roman Urdu/Roman Hindi and convert first with `node scripts/roman-hindustani.mjs [--lang ur|hi] "..."` (generate message route converts automatically). Precedence:
 **scene field > plan field > template default**, and CLI `--template`
 beats the plan's `template`. Legacy `"template": "explainer"|"story"`
 still means layout only. Any template default can be overridden per
@@ -799,7 +799,7 @@ the MP4.
 
 ## Voices
 
-**248 free voices** (224 natural incl. 2 original signature blends + 24 robotic fallback), several
+**252 free voices** (228 natural incl. 2 original signature blends + 4 Urdu/Hindi signature presets + 24 robotic fallback), several
 engines, all local, no pitch-shifted variants counted:
 
 **Voice quality (overhaul 2026-12-19):** every chunk passes one clean
@@ -1108,7 +1108,7 @@ variants over real voices, not new speakers.
 ## Languages
 
 **62 languages, 2,080 language presets** — derived only from the
-248 voices. **50 natural native + 12 robotic-fallback** (never say
+252 voices. **50 natural native + 12 robotic-fallback** (never say
 "62 native"): the 50 natural languages speak native text: English, Urdu,
 Hindi, Japanese,
 Bengali, Tamil, Turkish, Marathi, Gujarati, Punjabi, Malayalam,
@@ -1207,7 +1207,10 @@ preset/recipe → looping clip + scene snippet; no args lists presets
 studio views clip + snippet), `openanimate_generate_video`
 (prompt/message/voice/reference/rea, unlimited length),
 `openanimate_rea` (official REA evidence -> original explainer plan),
-`openanimate_eyes` (see a video frame by frame), `openanimate_doctor`.
+`openanimate_eyes` (see a video frame by frame),
+`openanimate_unirig` (UniRig auto-rigging check/recipe, external
+GPU/Colab), `openanimate_motion_director` (shot plan/audit/cues/
+checklist; render with `"director": true`), `openanimate_doctor`.
 
 If you are an AI tool with these MCP tools available, prefer them over
 shelling out: list categories → search presets for template/voice/
@@ -1325,8 +1328,11 @@ bundled. ALWAYS force `--language ur|hi|en` when known — auto-detect
 can return Urdu speech in Devanagari script. Honest limits, say them
 plainly: Urdu/Hindi is draft quality (~22-32% word error published;
 small model worse) so captions must be corrected before publishing;
-word timestamps are caption-grade; Roman Urdu is not produced (Urdu
-script out); no speaker labels. If the companion is missing, say so
+word timestamps are caption-grade; Roman output is a
+dictionary-grade draft (native script is the truth); no speaker
+labels. Urdu/Hindi default to the turbo model when downloaded,
+with a native-script bias prompt + known-pattern corrections
+(raw kept) and low-confidence word flags. If the companion is missing, say so
 and offer `--download` — never fake a transcript. Demo + verify:
 `demo/ears/verify.mjs`.
 
@@ -1335,9 +1341,15 @@ and offer `--download` — never fake a transcript. Demo + verify:
 For a consistent channel narrator, use `signature-female` (Noor) or
 `signature-male` (Rayan) — original Kokoro style-vector blends
 (Apache-2.0, frozen recipes in the registry, deterministic, no
-cloning). English only; Urdu stays on Fasih/Aegis presets (related
-voice, not same speaker; their licence chain is flagged unresolved —
-`demo/mouth/audit.md`, never call them clean MIT). Kokoro chunks
+cloning). Urdu/Hindi equal-importance signature voices (Step 2):
+`signature-ur-female` Noor Urdu, `signature-ur-male` Rayan Urdu,
+`signature-hi-female` Noor Hindi, `signature-hi-male` Rayan Hindi —
+honestly frozen presets (fixed base voice + pitch/speed/EQ/formant
+recipe), not trained blends or clones, not the same speaker across
+languages. Urdu bases Fasih/Aegis licence chain flagged unresolved
+(`demo/mouth/audit.md`, never call them clean MIT); Hindi bases
+Indic Tiny CC-BY-4.0. Roman Urdu/Hindi route defaults to Rayan
+Urdu / Noor Hindi. Kokoro chunks
 carry measured phoneme durations from the Apache-2.0 timestamped
 ONNX export (cached in `~/.cache/openanimate/mouth`); lip sync uses
 15-viseme coarticulation with closure/rounding anticipation rendered
@@ -1486,16 +1498,125 @@ not photoreal — never promise otherwise. Demo + verify:
    `scripts/brain.mjs --topic "..." [--language ur]`, MCP
    `openanimate_brain`. Small-model draft: check facts; template
    fallback works without it.
-3. **Roman Urdu bridge** — Roman Urdu ↔ Urdu script (dictionary
-   bridge, draft-labelled) + IndicXlit/IndicTrans2 (MIT) external
-   companion for transliteration/translation en/ur/hi (script in
-   `scripts/indic/translate.py`; HF model repos are gated/login-only
-   as of 2026-12-21, so no download was made — dictionary bridge is
-   the working path until ungated weights are available). CLI
-   `scripts/roman-urdu.mjs`, MCP `openanimate_roman_urdu`.
+3. **Roman Urdu + Roman Hindi bridge** (equal importance) — Roman
+   Urdu → Urdu script AND Roman Hindi/Hinglish → Devanagari, so
+   native voices speak it and captions show native script. 604-word
+   shared-Hindustani dictionary + phonetic rules (original, MIT,
+   draft-labelled, unknown words reported), auto-detect Urdu vs
+   Hindi (assalam/shukriya/bohat vs namaste/dhanyavaad/bahut;
+   purely shared sentences are flagged ambiguous, never guessed —
+   force with `--lang ur|hi`), names/numbers/code-switching
+   handled. Generate message route auto-converts Roman text and
+   picks the native voice. IndicXlit/IndicTrans2 (MIT) remain an
+   optional external companion for translation en/ur/hi (script in
+   `scripts/indic/translate.py`; HF model repos gated/login-only as
+   of 2026-12-21, so no download was made). CLI
+   `scripts/roman-hindustani.mjs` (old `scripts/roman-urdu.mjs`
+   still works), MCP `openanimate_roman_urdu` (modes auto /
+   to-urdu / to-hindi / detect / to-roman / translate).
 4. **Karaoke captions** — `"captionStyle": "karaoke-ass"`: word-timed
-   ASS/libass burn-in from caption timestamps (English + Urdu
-   Nastaliq RTL).
+   ASS/libass burn-in from caption timestamps, per-language styles
+   (Urdu Noto Nastaliq Urdu RTL, Hindi Noto Sans Devanagari, English
+   Noto Sans; libass uses system fonts — doctor reports if the
+   Urdu/Hindi families are missing). HTML burned captions (default)
+   always use the bundled OFL Nastaliq/Devanagari fonts, auto-loaded
+   whenever a plan contains Urdu/Hindi text; caption cards are
+   width-aware (Urdu ≤26 chars, Hindi ≤30) and break on Urdu/Hindi
+   punctuation (۔ ؟ ।). Verify: `demo/captions-hindustani/`.
+4b. **Faceless short formats** — six original niches with beat
+   structures (what-if-science, mystery-file, survival-steps,
+   history-atlas, true-story-comedy, inside-explainer), script
+   discipline (flowing spoken lines, one scene = one 1.5-3.5s cut,
+   hook → escalation → myth/surprise → twist → loop ending, facts
+   checked with `plan.sources`), a frame-QA checklist, and a
+   publish pack (title/caption/hashtags/cover scene). CLI
+   `scripts/faceless.mjs list|scaffold "<topic>"|audit plan.json|pack plan.json`.
+   Scaffold narration is placeholders to write from checked facts —
+   never invented facts, never another creator's script or style.
+   Verify: `demo/faceless/`.
+4c. **OpenAnimate World humans (Step 3)** — 100,000 original parametric
+   cartoon humans (`human-0001`…`human-100000`, unique names + unique
+   trait combos; first 10,000 frozen from Steps 1–2) in three style
+   families: flat-journey, big-eye, dark-story. Ages
+   child/young/adult/elder; skin, face, hair (incl. hijab/turban,
+   pigtails, dreadlocks, cornrows, curtain, twinbraids, mullet, fade,
+   quiff), eyes, brows, nose, facial hair, glasses, accessories,
+   outfits (incl. kurta, sari, shalwar, uniform, denim, cardigan,
+   tunic, jumpsuit, gown, sherwani), professions with props, patterns,
+   bottom/shoe styles, freckles, dimples, mole and lashes. Same ID =
+   same person forever. Catalog is generated in code on demand — no
+   large JSON ships with the install; trait search uses a lazily built
+   inverted index (milliseconds over 100,000 rows after first build).
+   Use any id as a scene `"character"` (poses/expressions/lip-sync
+   included). CLI `scripts/humans.mjs count|list|search "<traits>"|
+   get <id|name>|export`. MCP category `human-characters`.
+   Verify: `demo/human-world/`.
+4d. **Graphics keywords + Poly Haven CC0 assets** — 35 original
+   graphics-effects keywords (interior-mapping, instancing-variation,
+   volumetrics, ambient-occlusion, rim-light, subsurface, depth-fog,
+   bloom, film-grain, …). Rule: every keyword pairs with the exact
+   detail it changes — `{keyword:"interior-mapping",
+   target:"tavern windows"}`; vague "more realistic" alone fails the
+   audit. CLI `scripts/graphics.mjs list|search|prompt|audit`;
+   scene field `"graphics":[{keyword,target}]` or inside
+   `three.graphics`. Implemented in the Three.js renderer:
+   interior-mapping, instancing-variation, volumetrics, depth-fog,
+   ambient-occlusion, rim-light, particle-dust, subsurface,
+   normal-detail. **Poly Haven** (all assets CC0, commercial use, no
+   attribution required; credits recorded anyway): search/download
+   textures/models/HDRIs on demand to `~/.cache/openanimate/polyhaven`
+   (never bundled, install stays light). CLI
+   `scripts/polyhaven.mjs --search "brick wall"|--download "brick wall"`;
+   use a texture as `three:{shape:"house", texture:"dark_brick_wall"}`.
+   Not downloaded / offline = original flat colours fallback.
+   MCP `openanimate_graphics_keywords` + `openanimate_polyhaven`.
+   Verify: `demo/graphics-polyhaven/`.
+4e. **UniRig auto-rigging (external companion)** — [UniRig](https://github.com/VAST-AI-Research/UniRig)
+   (VAST-AI-Research, Tsinghua + Tripo/VAST, SIGGRAPH 2025; code MIT,
+   weights MIT per Hugging Face card reporting, trained on
+   Articulation-XL2.0 CC-BY-4.0) predicts a skeleton for any 3D mesh
+   (.obj/.fbx/.glb/.vrm) and skins it, outputting a rigged `.glb`.
+   Like official Sculta/REA it is **linked, never bundled** — it needs
+   an NVIDIA CUDA GPU with >= 8 GB VRAM, so OpenAnimate stays light
+   and CPU-friendly. No GPU? Use a **free Google Colab T4** (15 GB):
+   proven live 2026-12-22, giraffe -> `giraffe_rigged.glb` (6.4 MB)
+   in ~6 minutes with the one-cell recipe (T4 patches included:
+   FlashAttention needs Ampere+, so sdpa fallback + flash path off).
+   CLI `scripts/unirig.mjs --check|--recipe [--model path]|--notebook
+   [out.ipynb]|--about` — `--notebook` writes a ready Colab notebook
+   (setup + example + upload-your-model + download cells). MCP
+   `openanimate_unirig` (check/recipe/about). Honest limits: skeleton
+   quality varies — eyeball the bones before trusting the skin;
+   Colab deletes files on runtime reset, so download the result and
+   save the notebook in Drive; **rigged .glb playback inside
+   OpenAnimate is not built yet** (3D today is Three.js shapes + Poly
+   Haven textures; glTF model import + bone animation is the next
+   step) — meanwhile the rigged file plays in Blender / three.js /
+   any glTF viewer. Verify: `demo/unirig/`.
+4f. **Motion Director** — a director/audit layer so scenes move alive
+   instead of machine-flat. Shot plan first (one line per beat:
+   movement | light | camera | sound, beats landing on stressed
+   narration words), then audit, cue sheet and delivery checklist.
+   Render it with `"director": true` on the plan or a scene
+   (`move`: jump|glide-in|pop|sway, `at`, `duration`, `easing`,
+   `light.key`, `camera.moves`, `sound.cue`; `"mode":"flat"` renders
+   the deliberate before for comparisons): anticipation crouch, arc
+   travel, landing squash/settle, follow-through ribbon lagging the
+   leader, soft tinted shadow that agrees with the key light,
+   parallax background/foreground (foreground blurred), one slow
+   push-in, idle breathing. 7 easing tokens + substepped springs,
+   follow-the-leader trail chains, stressed-word cue sheet whose
+   `word:n` SFX cues the mixer resolves from real TTS timings.
+   CLI `scripts/motion-director.mjs plan|audit|cues|checklist
+   <plan.json>`; MCP `openanimate_motion_director`. Original
+   implementation of general animation craft, no new dependencies,
+   old plans without `director` render exactly as before. Honest
+   limits: the audit is heuristic over declared plan fields (it
+   cannot see pixels — pair it with Eyes QA on the busiest frames);
+   renderer effects are stylised 2D, not physics; loudness targets
+   in the cue sheet are mix guidance, while narration loudness
+   itself is measured by the render pipeline (loudnorm analysis,
+   mastered toward -16 LUFS). Verify: `demo/motion-director/`.
 5. **Anime.js motion** — scene `"motion": "stagger-rise"` (also
    pop-in/draw-line/orbit-dots), seekable deterministic timelines.
 6. **Render speed** — parallel frame-chunk rendering
