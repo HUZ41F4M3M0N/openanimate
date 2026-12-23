@@ -8,10 +8,10 @@ own computer. No paid APIs, no API keys, no watermarks. Free forever.
 Works in **Claude Code, Antigravity, Codex, Cursor** and other tools that
 support the open Agent Skills (SKILL.md) format.
 
-📖 **New here? Read the [OpenAnimate Guide v6](OpenAnimate-Guide-v6.pdf)** — beginner setup, templates, reels designs, lip sync, music/SFX, real media, voices, 62 languages, editing, reverse/REA/Sculta, unlimited generation and MCP configs, step by step.
+📖 **New here? Read the [OpenAnimate Guide v7](OpenAnimate-Guide-v7.pdf)** — beginner setup, templates, reels designs, lip sync, music/SFX, real media, voices, 62 languages, editing, reverse/REA/Sculta, unlimited generation and MCP configs, step by step.
 
 
-> **Install stays light (v6.0.0):** old demo videos/sheets/samplers and superseded guides were removed from the repo (206 MB). Demo scripts, plans, verify scripts and audits remain — every sheet/video can be regenerated locally. One showcase remains: `demo/ten-steps/ten-steps-showcase.mp4`.
+> **Install stays light (v7.0.0):** old demo videos/sheets/samplers and superseded guides were removed from the repo (206 MB). Demo scripts, plans, verify scripts and audits remain — every sheet/video can be regenerated locally. One showcase remains: `demo/ten-steps/ten-steps-showcase.mp4`.
 
 ## What you get
 
@@ -249,7 +249,7 @@ support the open Agent Skills (SKILL.md) format.
   motion effects), not hand-choreographed one by one; browse with
   `node scripts/list.mjs animations`. See
   Sheets/test video are regenerable with the demo scripts (not shipped).
-- **252 free local voices** (228 natural incl. 2 original signature blends + 4 Urdu/Hindi signature presets + 24 robotic fallback), selectable per plan or per scene
+- **255 free local voices** (231 natural incl. 2 original signature blends + 4 Urdu/Hindi signature presets + 24 robotic fallback), selectable per plan or per scene
   (`node scripts/list.mjs voices`), caption timing from measured
   speech: 54 Kokoro-82M voices (Apache-2.0; American/British English,
   Hindi, Spanish, French, Italian, Brazilian Portuguese, Japanese,
@@ -508,7 +508,7 @@ presets), `openanimate_search_presets`, `openanimate_get_preset`,
 `openanimate_scaffold_plan`, `openanimate_validate_plan`,
 `openanimate_create_video` (plan JSON, or topic + template + scenes →
 1080×1920 MP4 + captions, with progress notifications),
-`openanimate_text_to_speech` (252 voices, 62 languages → local `.wav`),
+`openanimate_text_to_speech` (255 voices, 62 languages → local `.wav`),
 `openanimate_edit_video`, `openanimate_reverse_engineer`
 (reference style/structure → original plan), `openanimate_sculta`
 (Sculta 3D preset/recipe → looping clip + scene snippet),
@@ -644,8 +644,8 @@ background motion and sticker pops. That completes the characters →
 backgrounds → designs → themes → styles → shapes → animations
 expansion, and the 1,000+ round: every category is now 1,000+
 (characters 1,081, backgrounds 1,050, designs 1,050, themes 1,050,
-styles 1,056, shapes 1,051, animations 1,063). Voice expansion: 252 voices (54 Kokoro + 2 signature blends + 4 Urdu/Hindi signature presets + 138 license-audited Piper + 30
-missing-languages voices + 24 eSpeak robotic-fallback, Urdu included; plan + per-scene selection) and 1,216 voice
+styles 1,056, shapes 1,051, animations 1,063). Voice expansion: 255 voices (54 Kokoro + 2 signature blends + 4 Urdu/Hindi signature presets + 138 license-audited Piper + 30
+missing-languages voices + 3 Hindi/Urdu Step-2 CPU voices + 24 eSpeak robotic-fallback, Urdu included; plan + per-scene selection) and 1,216 voice
 characters (24 families, voiceCast auto-casting), 1,144 tones
 (22 families, pause shaping, per-scene emotion on any voice) and
 1,096 control presets plus direct volume/speed/pitch/pause/EQ/
@@ -886,6 +886,58 @@ persona across languages. Not a new trained voice, not a clone, and
 not literally the same speaker across languages. The Roman
 Urdu/Hindi generate route defaults to them (Rayan Urdu / Noor
 Hindi). Demo + A/B sampler: `demo/signature-hindustani/`.
+
+### Hindi + Urdu voices expansion (Step 2, 2026-12-23)
+
+New **working CPU voices** (in the 255, model downloads on first use,
+nothing bundled): `nawa-ur-female` + `nawa-ur-male` (Nawa-TTS, MIT,
+Mahwiz Khalil — licence verified live 2026-12-23 on the HF card +
+GitHub LICENSE; ~12 MB ONNX fp16) and `matcha-ur` (Urdu Matcha-TTS,
+Apache-2.0, AhsanTalal; training data CC-BY-4.0; ~64 MB). Kokoro
+Hindi `hf_alpha`/`hf_beta`/`hm_omega`/`hm_psi` now speak **native
+Devanagari** via espeak-ng `hi` G2P (piper-phonemize-node optional
+component), not only Hindi-accented English. Urdu working real voices:
+2 → 5 (plus 2 signature presets). Hindi working native: Indic Tiny
+F/M + Kokoro 4 native.
+
+**Companion artists (link-only, NOT counted as working):** 19 further
+licence-clean Hindi/Urdu voice artists whose models are 3B-class or
+gated — Indic-Speak Kavya/Suhani/Amit + Saba/Zaid with 14 expression
+styles (conditional Indic Open Model License, gated), Veena 4 Hindi
+(Apache-2.0), Svara Hindi F/M with emotion tags (Apache-2.0), Indic
+Parler-TTS Rohit/Divya/Aman/Rani (Apache-2.0, gated), IIT Madras
+FastSpeech2 Hindi/Urdu F/M (CC-BY-4.0, old ESPnet stack). Catalogue +
+per-voice GPU recipe: `node scripts/voices-hindustani.mjs list`.
+Selecting a companion id in a plan errors with its recipe instead of
+silently changing voice. Rejected as non-commercial/no-grant: Piper
+Hindi, XTTS-v2, Meta MMS, F5 base, Sooktam-2, edge-tts/Azure/Google,
+no-licence fine-tunes. Demo + verify: `demo/voices-hindustani/`.
+
+### Hindi + Urdu variations, expressions, accents (Step 3, 2026-12-23)
+
+**390 working recipe presets** over the 15 working Hindi/Urdu base
+voices (Hindi 8, Urdu 7): **10 expressions** (khush, udaas, ghussa,
+hairan, phusphusahat, elaan, kahani, khabar, bachon-wali, daraoni)
+x 15 = 150, **6 accent flavours** (karachi, lahore-punjabi-urdu,
+delhi, mumbai, lucknowi, hyderabadi andaaz) = 60 applicable
+presets, **12 character/age variations** (narrator, dost, ustad,
+villain, hero, heroine, bacha, bachi, dada, dadi-nani, reporter,
+salesman) x 15 = 180. Plan/scene fields: `voiceExpression`,
+`accentFlavour`, `voiceVariation` (plan aliases `expression`,
+`accent`, `variation`; scene `expression` stays the visual face).
+CLI: `--voice-expression`, `--accent-flavour`, `--voice-variation`.
+Catalogue: `node scripts/voices-hindustani.mjs expressions|accents|variations [hi|ur]`.
+Companion trained styles (Indic-Speak 14 styles, Svara emotion
+tags, Parler description variations) are wired as **84 link-only
+expression combos**, never counted as working.
+
+**Honest limits:** these are prosody/EQ/FX **recipe presets, not
+trained emotion or accent models** — khush brightens/quickens (no
+laughter), udaas slows/softens (no crying), andaaz flavours are
+prosody + synth-only pronunciation respelling hints, not native
+Karachi/Delhi/Hyderabadi speakers; bacha/bachi are pitch recipes,
+not real child voices. Captions keep original narration.
+Demo + A/B sampler + verify: `demo/voice-expressions/`.
 
 **Honest limits:** cartoon lip sync, not phoneme-perfect; rendered
 shapes are still 7 + jaw, the 15-viseme set is internal. English
@@ -1159,13 +1211,17 @@ verify: `demo/generate/`.
    included). CLI `scripts/humans.mjs count|list|search "<traits>"|
    get <id|name>|export`. MCP category `human-characters`.
    Verify: `demo/human-world/`.
-4d. **Graphics keywords + Poly Haven CC0 assets** — 35 original
-   graphics-effects keywords (interior-mapping, instancing-variation,
-   volumetrics, ambient-occlusion, rim-light, subsurface, depth-fog,
-   bloom, film-grain, …). Rule: every keyword pairs with the exact
+4d. **Graphics keywords + Poly Haven CC0 assets** — 1,394 original
+   craft keywords in 5 fields (graphics 915, cinematography 198,
+   character-design 121, video-editing 100, animation 60):
+   interior-mapping, rim-light, squash-and-stretch, match-cut,
+   shape-language,
+   depth-of-field, isometric, boolean-operations, watercolour-wash,
+   reverb-tail, kerning, … Newer entries carry an Urdu/Hindi gloss.
+   Generic craft terms, all guidance written originally. Rule: every keyword pairs with the exact
    detail it changes — `{keyword:"interior-mapping",
    target:"tavern windows"}`; vague "more realistic" alone fails the
-   audit. CLI `scripts/graphics.mjs list|search|prompt|audit`;
+   audit. CLI `scripts/graphics.mjs list|count|categories|fields|search|prompt|audit`;
    scene field `"graphics":[{keyword,target}]` or inside
    `three.graphics`. Implemented in the Three.js renderer:
    interior-mapping, instancing-variation, volumetrics, depth-fog,
@@ -1248,3 +1304,22 @@ verify: `demo/generate/`.
 
 All licences: `THIRD_PARTY_LICENSES.md`. Showcase + verify:
 `demo/ten-steps/`.
+
+
+## Visual Premium (9.5 plan Step 1, local)
+Bright saturated colour-script presets (6), text safe-zone + auto-fit (no edge cut), pose/expression/camera variety per scene (no adjacent repeat), compact Urdu+Hindi captions, huge bold hook complete within 1s, catchlight + negative-space rules. Default ON in renderer; opt out with `"visualPremium": false`. Verify: `node demo/visual-premium/verify.mjs`.
+
+
+## Eyes/Ears/Mouth QA + test health (9.5 plan Step 2, local)
+Self-QA rules from the Bansi Bhai v3 audit, now in core
+(`scripts/lib/visual-premium.mjs`): tight pacing (voice lead-in
+<=0.35s, tail <=0.6s — no dead air), pop-in scale floor 0.72 (never
+tiny text or empty cards), arithmetically true count-ups (snapped to
+step, exact landing), caption coverage check (captions cover the
+narration, not summarise it), mouth moves only inside the voice
+window. Eyes caption-change detection now records changes that land
+on a scene cut. Test health: `node scripts/verify-all.mjs` runs every
+`demo/*/verify.mjs` fast with a per-test timeout (`--full` for the
+complete sweep, `--only a,b`, `--list`); stale 248-voice tests updated
+to 255. Proof: `demo/bansi-bhai-chai-v4/`, audit:
+`demo/eyes-ears-mouth-qa/`.

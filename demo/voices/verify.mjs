@@ -27,7 +27,7 @@ for (const v of VOICES) {
     fail(`voice ${v.id} missing metadata`);
 }
 if (!isValidVoice("af_heart") || !isValidVoice("piper-ur_PK-fasih") || isValidVoice("nope")) fail("isValidVoice wrong");
-if (voicesByLanguage("ur").length !== 2) fail("Urdu voices != 2");
+if (voicesByLanguage("ur").length !== 7) fail("Urdu voices != 7 (2 piper + 2 signature + nawa F/M + matcha)");
 if (!voiceError("nope").includes("list.mjs voices")) fail("voiceError missing list hint");
 validatePlan({ voice: "piper-ur_PK-fasih", scenes: [
   { narration: "a", headline: "a", voice: "bm_george" },

@@ -64,7 +64,9 @@ check("report written", fs.readFileSync(files.report, "utf8").includes("Determin
 
 // Real OpenAnimate-created video (ships in demo/).
 const real = path.join(here, "..", "reverse", "new-listicle.mp4");
-if (fs.existsSync(real)) {
+if (process.env.OPENANIMATE_VERIFY_FAST === "1") {
+  console.log("○ real-video scan skipped (fast mode; full run keeps it)");
+} else if (fs.existsSync(real)) {
   const r = await eyesAnalyze(real, { mode: "deterministic", purpose: "self-qa",
     outDir: path.join(tmp, "real") });
   check("real created video scanned", r.analysis.deterministic.framesScanned > 300,

@@ -4,13 +4,13 @@ description: Make a finished vertical animated video (MP4, 1080x1920) from a top
 license: MIT
 compatibility: Requires Node.js 20+, FFmpeg, and internet on first run (downloads free voice model + headless Chrome). Works in Claude Code, Antigravity, Codex, Cursor and other Agent Skills tools.
 metadata:
-  version: "6.0.0"
+  version: "7.0.0"
   author: OpenAnimate contributors
 ---
 
-> Demo media note: old demo videos/sheets/samplers are not shipped (v6.0.0, keeps install light); demo scripts/plans/verifies remain and regenerate them locally.
+> Demo media note: old demo videos/sheets/samplers are not shipped (v7.0.0, keeps install light); demo scripts/plans/verifies remain and regenerate them locally.
 >
-> Human-readable guide: `OpenAnimate-Guide-v6.pdf` in this folder (beginner setup, all libraries, MCP configs).
+> Human-readable guide: `OpenAnimate-Guide-v7.pdf` in this folder (beginner setup, all libraries, MCP configs).
 
 # OpenAnimate — free animation videos from a topic
 
@@ -799,7 +799,7 @@ the MP4.
 
 ## Voices
 
-**252 free voices** (228 natural incl. 2 original signature blends + 4 Urdu/Hindi signature presets + 24 robotic fallback), several
+**255 free voices** (231 natural incl. 2 original signature blends + 4 Urdu/Hindi signature presets + 24 robotic fallback), several
 engines, all local, no pitch-shifted variants counted:
 
 **Voice quality (overhaul 2026-12-19):** every chunk passes one clean
@@ -1108,7 +1108,7 @@ variants over real voices, not new speakers.
 ## Languages
 
 **62 languages, 2,080 language presets** — derived only from the
-252 voices. **50 natural native + 12 robotic-fallback** (never say
+255 voices. **50 natural native + 12 robotic-fallback** (never say
 "62 native"): the 50 natural languages speak native text: English, Urdu,
 Hindi, Japanese,
 Bengali, Tamil, Turkish, Marathi, Gujarati, Punjabi, Malayalam,
@@ -1357,6 +1357,33 @@ as 7 shapes + jaw. Piper timings are labelled estimates. Recorded
 audio keeps energy+letters (Ears timestamps). Honest limit: cartoon
 lip sync, not phoneme-perfect. Demo + verify: `demo/mouth/verify.mjs`.
 
+## Hindi + Urdu voices (Step 2, 2026-12-23)
+
+Working CPU voices in the 255: `nawa-ur-female`/`nawa-ur-male`
+(Nawa-TTS MIT, ~12 MB download) + `matcha-ur` (Urdu Matcha-TTS
+Apache-2.0, ~64 MB); Kokoro Hindi 4 now native Devanagari via
+espeak-ng hi G2P. 19 more licence-clean Hindi/Urdu artists are
+**companion link-only** (Indic-Speak/Veena/Svara/Parler/FastSpeech2;
+3B or gated, GPU recipe) — never count them as working voices.
+Catalogue: `node scripts/voices-hindustani.mjs list|recipe <id>`.
+Demo + verify: `demo/voices-hindustani/verify.mjs`.
+
+## Hindi + Urdu variations/expressions/accents (Step 3, 2026-12-23)
+
+390 working **recipe presets** over 15 Hindi/Urdu base voices:
+10 expressions (khush/udaas/ghussa/hairan/phusphusahat/elaan/
+kahani/khabar/bachon-wali/daraoni) x15 = 150, 6 accent flavours
+(karachi/lahore-punjabi-urdu/delhi/mumbai/lucknowi/hyderabadi
+andaaz) = 60, 12 variations (narrator/dost/ustad/villain/hero/
+heroine/bacha/bachi/dada/dadi-nani/reporter/salesman) x15 = 180.
+Fields: plan/scene `voiceExpression` / `accentFlavour` /
+`voiceVariation` (plan aliases `expression`/`accent`/`variation`).
+Catalogue: `node scripts/voices-hindustani.mjs expressions|accents|variations [hi|ur]`.
+84 companion trained-style combos stay link-only. Honest: prosody/
+EQ/FX recipes, NOT trained emotion/accent models, not native
+regional speakers, bacha/bachi are pitch recipes not child voices.
+Demo + sampler + verify: `demo/voice-expressions/`.
+
 ## Official REA (Reverse Engineer Anything)
 
 When the user wants to understand how an app/game/website/binary (or a
@@ -1551,13 +1578,17 @@ not photoreal — never promise otherwise. Demo + verify:
    included). CLI `scripts/humans.mjs count|list|search "<traits>"|
    get <id|name>|export`. MCP category `human-characters`.
    Verify: `demo/human-world/`.
-4d. **Graphics keywords + Poly Haven CC0 assets** — 35 original
-   graphics-effects keywords (interior-mapping, instancing-variation,
-   volumetrics, ambient-occlusion, rim-light, subsurface, depth-fog,
-   bloom, film-grain, …). Rule: every keyword pairs with the exact
+4d. **Graphics keywords + Poly Haven CC0 assets** — 1,394 original
+   craft keywords in 5 fields (graphics 915, cinematography 198,
+   character-design 121, video-editing 100, animation 60):
+   interior-mapping, rim-light, squash-and-stretch, match-cut,
+   shape-language,
+   depth-of-field, isometric, boolean-operations, watercolour-wash,
+   reverb-tail, kerning, … Newer entries carry an Urdu/Hindi gloss.
+   Generic craft terms, all guidance written originally. Rule: every keyword pairs with the exact
    detail it changes — `{keyword:"interior-mapping",
    target:"tavern windows"}`; vague "more realistic" alone fails the
-   audit. CLI `scripts/graphics.mjs list|search|prompt|audit`;
+   audit. CLI `scripts/graphics.mjs list|count|categories|fields|search|prompt|audit`;
    scene field `"graphics":[{keyword,target}]` or inside
    `three.graphics`. Implemented in the Three.js renderer:
    interior-mapping, instancing-variation, volumetrics, depth-fog,
@@ -1640,3 +1671,22 @@ not photoreal — never promise otherwise. Demo + verify:
 
 All licences: `THIRD_PARTY_LICENSES.md`. Showcase + verify:
 `demo/ten-steps/`.
+
+
+## Visual Premium (9.5 plan Step 1, local)
+Bright saturated colour-script presets (6), text safe-zone + auto-fit (no edge cut), pose/expression/camera variety per scene (no adjacent repeat), compact Urdu+Hindi captions, huge bold hook complete within 1s, catchlight + negative-space rules. Default ON in renderer; opt out with `"visualPremium": false`. Verify: `node demo/visual-premium/verify.mjs`.
+
+
+## Eyes/Ears/Mouth QA + test health (9.5 plan Step 2, local)
+Self-QA rules from the Bansi Bhai v3 audit, now in core
+(`scripts/lib/visual-premium.mjs`): tight pacing (voice lead-in
+<=0.35s, tail <=0.6s — no dead air), pop-in scale floor 0.72 (never
+tiny text or empty cards), arithmetically true count-ups (snapped to
+step, exact landing), caption coverage check (captions cover the
+narration, not summarise it), mouth moves only inside the voice
+window. Eyes caption-change detection now records changes that land
+on a scene cut. Test health: `node scripts/verify-all.mjs` runs every
+`demo/*/verify.mjs` fast with a per-test timeout (`--full` for the
+complete sweep, `--only a,b`, `--list`); stale 248-voice tests updated
+to 255. Proof: `demo/bansi-bhai-chai-v4/`, audit:
+`demo/eyes-ears-mouth-qa/`.

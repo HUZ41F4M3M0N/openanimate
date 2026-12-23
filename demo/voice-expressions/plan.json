@@ -1,0 +1,93 @@
+{
+ "brand": "OpenAnimate",
+ "character": "pip",
+ "music": false,
+ "scenes": [
+  {
+   "expression": "grin",
+   "headline": "خوش — Khush",
+   "label": "Urdu khush (happy) recipe",
+   "language": "ur",
+   "narration": "دوستوں، آج ہم ایک نئی کہانی شروع کرتے ہیں۔",
+   "pose": "wave",
+   "role": "hook",
+   "sky": "dawn",
+   "voice": "nawa-ur-female",
+   "voiceExpression": "khush"
+  },
+  {
+   "expression": "think",
+   "headline": "اداس — Udaas",
+   "label": "Urdu udaas (sad) recipe",
+   "language": "ur",
+   "narration": "دوستوں، آج ہم ایک نئی کہانی شروع کرتے ہیں۔",
+   "pose": "point",
+   "role": "point",
+   "sky": "night",
+   "voice": "nawa-ur-female",
+   "voiceExpression": "udaas"
+  },
+  {
+   "expression": "wow",
+   "headline": "ग़ुस्सा — Ghussa",
+   "label": "Hindi ghussa (angry) recipe",
+   "language": "hi",
+   "narration": "दोस्तों, आज हम एक नई कहानी शुरू करते हैं।",
+   "pose": "point",
+   "role": "point",
+   "sky": "sunset",
+   "voice": "indic-hi-female",
+   "voiceExpression": "ghussa"
+  },
+  {
+   "expression": "smile",
+   "headline": "फुसफुसाहट — Whisper",
+   "label": "Hindi phusphusahat recipe",
+   "language": "hi",
+   "narration": "दोस्तों, आज हम एक नई कहानी शुरू करते हैं।",
+   "pose": "point",
+   "role": "point",
+   "sky": "night",
+   "voice": "indic-hi-female",
+   "voiceExpression": "phusphusahat"
+  },
+  {
+   "accentFlavour": "mumbai",
+   "expression": "happy-eyes",
+   "headline": "Karachi + Mumbai andaaz",
+   "label": "Accent flavours, honest recipes",
+   "language": "hi",
+   "narration": "दोस्तों, यह शहर बहुत बड़ा है, नहीं तो हम घर जाते हैं।",
+   "pose": "celebrate",
+   "role": "point",
+   "sky": "day",
+   "voice": "indic-hi-male"
+  },
+  {
+   "expression": "smile",
+   "headline": "دادی کی کہانی",
+   "label": "Dadi-nani variation + kahani",
+   "language": "ur",
+   "narration": "بیٹا، آؤ میں تمہیں ایک پرانی کہانی سناتی ہوں۔",
+   "pose": "wave",
+   "role": "point",
+   "sky": "sunset",
+   "voice": "nawa-ur-female",
+   "voiceExpression": "kahani",
+   "voiceVariation": "dadi-nani"
+  },
+  {
+   "expression": "grin",
+   "headline": "390 working presets",
+   "label": "Recipe presets, honestly labelled",
+   "language": "en",
+   "narration": "Ten expressions, six accent flavours and twelve variations. Three hundred ninety working presets for Hindi and Urdu voices, honestly labelled as recipes, not trained emotion models.",
+   "pose": "celebrate",
+   "role": "cta",
+   "sky": "dawn",
+   "voice": "signature-female"
+  }
+ ],
+ "template": "story",
+ "title": "Hindi Urdu Expressions Step 3"
+}

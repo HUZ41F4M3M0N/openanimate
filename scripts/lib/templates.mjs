@@ -18,6 +18,7 @@ import { extrasHTML, EXTRAS_CSS, extrasScripts, extrasRuntimeJS, sceneHasExtras 
 import { assetLayerHTML, ASSET_CSS, fontFaceCSS, fontStack, planFontIds, sceneFontId } from "./assets.mjs";
 import { dataSceneHTML, dataScenePayload, DATA_SCENE_CSS, DATA_SCENE_RUNTIME_JS, isDataScene } from "./data-scenes.mjs";
 import { directorSamples } from "./motion-director.mjs";
+import { VISUAL_PREMIUM_CSS, planPoseVariety } from "./visual-premium.mjs";
 
 const esc = (s = "") =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -111,7 +112,7 @@ function storyScene(scene, i, bg, design, total, shapes, reelsLayout, media) {
     : "";
   const orb = scene.sky === "night"
     ? `<circle cx="862" cy="300" r="74" fill="#f6efce"/><circle cx="832" cy="282" r="62" fill="${sky[1]}" opacity="0.55"/>`
-    : `<circle cx="862" cy="320" r="88" fill="#FFD166"/><circle cx="862" cy="320" r="128" fill="#FFD166" opacity="0.28"/>`;
+    : `<circle cx="118" cy="150" r="62" fill="#FFD166"/><circle cx="118" cy="150" r="92" fill="#FFD166" opacity="0.28"/>`;
   const props = (scene.props || [])
     .map((p) => `<div class="prop-wrap" style="left:${p.x ?? 700}px;bottom:${p.bottom ?? 430}px;width:${p.w ?? 300}px">${PROPS[p.kind] || ""}</div>`)
     .join("");
@@ -183,6 +184,8 @@ export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = nu
     })
     .join("\n");
 
+  const premium = plan.visualPremium !== false && plan.premium !== false;
+  const variety = premium ? planPoseVariety(scenes) : scenes.map(s=>({pose:s.pose||"idle",expression:s.expression||"smile"}));
   const data = {
     duration: timeline.duration,
     style: template,
@@ -190,8 +193,7 @@ export function buildHTML(plan, timeline, lipSyncTracks = null, mediaScenes = nu
     reels: reels ? { ...reels, hookText, ctaText } : null,
     scenes: timeline.scenes.map((s, i) => ({
       start: s.start, end: s.end,
-      pose: scenes[i].pose || "idle",
-      expression: scenes[i].expression || "smile",
+      pose: variety[i].pose, expression: variety[i].expression, camera: variety[i].camera || null,
       character: scenes[i].character || plan.character || "pip",
       background: scenes[i].background || plan.background || null,
       design: scenes[i].design || plan.design || null,
@@ -533,9 +535,10 @@ ${EXTRAS_CSS}
 ${fontFaceCSS(planFontIds(plan))}
 ${ASSET_CSS}
 ${DATA_SCENE_CSS}
+${premium ? VISUAL_PREMIUM_CSS : ""}
 </style></head>
 <body>
-<div id="stage"${reels ? ` class="reels-on" data-reels="${esc(reels.id)}" style="--safe-top:${reels.safeZonePx.top}px;--safe-bottom:${reels.safeZonePx.bottom}px;--safe-left:${reels.safeZonePx.left}px;--safe-right:${reels.safeZonePx.right}px"` : ""}>
+<div id="stage" class="${premium ? "visual-premium" : ""}${reels ? " reels-on" : ""}"${reels ? ` data-reels="${esc(reels.id)}" style="--safe-top:${reels.safeZonePx.top}px;--safe-bottom:${reels.safeZonePx.bottom}px;--safe-left:${reels.safeZonePx.left}px;--safe-right:${reels.safeZonePx.right}px"` : ""}>
   ${STYLE_FILTER_DEFS}
   <div class="orb" id="orb1" style="width:640px;height:640px;left:-220px;top:-180px;background:radial-gradient(circle,rgba(46,230,168,.30),transparent 65%)"></div>
   <div class="orb" id="orb2" style="width:760px;height:760px;right:-300px;bottom:120px;background:radial-gradient(circle,rgba(255,176,32,.26),transparent 65%)"></div>

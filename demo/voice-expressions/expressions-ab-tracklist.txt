@@ -1,0 +1,36 @@
+OpenAnimate Step 3 part 2 — expressions/voices naturalness A/B
+Each pair: OLD recipe first, then NEW recipe, same line + voice.
+Recipes are prosody/EQ/pause shaping, not trained emotion models.
+
+1. OLD — Urdu khush (happy) — Nawa female
+2. NEW — Urdu khush (happy) — Nawa female
+3. OLD — Urdu udaas (sad) — Nawa female
+4. NEW — Urdu udaas (sad) — Nawa female
+5. OLD — Urdu ghussa (angry) — Nawa female
+6. NEW — Urdu ghussa (angry) — Nawa female
+7. OLD — Urdu phusphusahat (whisper) — Nawa female
+8. NEW — Urdu phusphusahat (whisper) — Nawa female
+9. OLD — Urdu daraoni (horror) — Nawa female
+10. NEW — Urdu daraoni (horror) — Nawa female
+11. OLD — Urdu villain variation — Rayan
+12. NEW — Urdu villain variation — Rayan
+13. OLD — Urdu dadi-nani + kahani — Nawa female
+14. NEW — Urdu dadi-nani + kahani — Nawa female
+15. OLD — Urdu Karachi andaaz — Nawa female
+16. NEW — Urdu Karachi andaaz — Nawa female
+17. OLD — Hindi khush (happy) — Indic female
+18. NEW — Hindi khush (happy) — Indic female
+19. OLD — Hindi udaas (sad) — Indic female
+20. NEW — Hindi udaas (sad) — Indic female
+21. OLD — Hindi hairan (surprised) — Indic female
+22. NEW — Hindi hairan (surprised) — Indic female
+23. OLD — Hindi phusphusahat (whisper) — Indic female
+24. NEW — Hindi phusphusahat (whisper) — Indic female
+25. OLD — Hindi bachon-wali + bacha (stacked) — Indic female
+26. NEW — Hindi bachon-wali + bacha (stacked) — Indic female
+27. OLD — Hindi elaan (announcer) — Noor
+28. NEW — Hindi elaan (announcer) — Noor
+29. OLD — Hindi Mumbai andaaz — Indic male
+30. NEW — Hindi Mumbai andaaz — Indic male
+31. OLD — Hindi salesman variation — Indic male
+32. NEW — Hindi salesman variation — Indic male

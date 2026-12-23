@@ -1,0 +1,1343 @@
+[
+  {
+    "kind": "earth",
+    "headline": "THE EARTH",
+    "lang": "ur",
+    "narration": "السلام علیکم! یہ ہے اوپن اینیمیٹ کی تین جہتی دنیا، ایک لاکھ کرداروں کا اپنا جہان۔",
+    "voice": "signature-ur-female",
+    "dur": 7.64,
+    "characters": 0,
+    "placements": []
+  },
+  {
+    "kind": "city",
+    "headline": "COUNTRIES & CITIES",
+    "lang": "hi",
+    "narration": "नमस्ते! हर देश और हर बड़े शहर में हज़ारों लोग चलते हैं, काम करते हैं और सपने देखते हैं।",
+    "voice": "signature-hi-female",
+    "dur": 9.1,
+    "characters": 10,
+    "placements": [
+      {
+        "id": "human-8323",
+        "name": "Adeola Lee",
+        "profession": "office-worker",
+        "age": "adult",
+        "role": "commuter, left footpath",
+        "pose": "walk",
+        "x": -5.6,
+        "z": 7.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-43132",
+        "name": "Saqib Huzaifa Inamdar",
+        "profession": "student",
+        "age": "young",
+        "role": "student, left footpath",
+        "pose": "walk",
+        "x": -5.6,
+        "z": 1.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-54279",
+        "name": "Daniyal Haider Urban",
+        "profession": "journalist",
+        "age": "adult",
+        "role": "journalist, left footpath",
+        "pose": "walk",
+        "x": -5.6,
+        "z": -5.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-11753",
+        "name": "Anaya Xenia Sawant",
+        "profession": "designer",
+        "age": "adult",
+        "role": "designer, right footpath",
+        "pose": "walk",
+        "x": 5.6,
+        "z": -3.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-94668",
+        "name": "Khadija Yuki Klein",
+        "profession": "engineer",
+        "age": "adult",
+        "role": "engineer, right footpath",
+        "pose": "walk",
+        "x": 5.6,
+        "z": 2.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-70092",
+        "name": "Aditya Fahad Ferrari",
+        "profession": "artist",
+        "age": "young",
+        "role": "artist, right footpath",
+        "pose": "walk",
+        "x": 5.6,
+        "z": -9.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-70970",
+        "name": "Tehreem Kavya Hashmi",
+        "profession": "teacher",
+        "age": "adult",
+        "role": "crossing the zebra crossing",
+        "pose": "walk",
+        "x": -2.6,
+        "z": 5,
+        "move": "crossX"
+      },
+      {
+        "id": "human-12908",
+        "name": "Veena Maryam Kaur",
+        "profession": "driver",
+        "age": "adult",
+        "role": "crossing the zebra crossing",
+        "pose": "walk",
+        "x": 2.2,
+        "z": 6,
+        "move": "crossX"
+      },
+      {
+        "id": "human-24926",
+        "name": "Wamika Nasrin Abbasi",
+        "profession": "influencer",
+        "age": "young",
+        "role": "waiting at the curb, waving",
+        "pose": "wave",
+        "x": -4.95,
+        "z": 7.6,
+        "move": "stand"
+      },
+      {
+        "id": "human-81890",
+        "name": "Jaroslav Pankaj Chishti",
+        "profession": "shopkeeper",
+        "age": "adult",
+        "role": "bookshop keeper at his door",
+        "pose": "idle",
+        "x": 7.6,
+        "z": 1,
+        "move": "stand"
+      }
+    ]
+  },
+  {
+    "kind": "town",
+    "headline": "TOWNS & SOCIETIES",
+    "lang": "ur",
+    "narration": "چھوٹے قصبوں اور محلوں میں سکون ہے، جہاں ہر چہرہ پہچانا جاتا ہے اور شامیں رنگین ہوتی ہیں۔",
+    "voice": "signature-ur-male",
+    "dur": 7,
+    "characters": 9,
+    "placements": [
+      {
+        "id": "human-63899",
+        "name": "Nayab Parveen Novak",
+        "profession": "teacher",
+        "age": "adult",
+        "role": "mother on left footpath",
+        "pose": "walk",
+        "x": -4.35,
+        "z": 6.2,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-10771",
+        "name": "Nisha Sofia Fadeyi",
+        "profession": "student",
+        "age": "child",
+        "role": "child beside her on footpath",
+        "pose": "walk",
+        "x": -3.95,
+        "z": 5.4,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-7608",
+        "name": "Ghazala Lopez",
+        "profession": "gardener",
+        "age": "adult",
+        "role": "gardener, right footpath",
+        "pose": "walk",
+        "x": 4.35,
+        "z": -1.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-31675",
+        "name": "Girish Tarek Andersen",
+        "profession": "student",
+        "age": "young",
+        "role": "student, right footpath",
+        "pose": "walk",
+        "x": 4.35,
+        "z": -7.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-23643",
+        "name": "Ojasvi Tanvi Andersen",
+        "profession": "baker",
+        "age": "adult",
+        "role": "crossing the zebra crossing",
+        "pose": "walk",
+        "x": -1.8,
+        "z": 4.6,
+        "move": "crossX"
+      },
+      {
+        "id": "human-14348",
+        "name": "Helena Falak Orakzai",
+        "profession": "florist",
+        "age": "adult",
+        "role": "neighbour talking by the fence",
+        "pose": "wave",
+        "x": -5.55,
+        "z": -1.6,
+        "move": "stand"
+      },
+      {
+        "id": "human-7381",
+        "name": "Bilal Novak",
+        "profession": "tailor",
+        "age": "adult",
+        "role": "neighbour talking by the fence",
+        "pose": "idle",
+        "x": -4.75,
+        "z": -2.15,
+        "move": "stand"
+      },
+      {
+        "id": "human-69320",
+        "name": "Efua Bhavna Novakovic",
+        "profession": "none",
+        "age": "elder",
+        "role": "elder resting on the bench",
+        "pose": "think",
+        "x": -5.15,
+        "z": -6.5,
+        "move": "sit"
+      },
+      {
+        "id": "human-45814",
+        "name": "Tariq Bilal Rinaldi",
+        "profession": "gardener",
+        "age": "elder",
+        "role": "tending the front garden",
+        "pose": "point",
+        "x": 5.7,
+        "z": -5.2,
+        "move": "stand"
+      }
+    ]
+  },
+  {
+    "kind": "forest",
+    "headline": "FORESTS",
+    "lang": "hi",
+    "narration": "घने जंगलों में हवा गाती है, रोशनी पत्तों से छनकर आती है और हमारे किरदार प्रकृति के साथ चलते हैं।",
+    "voice": "signature-hi-male",
+    "dur": 8.75,
+    "characters": 5,
+    "placements": [
+      {
+        "id": "human-47372",
+        "name": "Aaliya Yasmin Das",
+        "profession": "student",
+        "age": "young",
+        "role": "hiker on the forest path",
+        "pose": "walk",
+        "x": -0.85,
+        "z": 5.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-94839",
+        "name": "Ubaid Bilal Pirzada",
+        "profession": "photographer",
+        "age": "adult",
+        "role": "hiker returning on the path",
+        "pose": "walk",
+        "x": 0.85,
+        "z": -6.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-89527",
+        "name": "Chetan Diego Fadeyi",
+        "profession": "footballer",
+        "age": "elder",
+        "role": "resting on the fallen log",
+        "pose": "think",
+        "x": -3.6,
+        "z": -4,
+        "move": "sit"
+      },
+      {
+        "id": "human-12261",
+        "name": "Shazia Adeola Orlov",
+        "profession": "photographer",
+        "age": "adult",
+        "role": "photographing mushrooms",
+        "pose": "point",
+        "x": 2.5,
+        "z": 0.8,
+        "move": "stand"
+      },
+      {
+        "id": "human-66501",
+        "name": "Leonid Kashif Greco",
+        "profession": "artist",
+        "age": "adult",
+        "role": "sketching among the trees",
+        "pose": "think",
+        "x": -2.6,
+        "z": -8.6,
+        "move": "stand"
+      }
+    ]
+  },
+  {
+    "kind": "cafe",
+    "headline": "CAFÉS",
+    "lang": "ur",
+    "narration": "کیفے میں دوست کافی پیتے ہیں، کھڑکیوں میں روشنی جلتی ہے اور نئے خوابوں کی باتیں ہوتی ہیں۔",
+    "voice": "signature-ur-female",
+    "dur": 8.19,
+    "characters": 8,
+    "placements": [
+      {
+        "id": "human-50128",
+        "name": "Veena Zawadi Nair",
+        "profession": "baker",
+        "age": "adult",
+        "role": "barista behind the counter",
+        "pose": "idle",
+        "x": -3.2,
+        "z": -6.65,
+        "move": "stand"
+      },
+      {
+        "id": "human-38879",
+        "name": "Yashvi Zara Novikova",
+        "profession": "writer",
+        "age": "adult",
+        "role": "coffee with a friend, front table",
+        "pose": "wave",
+        "x": -3.08,
+        "z": 1.65,
+        "move": "sit"
+      },
+      {
+        "id": "human-14935",
+        "name": "Daniyal Wojtek Erdogan",
+        "profession": "designer",
+        "age": "young",
+        "role": "coffee with a friend, front table",
+        "pose": "idle",
+        "x": -2.12,
+        "z": 1.65,
+        "move": "sit"
+      },
+      {
+        "id": "human-84278",
+        "name": "Kavya Chiara Varma",
+        "profession": "student",
+        "age": "young",
+        "role": "studying solo, table 2",
+        "pose": "think",
+        "x": 0.2,
+        "z": -3.75,
+        "move": "sit"
+      },
+      {
+        "id": "human-15279",
+        "name": "Nisha Fatima Ibe",
+        "profession": "musician",
+        "age": "adult",
+        "role": "coffee with a friend, front table",
+        "pose": "idle",
+        "x": 2.72,
+        "z": 1.95,
+        "move": "sit"
+      },
+      {
+        "id": "human-75625",
+        "name": "Yelena Kinza Jadhav",
+        "profession": "singer",
+        "age": "adult",
+        "role": "coffee with a friend, front table",
+        "pose": "wave",
+        "x": 3.68,
+        "z": 1.95,
+        "move": "sit"
+      },
+      {
+        "id": "human-47949",
+        "name": "Hamza Arman Orlov",
+        "profession": "office-worker",
+        "age": "young",
+        "role": "ordering at the counter",
+        "pose": "point",
+        "x": -1.15,
+        "z": -4.15,
+        "move": "stand"
+      },
+      {
+        "id": "human-93949",
+        "name": "Zoltan Pavel Zachariah",
+        "profession": "influencer",
+        "age": "young",
+        "role": "walking down the cafe aisle",
+        "pose": "walk",
+        "x": 1.9,
+        "z": 3.8,
+        "move": "laneZ"
+      }
+    ]
+  },
+  {
+    "kind": "restaurant",
+    "headline": "RESTAURANTS",
+    "lang": "hi",
+    "narration": "रेस्टोरेंट में स्वादिष्ट खाना बनता है और हर मेज़ पर खुशियाँ परोसी जाती हैं।",
+    "voice": "signature-hi-female",
+    "dur": 7.26,
+    "characters": 8,
+    "placements": [
+      {
+        "id": "human-26448",
+        "name": "Wale Kwame Karimov",
+        "profession": "chef",
+        "age": "adult",
+        "role": "chef behind the buffet",
+        "pose": "idle",
+        "x": -2.6,
+        "z": -6.7,
+        "move": "stand"
+      },
+      {
+        "id": "human-20246",
+        "name": "Ritu Aarohi Mehta",
+        "profession": "chef",
+        "age": "young",
+        "role": "waiter by the buffet",
+        "pose": "point",
+        "x": 3.1,
+        "z": -4.45,
+        "move": "stand"
+      },
+      {
+        "id": "human-13898",
+        "name": "Urvi Noor Singh",
+        "profession": "baker",
+        "age": "young",
+        "role": "waiter walking the red carpet",
+        "pose": "walk",
+        "x": 0,
+        "z": 3.2,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-17939",
+        "name": "Shreya Bisma Horvat",
+        "profession": "lawyer",
+        "age": "adult",
+        "role": "dinner for two, front table",
+        "pose": "idle",
+        "x": -3.68,
+        "z": 1.45,
+        "move": "sit"
+      },
+      {
+        "id": "human-17568",
+        "name": "Samina Yelena Qureshi",
+        "profession": "lawyer",
+        "age": "adult",
+        "role": "dinner for two, front table",
+        "pose": "wave",
+        "x": -2.72,
+        "z": 1.45,
+        "move": "sit"
+      },
+      {
+        "id": "human-86247",
+        "name": "Achieng Samina Ignacio",
+        "profession": "florist",
+        "age": "elder",
+        "role": "dinner solo, centre table",
+        "pose": "idle",
+        "x": 0,
+        "z": -3.55,
+        "move": "sit"
+      },
+      {
+        "id": "human-49159",
+        "name": "Ojasvi Nia Tomic",
+        "profession": "engineer",
+        "age": "adult",
+        "role": "dinner for two, front table",
+        "pose": "think",
+        "x": 2.92,
+        "z": 1.65,
+        "move": "sit"
+      },
+      {
+        "id": "human-63381",
+        "name": "Saanvi Komal Sharma",
+        "profession": "designer",
+        "age": "adult",
+        "role": "dinner for two, front table",
+        "pose": "idle",
+        "x": 3.88,
+        "z": 1.65,
+        "move": "sit"
+      }
+    ]
+  },
+  {
+    "kind": "salon",
+    "headline": "SALONS",
+    "lang": "ur",
+    "narration": "سیلون میں ہر کوئی نیا انداز پاتا ہے اور آئینے میں مسکرا کر خود کو دیکھتا ہے۔",
+    "voice": "signature-ur-male",
+    "dur": 7,
+    "characters": 7,
+    "placements": [
+      {
+        "id": "human-26938",
+        "name": "Greta Isabella Wattoo",
+        "profession": "influencer",
+        "age": "young",
+        "role": "customer in salon chair 1",
+        "pose": "idle",
+        "x": -6,
+        "z": -4.25,
+        "move": "sit"
+      },
+      {
+        "id": "human-30845",
+        "name": "Isabella Marta Kapoor",
+        "profession": "barber",
+        "age": "adult",
+        "role": "barber beside chair 1",
+        "pose": "point",
+        "x": -4.95,
+        "z": -3.85,
+        "move": "stand"
+      },
+      {
+        "id": "human-60776",
+        "name": "Oksana Tahira Popov",
+        "profession": "singer",
+        "age": "adult",
+        "role": "customer in salon chair 2",
+        "pose": "wave",
+        "x": -2,
+        "z": -4.25,
+        "move": "sit"
+      },
+      {
+        "id": "human-57381",
+        "name": "Ojasvi Bilqis Petrov",
+        "profession": "barber",
+        "age": "adult",
+        "role": "barber beside chair 2",
+        "pose": "point",
+        "x": -0.95,
+        "z": -3.85,
+        "move": "stand"
+      },
+      {
+        "id": "human-32593",
+        "name": "Ngozi Imani Rao",
+        "profession": "teacher",
+        "age": "adult",
+        "role": "customer in salon chair 3",
+        "pose": "idle",
+        "x": 2,
+        "z": -4.25,
+        "move": "sit"
+      },
+      {
+        "id": "human-14775",
+        "name": "Naina Tanvi Abebe",
+        "profession": "student",
+        "age": "young",
+        "role": "waiting on the sofa",
+        "pose": "think",
+        "x": -4.7,
+        "z": 1.95,
+        "move": "sit"
+      },
+      {
+        "id": "human-49109",
+        "name": "Samina Zara Freitas",
+        "profession": "florist",
+        "age": "young",
+        "role": "arriving, waving at the desk",
+        "pose": "wave",
+        "x": 4.9,
+        "z": 3,
+        "move": "stand"
+      }
+    ]
+  },
+  {
+    "kind": "clinic",
+    "headline": "CLINICS",
+    "lang": "hi",
+    "narration": "क्लीनिक में डॉक्टर मरीज़ों की देखभाल करते हैं, क्योंकि सेहत सबसे बड़ी दौलत है।",
+    "voice": "signature-hi-male",
+    "dur": 7.05,
+    "characters": 7,
+    "placements": [
+      {
+        "id": "human-55073",
+        "name": "Maha Petra Fedorova",
+        "profession": "doctor",
+        "age": "adult",
+        "role": "doctor by the exam bed",
+        "pose": "point",
+        "x": 3.9,
+        "z": -2.5,
+        "move": "stand"
+      },
+      {
+        "id": "human-87708",
+        "name": "Manpreet Palak Horvat",
+        "profession": "nurse",
+        "age": "adult",
+        "role": "nurse behind reception",
+        "pose": "idle",
+        "x": -1.3,
+        "z": -6.4,
+        "move": "stand"
+      },
+      {
+        "id": "human-8400",
+        "name": "Danish Klein",
+        "profession": "streamer",
+        "age": "elder",
+        "role": "patient waiting, chair 2",
+        "pose": "think",
+        "x": -5.05,
+        "z": -2.28,
+        "move": "sit"
+      },
+      {
+        "id": "human-74033",
+        "name": "Suraj Vivaan Radebe",
+        "profession": "teacher",
+        "age": "adult",
+        "role": "patient waiting, chair 4",
+        "pose": "idle",
+        "x": -2.35,
+        "z": -2.28,
+        "move": "sit"
+      },
+      {
+        "id": "human-72474",
+        "name": "Rania Amara Lund",
+        "profession": "student",
+        "age": "elder",
+        "role": "elder patient waiting, chair 5",
+        "pose": "idle",
+        "x": -1,
+        "z": -2.28,
+        "move": "sit"
+      },
+      {
+        "id": "human-34039",
+        "name": "Yamini Bhumika Zaman",
+        "profession": "pharmacist",
+        "age": "adult",
+        "role": "patient at reception desk",
+        "pose": "idle",
+        "x": 1.7,
+        "z": -4.05,
+        "move": "stand"
+      },
+      {
+        "id": "human-34598",
+        "name": "Zoya Rimsha Aftab",
+        "profession": "student",
+        "age": "young",
+        "role": "walking through the waiting area",
+        "pose": "walk",
+        "x": -3.4,
+        "z": 3.4,
+        "move": "walkX"
+      }
+    ]
+  },
+  {
+    "kind": "office",
+    "headline": "OFFICES & BUSINESS",
+    "lang": "ur",
+    "narration": "دفتروں اور اونچی عمارتوں میں ٹیمیں مل کر کام کرتی ہیں اور بڑے بڑے منصوبے بناتی ہیں۔",
+    "voice": "signature-ur-female",
+    "dur": 7.22,
+    "characters": 8,
+    "placements": [
+      {
+        "id": "human-67905",
+        "name": "Wanda Sehar Nimbalkar",
+        "profession": "office-worker",
+        "age": "adult",
+        "role": "working at desk 1",
+        "pose": "think",
+        "x": -3.9,
+        "z": -0.25,
+        "move": "sit"
+      },
+      {
+        "id": "human-33676",
+        "name": "Gauri Shazia Lee",
+        "profession": "engineer",
+        "age": "adult",
+        "role": "working at desk 2",
+        "pose": "idle",
+        "x": 0.3,
+        "z": -0.65,
+        "move": "sit"
+      },
+      {
+        "id": "human-31590",
+        "name": "Hira Kiran Farooqui",
+        "profession": "designer",
+        "age": "adult",
+        "role": "working at desk 3",
+        "pose": "idle",
+        "x": 4.5,
+        "z": -0.25,
+        "move": "sit"
+      },
+      {
+        "id": "human-50922",
+        "name": "Ekta Parisa Boateng",
+        "profession": "journalist",
+        "age": "young",
+        "role": "working at front desk",
+        "pose": "think",
+        "x": -2.6,
+        "z": 4.15,
+        "move": "sit"
+      },
+      {
+        "id": "human-24499",
+        "name": "Ola Fatima Vasiliev",
+        "profession": "lawyer",
+        "age": "adult",
+        "role": "presenting at the whiteboard",
+        "pose": "point",
+        "x": -4.9,
+        "z": 2.1,
+        "move": "stand"
+      },
+      {
+        "id": "human-87189",
+        "name": "Indra Lucas Ali",
+        "profession": "office-worker",
+        "age": "young",
+        "role": "discussion by the plant",
+        "pose": "wave",
+        "x": 5,
+        "z": 4.5,
+        "move": "stand"
+      },
+      {
+        "id": "human-23623",
+        "name": "Chiara Ishita Ali",
+        "profession": "scientist",
+        "age": "adult",
+        "role": "discussion by the plant",
+        "pose": "idle",
+        "x": 5.85,
+        "z": 3.95,
+        "move": "stand"
+      },
+      {
+        "id": "human-54935",
+        "name": "Qurat Simran Ferrari",
+        "profession": "streamer",
+        "age": "young",
+        "role": "walking the office aisle",
+        "pose": "walk",
+        "x": 0.4,
+        "z": 6.8,
+        "move": "laneZ"
+      }
+    ]
+  },
+  {
+    "kind": "market",
+    "headline": "SHOPS & MARKETS",
+    "lang": "hi",
+    "narration": "दुकानों और बाज़ारों में रौनक है, रंग बिरंगे ठेले हैं और हर गली में ज़िंदगी की चहल पहल है।",
+    "voice": "signature-hi-female",
+    "dur": 8.54,
+    "characters": 11,
+    "placements": [
+      {
+        "id": "human-83110",
+        "name": "Zubair Bhavesh Kovac",
+        "profession": "shopkeeper",
+        "age": "adult",
+        "role": "keeper behind fruit stall",
+        "pose": "wave",
+        "x": -4.6,
+        "z": -0.45,
+        "move": "stand"
+      },
+      {
+        "id": "human-70968",
+        "name": "Madina Diya Ilyas",
+        "profession": "shopkeeper",
+        "age": "adult",
+        "role": "keeper behind greens stall",
+        "pose": "idle",
+        "x": 0,
+        "z": -1.65,
+        "move": "stand"
+      },
+      {
+        "id": "human-86445",
+        "name": "Naina Aarohi Joshi",
+        "profession": "tailor",
+        "age": "adult",
+        "role": "keeper behind clothes stall",
+        "pose": "idle",
+        "x": 4.6,
+        "z": -0.45,
+        "move": "stand"
+      },
+      {
+        "id": "human-33281",
+        "name": "Nimra Olga Muller",
+        "profession": "teacher",
+        "age": "adult",
+        "role": "shopper at fruit stall",
+        "pose": "point",
+        "x": -4.35,
+        "z": 2.05,
+        "move": "stand"
+      },
+      {
+        "id": "human-62807",
+        "name": "Maryam Kavita Tanaka",
+        "profession": "teacher",
+        "age": "elder",
+        "role": "shopper at greens stall",
+        "pose": "idle",
+        "x": 0.35,
+        "z": 0.85,
+        "move": "stand"
+      },
+      {
+        "id": "human-38222",
+        "name": "Adeola Mahnoor Yadav",
+        "profession": "student",
+        "age": "young",
+        "role": "shopper at clothes stall",
+        "pose": "wave",
+        "x": 4.85,
+        "z": 2.05,
+        "move": "stand"
+      },
+      {
+        "id": "human-78945",
+        "name": "Tunde Viktor Acharya",
+        "profession": "baker",
+        "age": "adult",
+        "role": "customer at the bakery window",
+        "pose": "point",
+        "x": -5.7,
+        "z": -3.35,
+        "move": "stand"
+      },
+      {
+        "id": "human-35976",
+        "name": "Huzaifa Jelani Qadri",
+        "profession": "driver",
+        "age": "adult",
+        "role": "walking the market street, left",
+        "pose": "walk",
+        "x": -7.1,
+        "z": 5.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-25455",
+        "name": "Gurpreet Shahid Hussain",
+        "profession": "photographer",
+        "age": "young",
+        "role": "walking the market street, right",
+        "pose": "walk",
+        "x": 7.1,
+        "z": -1.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-75668",
+        "name": "Olga Jamila Smirnov",
+        "profession": "florist",
+        "age": "adult",
+        "role": "mother walking with child",
+        "pose": "walk",
+        "x": -1.5,
+        "z": 7.6,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-72284",
+        "name": "Raheel Luqman Dubois",
+        "profession": "student",
+        "age": "child",
+        "role": "child beside her",
+        "pose": "walk",
+        "x": -0.85,
+        "z": 7.15,
+        "move": "laneZ"
+      }
+    ]
+  },
+  {
+    "kind": "home",
+    "headline": "HOUSES & HOMES",
+    "lang": "ur",
+    "narration": "ہر گھر میں ایک خاندان ہے، محبت ہے، آگ کی گرمی ہے اور واپسی کا سکون ہے۔",
+    "voice": "signature-ur-male",
+    "dur": 7,
+    "characters": 5,
+    "placements": [
+      {
+        "id": "human-58347",
+        "name": "Rimsha Adeola Sawant",
+        "profession": "none",
+        "age": "elder",
+        "role": "grandmother on the family sofa",
+        "pose": "idle",
+        "x": -0.68,
+        "z": 0.45,
+        "move": "sit"
+      },
+      {
+        "id": "human-56474",
+        "name": "Faisal Osama Sithole",
+        "profession": "gamer",
+        "age": "elder",
+        "role": "grandfather on the family sofa",
+        "pose": "think",
+        "x": 0.68,
+        "z": 0.45,
+        "move": "sit"
+      },
+      {
+        "id": "human-27465",
+        "name": "Imani Warda Haldar",
+        "profession": "chef",
+        "age": "adult",
+        "role": "cooking at the kitchen counter",
+        "pose": "point",
+        "x": 4.15,
+        "z": 3.55,
+        "move": "stand"
+      },
+      {
+        "id": "human-25451",
+        "name": "Shreya Sana Rinaldi",
+        "profession": "student",
+        "age": "child",
+        "role": "child sitting on the rug",
+        "pose": "wave",
+        "x": -1.95,
+        "z": 0.55,
+        "move": "sit"
+      },
+      {
+        "id": "human-26008",
+        "name": "Mina Chiara Cardoso",
+        "profession": "teacher",
+        "age": "adult",
+        "role": "by the fireplace, welcoming",
+        "pose": "wave",
+        "x": -2.35,
+        "z": -4.5,
+        "move": "stand"
+      }
+    ]
+  },
+  {
+    "kind": "nature",
+    "headline": "PARKS, FARMS & SEAS",
+    "lang": "hi",
+    "narration": "पार्कों, खेतों, पहाड़ों और समंदर के किनारे भी यही दुनिया साँस लेती है।",
+    "voice": "signature-hi-male",
+    "dur": 7,
+    "characters": 8,
+    "placements": [
+      {
+        "id": "human-2794",
+        "name": "Mia Siddiqui",
+        "profession": "teacher",
+        "age": "elder",
+        "role": "resting on the park bench",
+        "pose": "idle",
+        "x": -3.28,
+        "z": 2.05,
+        "move": "sit"
+      },
+      {
+        "id": "human-90620",
+        "name": "Marco Hemant Rangan",
+        "profession": "none",
+        "age": "elder",
+        "role": "resting on the park bench",
+        "pose": "think",
+        "x": -2.32,
+        "z": 2.05,
+        "move": "sit"
+      },
+      {
+        "id": "human-79909",
+        "name": "Temi Hira Mwangi",
+        "profession": "athlete",
+        "age": "young",
+        "role": "walking the park path",
+        "pose": "walk",
+        "x": -0.8,
+        "z": 4.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-47075",
+        "name": "Lekan Rami Kovac",
+        "profession": "student",
+        "age": "young",
+        "role": "walking the park path",
+        "pose": "walk",
+        "x": 0.8,
+        "z": -4.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-11956",
+        "name": "Bhumika Olivia Thorat",
+        "profession": "farmer",
+        "age": "adult",
+        "role": "farmer checking the crop rows",
+        "pose": "point",
+        "x": 7.1,
+        "z": -7.2,
+        "move": "stand"
+      },
+      {
+        "id": "human-8923",
+        "name": "Rania Nagy",
+        "profession": "farmer",
+        "age": "adult",
+        "role": "farmer walking the field edge",
+        "pose": "walk",
+        "x": 9.7,
+        "z": -5.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-69899",
+        "name": "Kwame Viktor Zhang",
+        "profession": "fisher",
+        "age": "adult",
+        "role": "fisher sitting in his boat",
+        "pose": "idle",
+        "x": -7.3,
+        "z": -12.5,
+        "move": "sit"
+      },
+      {
+        "id": "human-8404",
+        "name": "Ali Reddy",
+        "profession": "student",
+        "age": "child",
+        "role": "child celebrating by the path",
+        "pose": "celebrate",
+        "x": 2.15,
+        "z": 4.6,
+        "move": "stand"
+      }
+    ]
+  },
+  {
+    "kind": "school",
+    "headline": "SCHOOLS & LIBRARIES",
+    "lang": "ur",
+    "narration": "اسکول میں بچے پڑھتے اور کھیلتے ہیں، اور لائبریری کی ہر کتاب ایک نئی کہانی سناتی ہے۔",
+    "voice": "signature-ur-female",
+    "dur": 7.11,
+    "characters": 10,
+    "placements": [
+      {
+        "id": "human-36365",
+        "name": "Yuki Garima Henriques",
+        "profession": "teacher",
+        "age": "adult",
+        "role": "teacher on the court",
+        "pose": "point",
+        "x": -1.9,
+        "z": 3.1,
+        "move": "stand"
+      },
+      {
+        "id": "human-20904",
+        "name": "Ojasvi Iqra Baranov",
+        "profession": "student",
+        "age": "child",
+        "role": "child on the left swing",
+        "pose": "idle",
+        "x": -5.1,
+        "z": 1,
+        "move": "swing"
+      },
+      {
+        "id": "human-62264",
+        "name": "Jibran Ivan Durrani",
+        "profession": "student",
+        "age": "child",
+        "role": "child on the right swing",
+        "pose": "wave",
+        "x": 5.1,
+        "z": 1,
+        "move": "swing"
+      },
+      {
+        "id": "human-86937",
+        "name": "Emre Hassan Sharma",
+        "profession": "student",
+        "age": "child",
+        "role": "resting on the bench",
+        "pose": "idle",
+        "x": -3.85,
+        "z": 8.65,
+        "move": "sit"
+      },
+      {
+        "id": "human-19344",
+        "name": "Urvi Shabana Yamada",
+        "profession": "student",
+        "age": "child",
+        "role": "resting on the bench",
+        "pose": "wave",
+        "x": -2.95,
+        "z": 8.65,
+        "move": "sit"
+      },
+      {
+        "id": "human-97957",
+        "name": "Omprakash Fahad Lopez",
+        "profession": "student",
+        "age": "child",
+        "role": "walking to school, left path",
+        "pose": "walk",
+        "x": -5.4,
+        "z": 6.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-2971",
+        "name": "Divya Lemma",
+        "profession": "student",
+        "age": "child",
+        "role": "walking to school, right path",
+        "pose": "walk",
+        "x": 5.4,
+        "z": -1.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-21269",
+        "name": "Zuri Charvi Saleh",
+        "profession": "student",
+        "age": "young",
+        "role": "friends talking by the court",
+        "pose": "wave",
+        "x": 2.3,
+        "z": 5.9,
+        "move": "stand"
+      },
+      {
+        "id": "human-28935",
+        "name": "Rohan Tunde Jankovic",
+        "profession": "student",
+        "age": "young",
+        "role": "friends talking by the court",
+        "pose": "idle",
+        "x": 3.25,
+        "z": 5.45,
+        "move": "stand"
+      },
+      {
+        "id": "human-26570",
+        "name": "Wajeeha Aigerim Haddad",
+        "profession": "librarian",
+        "age": "adult",
+        "role": "librarian welcoming readers",
+        "pose": "wave",
+        "x": 5.9,
+        "z": -3.6,
+        "move": "stand"
+      }
+    ]
+  },
+  {
+    "kind": "finale",
+    "headline": "100,000 CHARACTERS",
+    "lang": "hi",
+    "narration": "रात को शहर जगमगाता है और आतिशबाज़ी होती है। ये थी ओपन एनिमेट की दुनिया, एक लाख किरदारों का घर!",
+    "voice": "signature-hi-female",
+    "dur": 10.13,
+    "characters": 12,
+    "placements": [
+      {
+        "id": "human-42379",
+        "name": "Emma Bushra Kaya",
+        "profession": "singer",
+        "age": "adult",
+        "role": "evening footpath, left",
+        "pose": "walk",
+        "x": -5.6,
+        "z": 3.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-38863",
+        "name": "Katarina Linta Lashari",
+        "profession": "musician",
+        "age": "adult",
+        "role": "evening footpath, left",
+        "pose": "walk",
+        "x": -5.6,
+        "z": -4.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-24812",
+        "name": "Chiara Nadia Mbeki",
+        "profession": "dancer",
+        "age": "young",
+        "role": "evening footpath, left",
+        "pose": "walk",
+        "x": -5.6,
+        "z": -10.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-55469",
+        "name": "Tania Chhavi Rahman",
+        "profession": "athlete",
+        "age": "young",
+        "role": "evening footpath, right",
+        "pose": "walk",
+        "x": 5.6,
+        "z": -1.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-57581",
+        "name": "Meera Tara Patel",
+        "profession": "artist",
+        "age": "adult",
+        "role": "evening footpath, right",
+        "pose": "walk",
+        "x": 5.6,
+        "z": -7.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-2572",
+        "name": "Tariq Costa",
+        "profession": "streamer",
+        "age": "young",
+        "role": "evening footpath, right",
+        "pose": "walk",
+        "x": 5.6,
+        "z": 2.5,
+        "move": "laneZ"
+      },
+      {
+        "id": "human-18466",
+        "name": "Uma Ava Ghosh",
+        "profession": "teacher",
+        "age": "young",
+        "role": "crossing under the lights",
+        "pose": "walk",
+        "x": -2.4,
+        "z": 5.5,
+        "move": "crossX"
+      },
+      {
+        "id": "human-48749",
+        "name": "Grace Garima Weber",
+        "profession": "engineer",
+        "age": "young",
+        "role": "crossing under the lights",
+        "pose": "walk",
+        "x": 2.4,
+        "z": 6.5,
+        "move": "crossX"
+      },
+      {
+        "id": "human-45319",
+        "name": "Jiwoo Falak Hussain",
+        "profession": "dancer",
+        "age": "adult",
+        "role": "celebrating on the pavement corner",
+        "pose": "celebrate",
+        "x": 5.1,
+        "z": 7,
+        "move": "stand"
+      },
+      {
+        "id": "human-42266",
+        "name": "Johanna Maryam Fedorova",
+        "profession": "singer",
+        "age": "young",
+        "role": "celebrating on the pavement corner",
+        "pose": "wave",
+        "x": 6,
+        "z": 6.45,
+        "move": "stand"
+      },
+      {
+        "id": "human-35272",
+        "name": "Olivia Johanna Karimov",
+        "profession": "musician",
+        "age": "young",
+        "role": "celebrating on the pavement corner",
+        "pose": "celebrate",
+        "x": 4.3,
+        "z": 6.4,
+        "move": "stand"
+      },
+      {
+        "id": "human-1173",
+        "name": "Beatriz Ibe",
+        "profession": "photographer",
+        "age": "adult",
+        "role": "photographing the celebration",
+        "pose": "point",
+        "x": 3.3,
+        "z": 7.7,
+        "move": "stand"
+      }
+    ]
+  }
+]

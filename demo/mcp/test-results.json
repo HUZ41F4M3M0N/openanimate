@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-22T16:37:23.231Z",
+  "when": "2026-12-23T18:27:15.426Z",
   "results": [
     {
       "name": "initialize handshake",
@@ -14,7 +14,7 @@
     {
       "name": "list_categories",
       "ok": true,
-      "detail": "total 220987 presets"
+      "detail": "total 220990 presets"
     },
     {
       "name": "search_presets templates~urdu",
@@ -24,7 +24,7 @@
     {
       "name": "search_presets voices ur-PK",
       "ok": true,
-      "detail": "signature-ur-female, signature-ur-male, piper-ur_PK-aegis_female, piper-ur_PK-fasih"
+      "detail": "signature-ur-female, signature-ur-male, piper-ur_PK-aegis_female, piper-ur_PK-fasih, nawa-ur-female, nawa-ur-male, matcha-ur"
     },
     {
       "name": "get_preset language ur",
@@ -59,7 +59,7 @@
     {
       "name": "text_to_speech Urdu native",
       "ok": true,
-      "detail": "piper-ur_PK-fasih, 2.9s, 136 KB"
+      "detail": "piper-ur_PK-fasih, 3.56s, 167 KB"
     },
     {
       "name": "reverse_engineer showcase reference",
@@ -130,16 +130,6 @@
       "name": "generate_video rejects no route",
       "ok": true,
       "detail": "pick exactly one route: prompt, message, voiceFile, or referenceFile (+topic)."
-    },
-    {
-      "name": "create_video renders MP4",
-      "ok": true,
-      "detail": "/home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4 (13.3s, 1.26 MB)"
-    },
-    {
-      "name": "create_video progress notifications",
-      "ok": true,
-      "detail": "20 notifications, last: verify with: node scripts/qa.mjs /home/hatch/workspace/animation-skill/openanimate/demo/mcp/openanimate-mcp-test.mp4"
     }
   ]
 }

@@ -22,16 +22,21 @@ const check = (name, ok) => {
   if (!ok) failures++;
 };
 
-// 1) Registry: 248 voices, signature blends frozen and valid.
-check("248 voices", VOICES.length === 248);
-check("2 signature voices", SIGNATURE_VOICES.length === 2);
+// 1) Registry: 255 voices, signature blends frozen and valid.
+check("255 voices", VOICES.length === 255);
+// 2 Kokoro signature blends + 4 Urdu/Hindi signature presets (v6+)
+check("6 signature voices (2 blends + 4 presets)", SIGNATURE_VOICES.length === 6);
 for (const v of SIGNATURE_VOICES) {
   check(`${v.id} valid + listable`, isValidVoice(v.id) && getVoice(v.id).family === "signature");
-  const sum = v.blend.reduce((a, [, w]) => a + w, 0);
-  check(`${v.id} blend weights sum to 1`, Math.abs(sum - 1) < 1e-9);
-  check(`${v.id} blend components are Kokoro voices`,
-    v.blend.every(([id]) => getVoice(id)?.engine === "kokoro"));
-  check(`${v.id} Apache-2.0`, v.license === "Apache-2.0");
+  if (v.blend) {
+    const sum = v.blend.reduce((a, [, w]) => a + w, 0);
+    check(`${v.id} blend weights sum to 1`, Math.abs(sum - 1) < 1e-9);
+    check(`${v.id} blend components are Kokoro voices`,
+      v.blend.every(([id]) => getVoice(id)?.engine === "kokoro"));
+    check(`${v.id} Apache-2.0`, v.license === "Apache-2.0");
+  } else {
+    check(`${v.id} preset has base voice`, Boolean(v.baseVoice || v.preset || v.engine === "signature-preset"));
+  }
 }
 
 // 2) Phoneme -> 15-viseme mapping.
@@ -89,6 +94,13 @@ const beakWide = characterSVG("wally", { expression: "smile", t: 1, mouthViseme:
 check("beak character still animates", beakRest !== beakWide);
 
 // 6) Live synthesis: signature determinism + measured sidecar.
+// Fast mode skips synthesis (slow on CPU); full run keeps it.
+if (process.env.OPENANIMATE_VERIFY_FAST === "1") {
+  console.log("ok - live synthesis skipped (fast mode)");
+  check("doctor mouth check shape", typeof checkMouth().available === "boolean");
+  console.log(failures ? `\nmouth verify FAILED (${failures})` : "\nmouth verify OK (fast)");
+  process.exit(failures ? 1 : 0);
+}
 // (Downloads the ~92 MB timestamped model once to cache if missing.)
 const hash = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 const line = "Hello world, same signature line.";

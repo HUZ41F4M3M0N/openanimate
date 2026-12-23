@@ -25,6 +25,9 @@ import { checkGraphicsKeywords } from "./lib/graphics-keywords.mjs";
 import { checkPolyHaven } from "./lib/polyhaven.mjs";
 import { checkUniRig } from "./lib/unirig-recipe.mjs";
 import { checkMotionDirector } from "./lib/motion-director.mjs";
+import { checkVisualPremium } from "./lib/visual-premium.mjs";
+import { checkHindustaniVoices } from "./lib/voice-hindustani.mjs";
+import { checkVoiceExpressions } from "./lib/voice-expressions.mjs";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 let ok = true;
@@ -136,6 +139,9 @@ try {
   console.log(`✓ Poly Haven: ${checkPolyHaven().detail}`);
   console.log(`✓ UniRig auto-rigging: ${checkUniRig().detail}`);
   console.log(`✓ Motion Director: ${checkMotionDirector().detail}`);
+  console.log(`✓ Visual Premium: ${checkVisualPremium().detail}`);
+  console.log(`✓ Hindi/Urdu voices: ${checkHindustaniVoices().detail}`);
+  console.log(`✓ Hindi/Urdu expressions/accents/variations: ${checkVoiceExpressions().detail}`);
   console.log(`${checkFaceless() ? "✓" : "○"} Faceless formats: 6 niches (what-if/mystery/survival/history/true-story/inside) + script audit + publish pack`);
   console.log("✓ Install/publish pack: skills metadata, MCP registry file (not submitted), pixelmatch visual QA, YouTube upload opt-in dry-run");
 }

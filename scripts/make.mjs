@@ -19,6 +19,8 @@ import { getVoiceCharacter, isValidVoiceCharacter, resolveVoiceCharacter, voiceC
 import { isValidTone, mergeTone, resolveTone, toneError } from "./lib/voice-tone.mjs";
 import { applyControls, controlErrors, isValidControlPreset, controlPresetError, resolveControls } from "./lib/voice-control.mjs";
 import { isValidAccent, accentError, resolveAccent, mergeAccent } from "./lib/voice-accent.mjs";
+import { isValidVoiceExpression, voiceExpressionError, isValidAccentFlavour, accentFlavourError, isValidVoiceVariation, voiceVariationError, resolveVoiceExpressionLayer, mergeVoiceExpressionLayer } from "./lib/voice-expressions.mjs";
+import { getVoice } from "./lib/voice.mjs";
 import { isValidLanguage, languageError, resolveLanguage, mergeLanguage } from "./lib/language.mjs";
 import { isValidVideoTemplate, videoTemplateError } from "./lib/video-template.mjs";
 import { isValidReelsDesign, reelsDesignError } from "./lib/reels-design.mjs";
@@ -132,12 +134,24 @@ if (cliVoiceCharacter && !isValidVoiceCharacter(cliVoiceCharacter)) {
   console.error(voiceCharacterError(cliVoiceCharacter)); process.exit(2);
 }
 const cliAccent = opt("--accent", null);
-if (cliAccent && !isValidAccent(cliAccent)) {
+if (cliAccent && !isValidAccent(cliAccent) && !isValidAccentFlavour(cliAccent)) {
   console.error(accentError(cliAccent)); process.exit(2);
 }
 const cliLanguage = opt("--language", null);
 if (cliLanguage && !isValidLanguage(cliLanguage)) {
   console.error(languageError(cliLanguage)); process.exit(2);
+}
+const cliVoiceExpression = opt("--voice-expression", null);
+if (cliVoiceExpression && !isValidVoiceExpression(cliVoiceExpression)) {
+  console.error(voiceExpressionError(cliVoiceExpression)); process.exit(2);
+}
+const cliAccentFlavour = opt("--accent-flavour", null);
+if (cliAccentFlavour && !isValidAccentFlavour(cliAccentFlavour)) {
+  console.error(accentFlavourError(cliAccentFlavour)); process.exit(2);
+}
+const cliVoiceVariation = opt("--voice-variation", null);
+if (cliVoiceVariation && !isValidVoiceVariation(cliVoiceVariation)) {
+  console.error(voiceVariationError(cliVoiceVariation)); process.exit(2);
 }
 const cliTone = opt("--tone", null);
 if (cliTone && !isValidTone(cliTone)) {
@@ -204,7 +218,19 @@ if (userAudio) {
     // Tone layer: scene tone > CLI --tone > plan tone; merges into the
     // character preset (or a neutral base) with safe clamps.
     const tone = resolveTone(plan, scene, cliTone);
-    const toned = tone ? mergeTone(accented, tone) : accented;
+    const toned0 = tone ? mergeTone(accented, tone) : accented;
+    // Hindi/Urdu expression/flavour/variation layer (Step 3): recipe
+    // presets over working base voices; scene > CLI > plan.
+    const exprLayer = resolveVoiceExpressionLayer(
+      { ...plan, ...(cliVoiceExpression ? { voiceExpression: cliVoiceExpression } : {}),
+        ...(cliAccentFlavour ? { accentFlavour: cliAccentFlavour } : {}),
+        ...(cliVoiceVariation ? { voiceVariation: cliVoiceVariation } : {}),
+        ...(cliAccent && isValidAccentFlavour(cliAccent) ? { accentFlavour: cliAccent } : {}) },
+      scene);
+    const toned = exprLayer
+      ? mergeVoiceExpressionLayer(toned0, exprLayer, getVoice(baseVoice)?.languageCode)
+      : toned0;
+    if (exprLayer) console.log(`[openanimate] scene ${i + 1} voice expression layer: ${[exprLayer.expression?.id, exprLayer.flavour?.id, exprLayer.variation?.id].filter(Boolean).join(" + ")} (recipe preset, base ${baseVoice})`);
     if (tone) console.log(`[openanimate] scene ${i + 1} tone: ${tone.id} (${tone.family}/${tone.intensity}, pauses ${tone.pauseProfile})`);
     // Controls layer (Voice Step 4): preset mix + direct numbers,
     // scene > CLI > plan > preset. Direct numbers are absolute.

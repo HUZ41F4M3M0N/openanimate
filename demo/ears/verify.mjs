@@ -54,6 +54,10 @@ const engine = await checkEars();
 console.log(`engine available=${engine.available} version=${engine.version || "none"}`);
 if (!engine.available) {
   console.log("○ live transcription skipped — run `node scripts/ears.mjs --download` once");
+} else if (process.env.OPENANIMATE_VERIFY_FAST === "1") {
+  // Fast suite: live turbo transcription is minutes on CPU.
+  ok(Boolean(engine.vadModel), "Silero VAD model present");
+  console.log("○ live transcription skipped (fast mode; full run keeps it)");
 } else {
   ok(Boolean(engine.vadModel), "Silero VAD model present");
   const sample = path.join(root, "demo/pronunciation/hi-female-final-after-0.wav");

@@ -96,15 +96,44 @@ const signature = (page, t) => page.evaluate((tt) => {
     capOpacity: cap ? cap.style.opacity : "", fxHash: h, fxLen: fx.length };
 }, t);
 const CHUNK = 90;
+// Fast mode (verify-all --fast): sample every 9th animation, still
+// 3 seek times each. Full sweep stays the default for a single run.
+const FAST = process.env.OPENANIMATE_VERIFY_FAST === "1";
+const SWEEP = FAST ? ANIMATIONS.filter((_, i) => i % 9 === 0) : ANIMATIONS;
 let detBad = 0, checked = 0;
-for (let off = 0; off < ANIMATIONS.length; off += CHUNK) {
-  const list = ANIMATIONS.slice(off, off + CHUNK);
+for (let off = 0; off < SWEEP.length; off += CHUNK) {
+  const list = SWEEP.slice(off, off + CHUNK);
   const page = await chunkPage(list, off);
+  // ONE evaluate for the whole chunk (was 3 round-trips per animation,
+  // which made this verify time out >90s). Same checks, batched.
+  const times = [];
+  for (let j = 0; j < list.length; j++)
+    for (const tOff of [0.35, 1.6, 3.7]) times.push(j * 4 + tOff);
+  const sigs = await page.evaluate((ts) => {
+    const grab = (sel) => { const n = document.querySelector(sel);
+      if (!n) return ""; const s = n.style;
+      return [s.transform, s.opacity, s.filter, s.clipPath,
+        s.maskImage || s.webkitMaskImage || ""].join("|"); };
+    return ts.map((tt) => {
+      window.__seek(tt);
+      const active = document.querySelector(".scene.active");
+      const cap = document.querySelector("#captions");
+      let h = 0; const fx = document.querySelector("#fx-layer")?.innerHTML || "";
+      for (let i = 0; i < fx.length; i++) h = (h * 31 + fx.charCodeAt(i)) >>> 0;
+      return { scene: active ? [active.style.transform, active.style.opacity,
+          active.style.filter, active.style.clipPath].join("|") : "",
+        pip: grab(".scene.active .pip-wrap"),
+        headline: grab(".scene.active .headline"),
+        headlineText: active?.querySelector(".headline")?.textContent || "",
+        stat: active?.querySelector(".stat-num")?.textContent || "",
+        capOpacity: cap ? cap.style.opacity : "", fxHash: h, fxLen: fx.length };
+    });
+  }, times);
   for (let j = 0; j < list.length; j++) {
-    for (const tOff of [0.35, 1.6, 3.7]) {
-      const sig = await signature(page, j * 4 + tOff);
+    for (let k = 0; k < 3; k++) {
+      const sig = sigs[j * 3 + k];
       if (/NaN|undefined/.test(JSON.stringify(sig)))
-        fail(`BAD ${list[j].id} ${tOff}`);
+        fail(`BAD ${list[j].id} ${[0.35, 1.6, 3.7][k]}`);
       if (sig.capOpacity !== "" && parseFloat(sig.capOpacity) < 0.3)
         fail(`CAPTION HIDDEN ${list[j].id} ${sig.capOpacity}`);
     }
@@ -118,9 +147,9 @@ for (let off = 0; off < ANIMATIONS.length; off += CHUNK) {
     }
   }
   await page.close();
-  process.stdout.write(`\rchecked ${checked}/${ANIMATIONS.length}`);
+  process.stdout.write(`\rchecked ${checked}/${SWEEP.length}${FAST ? " (fast sample)" : ""}`);
 }
-console.log(`\nvalidity: ${checked} animations x 3 times, bad=${bad}`);
+console.log(`\nvalidity: ${checked} animations x 3 times${FAST ? " (fast sample of " + ANIMATIONS.length + ")" : ""}, bad=${bad}`);
 console.log(`determinism reseek sample bad=${detBad}`);
 console.log("page errors:", errors.length, errors.slice(0, 3));
 await browser.close();

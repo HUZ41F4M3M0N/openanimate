@@ -46,8 +46,23 @@ dependency, or an external companion downloaded to the user's cache
   card reporting; trained on Articulation-XL2.0 (CC-BY-4.0). Credit
   VAST-AI-Research (SIGGRAPH 2025) when redistributing rigged output.
 
+- Hindi/Urdu voices Step 2 (2026-12-23), download-on-demand to
+  ~/.cache/openanimate/voices: Nawa-TTS Urdu F/M — MIT (Mahwiz Khalil,
+  HF card + GitHub LICENSE verified 2026-12-23); Urdu Matcha-TTS —
+  Apache-2.0 (AhsanTalal; fp16 packaging riddleswan/urdu-voice;
+  training UrduSpeech/Rasa CC-BY-4.0; Vocos BSC-LT Apache-2.0).
+  Companion link-only artists (never bundled, GPU recipe in
+  scripts/voices-hindustani.mjs): Indic-Speak — Indic Open Model
+  License v1.0 conditional + gated (Bodhan AI/AI4Bharat); Veena —
+  Apache-2.0 (Maya Research); Svara-TTS — Apache-2.0 (Kenpath);
+  Indic Parler-TTS — Apache-2.0 weights, gated (AI4Bharat);
+  FastSpeech2_HS — CC-BY-4.0 (Speech Technology Consortium/Bhashini/
+  IIT Madras).
+
 ## Rejected on licence grounds (never bundled)
 Remotion (paid for larger companies), GSAP bundling (proprietary),
 MusicGen / FLUX dev / XTTS / F5-TTS (non-commercial weights),
-voice-cloning tools, unofficial TikTok/Instagram uploaders,
+voice-cloning tools, Piper Hindi (CC BY-NC-SA), Meta MMS (CC-BY-NC),
+Sooktam-2 (non-commercial card), edge-tts/Azure/Google voices (no
+commercial grant), unofficial TikTok/Instagram uploaders,
 Real SFX / Clipwing (no licence — idea only, original implementation).

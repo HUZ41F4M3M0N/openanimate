@@ -7,7 +7,7 @@ import { LANGUAGES, LANGUAGE_PRESETS, getLanguage, getLanguagePreset,
 import { ACCENTS, ACCENT_FAMILIES, getAccent, UNAVAILABLE_ACCENTS }
   from "../../scripts/lib/voice-accent.mjs";
 
-assert.equal(VOICES.length, 248, "248 voices (224 natural incl. 2 signature blends + 24 eSpeak robotic fallback)");
+assert.equal(VOICES.length, 255, "255 voices (231 natural incl. signature blends/presets + 24 eSpeak robotic fallback)");
 for (const id of ["piper-is_IS-bui", "piper-is_IS-salka",
   "piper-is_IS-steinn", "piper-is_IS-ugla"]) {
   const v = getVoice(id);

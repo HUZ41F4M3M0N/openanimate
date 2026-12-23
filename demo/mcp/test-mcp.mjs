@@ -41,10 +41,10 @@ const call = async (name, args = {}, opts) => {
 };
 
 let r = await call("openanimate_list_categories");
-check("list_categories", r.json?.categories?.voices?.count === 252 &&
+check("list_categories", r.json?.categories?.voices?.count === 255 &&
   r.json?.categories?.templates?.count === 1148 &&
   r.json?.categories?.languages?.count === 62 &&
-  r.json?.totalPresets === 220987 && r.json?.categories?.["human-characters"]?.count === 100000 && r.json?.categories?.characters?.count === 101081,
+  r.json?.totalPresets === 220990 && r.json?.categories?.["human-characters"]?.count === 100000 && r.json?.categories?.characters?.count === 101081,
   `total ${r.json?.totalPresets} presets`);
 
 r = await call("openanimate_search_presets", { category: "templates", query: "urdu", limit: 5 });
@@ -53,7 +53,7 @@ check("search_presets templates~urdu", r.json?.totalMatches > 0 &&
   `${r.json?.totalMatches} matches, first ${r.json?.results?.[0]?.id}`);
 
 r = await call("openanimate_search_presets", { category: "voices", family: "ur-PK" });
-check("search_presets voices ur-PK", r.json?.totalMatches === 4,
+check("search_presets voices ur-PK", r.json?.totalMatches === 7,
   r.json?.results?.map((x) => x.id).join(", "));
 
 r = await call("openanimate_get_preset", { category: "languages", id: "ur" });

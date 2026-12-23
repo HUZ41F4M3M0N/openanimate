@@ -10,6 +10,7 @@ import { ensureDir, probeDuration } from "./lib/util.mjs";
 import { getVoice, isValidVoice, voiceError } from "./lib/voice.mjs";
 import { applyVoiceCharacter } from "./lib/audio-fx.mjs";
 import { splitPauseSegments } from "./lib/voice-tone.mjs";
+import { shapeSynthText } from "./lib/voice-expressions.mjs";
 import { applyPronunciation } from "./lib/pronunciation.mjs";
 import {
   writePhonemeSidecar, readPhonemeSidecar, finalizePhonemeSidecar,
@@ -77,6 +78,21 @@ async function kokoroPhonemes(text, meta) {
   // Japanese native text (kana/kanji) on a Kokoro ja voice → native
   // G2P path. English text on the same voices keeps the accent-English
   // phonemizer path below. kuromoji lazy-loads inside the G2P module.
+  // Hindi native (Step 2, 2026-12-23): Devanagari text on a Kokoro
+  // Hindi voice phonemizes with espeak-ng "hi" (piper-phonemize-node,
+  // GPL-3.0 optional component, same as Piper) instead of English, so
+  // Alpha/Beta/Omega/Psi speak actual Hindi. English text on the same
+  // voices keeps the Hindi-accented English path below.
+  if (meta && meta.languageCode === "hi" && /[\u0900-\u097F]/.test(text)) {
+    const { createRequire } = await import("node:module");
+    let phonemizer;
+    try { phonemizer = createRequire(import.meta.url)("piper-phonemize-node"); }
+    catch {
+      throw new Error("Kokoro Hindi native narration needs the optional piper-phonemize-node package (espeak-ng, GPL-3.0). Install it with: npm install piper-phonemize-node — or use indic-hi-female/male.");
+    }
+    const sentences = phonemizer.phonemizeToString(text, "hi") || [];
+    return sentences.join(" ").replace(/ʲ/g, "j").replace(/r/g, "ɹ").replace(/x/g, "k").replace(/ɬ/g, "l");
+  }
   if (meta && meta.languageCode === "ja") {
     const { hasJapaneseText, japanesePhonemes } = await import("./lib/japanese-g2p.mjs");
     if (hasJapaneseText(text)) return (await japanesePhonemes(text)).phonemes;
@@ -215,9 +231,12 @@ export async function synthesizeChunk(text, voice, outFile, preset = null, { raw
     // process once so loudnorm does not pump between segments.
     const rawFile = outFile.replace(/\.wav$/i, "") + ".raw.wav";
     ensureDir(path.dirname(outFile));
+    // Hindi/Urdu expression layer: synth-only punctuation/respelling
+    // hints (captions keep original narration).
+    const synthText = shapeSynthText(text, preset);
     const segments = preset.pauseProfile && preset.pauseScale !== 0
-      ? splitPauseSegments(text, preset.pauseProfile, preset.pauseScale ?? 1)
-      : [{ text, pause: 0 }];
+      ? splitPauseSegments(synthText, preset.pauseProfile, preset.pauseScale ?? 1)
+      : [{ text: synthText, pause: 0 }];
     if (segments.length > 1) {
       const parts = [];
       for (let i = 0; i < segments.length; i++) {
@@ -310,6 +329,8 @@ export async function synthesizeChunk(text, voice, outFile, preset = null, { raw
   if (meta.engine === "enpe-tr") return synthesizeEnpeTr(text, meta, outFile);
   if (meta.engine === "vits-grapheme") return synthesizeVitsGrapheme(text, meta, outFile);
   if (meta.engine === "espeak") return synthesizeEspeak(text, meta, outFile);
+  if (meta.engine === "nawa-urdu") return synthesizeNawaUrdu(text, meta, outFile);
+  if (meta.engine === "urdu-matcha") return synthesizeUrduMatcha(text, meta, outFile);
   if (meta.engine !== "kokoro" && meta.engine !== "kokoro-signature")
     throw new Error(`unknown voice engine "${meta.engine}" for voice ${meta.id}`);
   const useTimestamped = process.env.OPENANIMATE_KOKORO_TIMESTAMPED !== "off" &&
@@ -681,6 +702,101 @@ async function synthesizeIndicTiny(text, meta, outFile) {
   if (!chunks.length) throw new Error(`Indic Tiny (${meta.language}): no native-script text to speak — write narration in ${meta.language} script`);
   ensureDir(path.dirname(outFile));
   writeWav(outFile, joinWithPause(chunks, 24000, syn.sentence_pause_s ?? 0.15), 24000);
+  return probeDuration(outFile);
+}
+
+
+// -- Hindi/Urdu Step 2 light CPU voices (2026-12-23) --------------------
+// Nawa-TTS (MIT, Mahwiz Khalil): dual-voice Urdu ONNX, grapheme input,
+// 22.05 kHz. fp16 file used (12 MB): the int8 file's ConvInteger ops
+// are unsupported by onnxruntime-node (verified 2026-12-23).
+// Urdu Matcha-TTS (Apache-2.0, AhsanTalal; fp16 packaging
+// riddleswan/urdu-voice): single-speaker grapheme Matcha + Vocos
+// 22.05 kHz. Models download on first use; nothing bundled.
+const URDU_CHAR_MAP = { "ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ة": "ۃ", "ـ": "", "‌": "", "‍": "", "‎": "", "‏": "" };
+function normalizeUrdu(text) {
+  let t = String(text || "").normalize("NFKC");
+  t = [...t].map((c) => URDU_CHAR_MAP[c] ?? c).join("");
+  t = t.replace(/[ًٌٍَُِّْٰٕٖٓٗ٘]/g, ""); // aerab diacritics: model trained without
+  t = t.replace(/[.…]/g, "۔").replace(/\?/g, "؟").replace(/[,;:]/g, "،");
+  t = t.replace(/[A-Za-z0-9]+/g, " "); // Latin/digits unsupported: write words
+  return t.replace(/\s+/g, " ").trim();
+}
+async function loadNawa(meta) {
+  const key = meta.cacheKey;
+  if (!extraSessions.has(key)) {
+    extraSessions.set(key, (async () => {
+      const ort = await loadOrt();
+      const dir = path.join(voiceCacheDir(), key);
+      const base = `https://huggingface.co/${meta.repo}/resolve/main/`;
+      await fetchToCache(base + "nawa_fp16.onnx", path.join(dir, "nawa_fp16.onnx"));
+      await fetchToCache(base + "tokenizer.json", path.join(dir, "tokenizer.json"));
+      const tok = JSON.parse(fs.readFileSync(path.join(dir, "tokenizer.json"), "utf8"));
+      const session = await ort.InferenceSession.create(path.join(dir, "nawa_fp16.onnx"));
+      return { ort, session, stoi: new Map(tok.symbols.map((s, i) => [s, i])) };
+    })());
+  }
+  return extraSessions.get(key);
+}
+async function synthesizeNawaUrdu(text, meta, outFile) {
+  const { ort, session, stoi } = await loadNawa(meta);
+  const chunks = [];
+  for (const sent of splitSentences(normalizeUrdu(text))) {
+    const ids = [...sent].map((c) => stoi.get(c) ?? 1);
+    if (!ids.some((i) => i > 5)) continue;
+    const out = await session.run({
+      tokens: new ort.Tensor("int64", BigInt64Array.from(ids.map(BigInt)), [1, ids.length]),
+      speaker: new ort.Tensor("int64", BigInt64Array.from([BigInt(meta.speaker)]), [1]),
+      pace: new ort.Tensor("float32", Float32Array.from([1.0]), [1]),
+    });
+    chunks.push(Float32Array.from(out.audio.data));
+  }
+  if (!chunks.length) throw new Error("Nawa Urdu: no Urdu-script text to speak — write narration in Urdu script, numbers as words");
+  ensureDir(path.dirname(outFile));
+  writeWav(outFile, joinWithPause(chunks, 22050, 0.15), 22050);
+  return probeDuration(outFile);
+}
+async function loadUrduMatcha(meta) {
+  const key = meta.cacheKey;
+  if (!extraSessions.has(key)) {
+    extraSessions.set(key, (async () => {
+      const ort = await loadOrt();
+      const dir = path.join(voiceCacheDir(), key);
+      const base = `https://huggingface.co/${meta.repo}/resolve/main/`;
+      await fetchToCache(base + "matcha_tts.wfp16.onnx", path.join(dir, "matcha_tts.wfp16.onnx"));
+      await fetchToCache(base + "vocos.wfp16.onnx", path.join(dir, "vocos.wfp16.onnx"));
+      await fetchToCache(base + "vocab.json", path.join(dir, "vocab.json"));
+      const vocab = JSON.parse(fs.readFileSync(path.join(dir, "vocab.json"), "utf8"));
+      const [acoustic, vocoder] = await Promise.all([
+        ort.InferenceSession.create(path.join(dir, "matcha_tts.wfp16.onnx")),
+        ort.InferenceSession.create(path.join(dir, "vocos.wfp16.onnx")),
+      ]);
+      return { ort, acoustic, vocoder, vocab };
+    })());
+  }
+  return extraSessions.get(key);
+}
+async function synthesizeUrduMatcha(text, meta, outFile) {
+  const { ort, acoustic, vocoder, vocab } = await loadUrduMatcha(meta);
+  const spaceId = vocab[" "] ?? 0;
+  const chunks = [];
+  for (const sent of splitSentences(normalizeUrdu(text))) {
+    const ids = [...sent].map((c) => vocab[c] ?? spaceId);
+    if (!ids.some((i) => i > 22)) continue;
+    const inter = [0];
+    for (const id of ids) inter.push(id, 0);
+    const mo = await acoustic.run({
+      x: new ort.Tensor("int64", BigInt64Array.from(inter.map(BigInt)), [1, inter.length]),
+      x_lengths: new ort.Tensor("int64", BigInt64Array.from([BigInt(inter.length)]), [1]),
+      scales: new ort.Tensor("float32", Float32Array.from([0.667, 1.0]), [2]),
+    });
+    const T = Number(mo.mel_lengths.data[0]);
+    const vo = await vocoder.run({ mels: mo.mel });
+    chunks.push(istftRealImag(vo.x.data, vo.y.data, T));
+  }
+  if (!chunks.length) throw new Error("Urdu Matcha: no Urdu-script text to speak — write narration in Urdu script, numbers as words");
+  ensureDir(path.dirname(outFile));
+  writeWav(outFile, joinWithPause(chunks, 22050, 0.15), 22050);
   return probeDuration(outFile);
 }
 

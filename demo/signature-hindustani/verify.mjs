@@ -10,7 +10,7 @@ const check = (name, ok, detail = "") => {
   ok ? pass++ : fail++;
 };
 
-check("252 voices", VOICES.length === 252, String(VOICES.length));
+check("255 voices", VOICES.length === 255, String(VOICES.length));
 const sig = VOICES.filter((v) => v.family === "signature");
 check("6 signature voices", sig.length === 6, sig.map((v) => v.id).join(" "));
 for (const id of ["signature-ur-female", "signature-ur-male",

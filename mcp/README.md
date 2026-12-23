@@ -15,7 +15,7 @@ over stdio and renders exactly like the skill scripts.
 | `openanimate_scaffold_plan` | Template + topic (+ optional reels design) → starter plan JSON |
 | `openanimate_validate_plan` | Validate a plan before rendering, errors with fix hints |
 | `openanimate_create_video` | Render a 1080×1920 MP4 + captions (plan JSON, or topic + template + scenes) |
-| `openanimate_text_to_speech` | Speech to a local `.wav` (252 voices, 62 languages: 50 natural native + 12 eSpeak robotic-fallback) |
+| `openanimate_text_to_speech` | Speech to a local `.wav` (255 voices, 62 languages: 50 natural native + 12 eSpeak robotic-fallback) |
 | `openanimate_edit_video` | Apply edit ops to a plan, incremental re-render (only changed scenes) |
 | `openanimate_reverse_engineer` | Reference video/image style+structure → original scaffold plan (never copies assets/text) |
 | `openanimate_sculta` | Sculta 3D preset/recipe → looping MP4 + transparent PNG sequence + scene snippet (no args: list presets/animations/placements + install state). Needs the separate free Sculta companion (`OPENANIMATE_SCULTA_PATH` or `../sculta`), not bundled yet |

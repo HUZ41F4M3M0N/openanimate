@@ -17,7 +17,7 @@ const CODES = ["id", "ko", "th", "ms", "sd", "si", "sw", "am", "ca", "ga", "he",
 const SIGS = ["indonesian", "korean", "thai", "malay", "sindhi", "sinhala",
   "swahili", "amharic", "catalan", "irish", "hebrew", "kurdish"];
 
-if (VOICES.length !== 248) fail(`voices ${VOICES.length} != 248`);
+if (VOICES.length !== 255) fail(`voices ${VOICES.length} != 255`);
 if (LANGUAGES.length !== 62) fail(`languages ${LANGUAGES.length} != 62`);
 if (LANGUAGE_PRESETS.length !== 2080) fail(`language presets ${LANGUAGE_PRESETS.length} != 2080`);
 if (ACCENTS.length !== 2440) fail(`accents ${ACCENTS.length} != 2440`);
@@ -143,6 +143,6 @@ try {
 } catch (e) {
   if (!/Cannot find|ERR_MODULE_NOT_FOUND/.test(String(e))) throw e;
 }
-console.log(`espeak-robotic verify OK: 248 voices (24 robotic), 62 languages ` +
+console.log(`espeak-robotic verify OK: 255 voices (24 robotic), 62 languages ` +
   `(50 native + 12 robotic-fallback), 2080 language presets, 2440 accents/80 families, ` +
   `detector 62/62, ${synthNote}`);

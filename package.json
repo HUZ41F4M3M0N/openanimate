@@ -1,6 +1,6 @@
 {
   "name": "openanimate",
-  "version": "6.0.0",
+  "version": "7.0.0",
   "description": "OpenAnimate \u2014 free, open-source animation-video skill for AI coding tools. Topic in, vertical animated MP4 out.",
   "type": "module",
   "license": "MIT",
@@ -12,7 +12,9 @@
     "make": "node scripts/make.mjs",
     "qa": "node scripts/qa.mjs",
     "mcp": "node mcp/server.mjs",
-    "test:mcp": "node demo/mcp/test-mcp.mjs"
+    "test:mcp": "node demo/mcp/test-mcp.mjs",
+    "verify": "node scripts/verify-all.mjs",
+    "verify:full": "node scripts/verify-all.mjs --full"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",

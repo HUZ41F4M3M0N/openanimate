@@ -490,7 +490,7 @@ server.registerTool("openanimate_edit_video", {
 // ---- text_to_speech --------------------------------------------------
 server.registerTool("openanimate_text_to_speech", {
   title: "Text to speech (audio file)",
-  description: "Synthesize speech to a local .wav file with any of the 252 free voices / 62 languages (50 natural native + 12 eSpeak robotic-fallback — robotic formant synthesis, not natural voices; quality field says which). Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
+  description: "Synthesize speech to a local .wav file with any of the 255 free voices / 62 languages (50 natural native + 12 eSpeak robotic-fallback — robotic formant synthesis, not natural voices; quality field says which). Give text plus optionally voice id, or language (code/preset like 'ur', 'urdu-female'), accent, voiceCharacter, tone, controls — resolution matches the video pipeline (explicit voice > accent > language > voice character). Native-script text for native languages (Urdu script, Devanagari, kana/kanji, ...). First use of a voice downloads its free model.",
   inputSchema: {
     text: z.string().min(1).describe("Text to speak, in the language's native script where applicable"),
     voice: z.string().optional().describe("Base voice id, e.g. 'af_heart', 'piper-ur_PK-fasih'"),
@@ -1040,7 +1040,7 @@ server.registerTool("openanimate_roman_urdu", {
 
 server.registerTool("openanimate_graphics_keywords", {
   title: "Graphics keywords: name the effect + target detail",
-  description: "Original graphics-effects vocabulary for directing AI scene generation / OpenAnimate 3D scenes. Rule: every keyword must pair with the exact detail it changes (interior-mapping on tavern windows, instancing-variation on plants) — vague 'more realistic' alone fails audit. Modes: list/search vocabulary, prompt builds precise instructions for a host AI/Brain, audit checks a plan's scene.graphics / three.graphics picks. Implemented in the Three.js renderer: interior-mapping, instancing-variation, volumetrics, depth-fog, ambient-occlusion, rim-light, particle-dust, subsurface, normal-detail (with Poly Haven texture).",
+  description: "1,394 original craft keywords in 5 fields (graphics 915, cinematography 198, character-design 121, video-editing 100, animation 60). Original craft vocabulary for directing AI scene generation / OpenAnimate 3D scenes. Rule: every keyword must pair with the exact detail it changes (interior-mapping on tavern windows, instancing-variation on plants) — vague 'more realistic' alone fails audit. Modes: list/search vocabulary, prompt builds precise instructions for a host AI/Brain, audit checks a plan's scene.graphics / three.graphics picks. Implemented in the Three.js renderer: interior-mapping, instancing-variation, volumetrics, depth-fog, ambient-occlusion, rim-light, particle-dust, subsurface, normal-detail (with Poly Haven texture).",
   inputSchema: {
     mode: z.enum(["list", "search", "prompt", "audit"]).default("list"),
     query: z.string().optional(),

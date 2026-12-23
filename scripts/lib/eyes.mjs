@@ -221,10 +221,16 @@ export function scanEveryFrame(file, probe, { start = 0, duration = null } = {})
       if (!frozen && freezeStart != null) { closeRun(freezeRuns, freezeStart, t, 1.0); freezeStart = null; }
       if (prev && meanDiff >= 16 && t > 0.2)
         cuts.push({ time: round(start + t, 2), score: round(meanDiff, 1) });
-      else if (prev && meanDiffBottom >= 11 && meanDiff < 16 && t > 0.2) {
+      // Caption change: bottom band changed a lot. Captions usually
+      // change AT a scene cut, so do not suppress those (Bansi v3
+      // audit: 8 caption changes reported as 0). A caption-only
+      // change needs a strong bottom diff; a cut+caption change is
+      // recorded with withCut so keyframe picking can tell them apart.
+      if (prev && t > 0.2 && meanDiffBottom >= 11) {
         const last = captionChanges[captionChanges.length - 1];
         if (!last || start + t - last.time >= 0.4)
-          captionChanges.push({ time: round(start + t, 2), score: round(meanDiffBottom, 1) });
+          captionChanges.push({ time: round(start + t, 2), score: round(meanDiffBottom, 1),
+            withCut: meanDiff >= 16 });
       }
       if (prevMean != null && Math.abs(mean - prevMean) >= 72) {
         const last = flashes[flashes.length - 1];

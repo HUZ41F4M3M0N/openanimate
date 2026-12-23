@@ -15,7 +15,13 @@ const check = (name, ok, detail = "") => {
   ok ? pass++ : fail++;
 };
 
-check("vocabulary size", GRAPHICS_KEYWORDS.length >= 30, `${GRAPHICS_KEYWORDS.length} keywords`);
+check("vocabulary size 100+", GRAPHICS_KEYWORDS.length >= 100, `${GRAPHICS_KEYWORDS.length} keywords`);
+const cats = {}; GRAPHICS_KEYWORDS.forEach((k) => cats[k.category] = (cats[k.category] || 0) + 1);
+check("9 groups incl style/sound/typography", ["lighting","camera","geometry","style","sound","typography","material","atmosphere","motion"].every((c) => cats[c] > 0), JSON.stringify(cats));
+check("original 35 frozen ids present", ["interior-mapping","rim-light","ambient-occlusion","depth-of-field","parallax-layers"].every((id) => GRAPHICS_KEYWORDS.some((k) => k.id === id)));
+check("new entries carry Urdu/Hindi gloss", GRAPHICS_KEYWORDS.filter((k) => k.gloss).length >= 70, `${GRAPHICS_KEYWORDS.filter((k) => k.gloss).length} glossed`);
+check("search by gloss finds reverb", searchGraphicsKeywords("goonj").some((k) => k.id === "reverb-tail"));
+check("sound+typography prompt pairs", buildGraphicsPrompt("cafe", [{keyword:"sidechain-ducking",target:"background music"},{keyword:"kerning",target:"menu headline"}]).includes("menu headline"));
 check("unique ids", new Set(GRAPHICS_KEYWORDS.map((k) => k.id)).size === GRAPHICS_KEYWORDS.length);
 check("every keyword has applyTo + phrase target",
   GRAPHICS_KEYWORDS.every((k) => k.applyTo.length && k.phrase.includes("{target}")));

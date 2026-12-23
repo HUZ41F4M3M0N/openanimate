@@ -413,7 +413,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "hi",
-    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Hindi narration (Devanagari text via espeak-ng hi G2P, Step 2 2026-12-23) or Hindi-accented English; test before main narration"
   },
   {
     "id": "hf_beta",
@@ -425,7 +425,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "hi",
-    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Hindi narration (Devanagari text via espeak-ng hi G2P, Step 2 2026-12-23) or Hindi-accented English; test before main narration"
   },
   {
     "id": "hm_omega",
@@ -437,7 +437,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "hi",
-    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Hindi narration (Devanagari text via espeak-ng hi G2P, Step 2 2026-12-23) or Hindi-accented English; test before main narration"
   },
   {
     "id": "hm_psi",
@@ -449,7 +449,7 @@ export const KOKORO_VOICES = [
     "grade": null,
     "traits": null,
     "family": "hi",
-    "recommendedUse": "Hindi-accented character/dialogue voice; test before main narration"
+    "recommendedUse": "native Hindi narration (Devanagari text via espeak-ng hi G2P, Step 2 2026-12-23) or Hindi-accented English; test before main narration"
   },
   {
     "id": "if_sara",
@@ -673,6 +673,8 @@ import { PIPER_VOICES as PIPER_BASE_VOICES } from "./voice-piper.mjs";
 import { ACCENT_EXTRA_VOICES } from "./voice-accents-extra.mjs";
 import { LANGUAGE_EXTRA_VOICES } from "./voice-languages-extra.mjs";
 import { ESPEAK_VOICES } from "./voice-espeak.mjs";
+import { HINDUSTANI_VOICES, companionVoice } from "./voice-hindustani.mjs";
+export { HINDUSTANI_VOICES, HINDUSTANI_COMPANIONS, companionVoice, checkHindustaniVoices } from "./voice-hindustani.mjs";
 export const PIPER_VOICES = [...PIPER_BASE_VOICES, ...ACCENT_EXTRA_VOICES];
 // Kokoro entries predate the engine field; stamp it here.
 for (const v of KOKORO_VOICES) { v.engine = "kokoro"; v.license = "Apache-2.0"; }
@@ -772,7 +774,7 @@ export const SIGNATURE_VOICES = [
 // eSpeak robotic fallback voices (2026-12-19) join VOICES only — never
 // PIPER_VOICES, whose license allowlist they would fail (GPL optional
 // component, labelled robotic-fallback; see voice-espeak.mjs).
-export const VOICES = [...KOKORO_VOICES, ...SIGNATURE_VOICES, ...PIPER_VOICES, ...LANGUAGE_EXTRA_VOICES, ...ESPEAK_VOICES];
+export const VOICES = [...KOKORO_VOICES, ...SIGNATURE_VOICES, ...PIPER_VOICES, ...LANGUAGE_EXTRA_VOICES, ...HINDUSTANI_VOICES, ...ESPEAK_VOICES];
 
 export const DEFAULT_VOICE = "af_heart";
 
@@ -820,5 +822,7 @@ export function voicesByLanguage(languageCode) {
 }
 
 export function voiceError(id) {
+  const comp = companionVoice(id);
+  if (comp) return `"${id}" is a licence-clean companion voice (${comp.license}; ${comp.hardwareTier}) — not a working in-renderer voice yet, so it is not counted in the ${VOICES.length} voices. Recipe: ${comp.recipe} Full catalogue: node scripts/voices-hindustani.mjs list`;
   return `unknown voice "${id}" — ${VOICES.length} voices; list ids with: node scripts/list.mjs voices`;
 }

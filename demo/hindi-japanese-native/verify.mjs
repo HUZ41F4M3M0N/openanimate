@@ -5,7 +5,7 @@ import { LANGUAGES, LANGUAGE_PRESETS, UNSUPPORTED_LANGUAGES,
 import { ACCENTS, ACCENT_FAMILIES } from "../../scripts/lib/voice-accent.mjs";
 import { VOICES, getVoice } from "../../scripts/lib/voice.mjs";
 const fail = (m) => { console.error("FAIL:", m); process.exit(1); };
-if (VOICES.length !== 248) fail(`voices ${VOICES.length} != 248`);
+if (VOICES.length !== 255) fail(`voices ${VOICES.length} != 255`);
 if (LANGUAGES.length !== 62) fail(`languages ${LANGUAGES.length} != 62`);
 if (LANGUAGES.filter((l) => l.quality === "native").length !== 50)
   fail("natural native != 50 (62 = 50 native + 12 robotic-fallback)");

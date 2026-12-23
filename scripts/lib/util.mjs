@@ -14,6 +14,7 @@ import { isValidVoiceCharacter, voiceCharacterError } from "./voice-character.mj
 import { isValidTone, toneError } from "./voice-tone.mjs";
 import { controlErrors } from "./voice-control.mjs";
 import { isValidAccent, accentError } from "./voice-accent.mjs";
+import { isValidVoiceExpression, voiceExpressionError, isValidAccentFlavour, accentFlavourError, isValidVoiceVariation, voiceVariationError } from "./voice-expressions.mjs";
 import { isValidLanguage, languageError, getLanguage, getLanguagePreset, detectLanguage } from "./language.mjs";
 import { applyVideoTemplate, isValidVideoTemplate, videoTemplateError } from "./video-template.mjs";
 import { audioPlanErrors } from "./audio-plan.mjs";
@@ -157,8 +158,14 @@ export function validatePlan(rawPlan, opts = {}) {
     errors.push(voiceCharacterError(plan.voiceCharacter2));
   if (plan?.tone && !isValidTone(plan.tone)) errors.push(toneError(plan.tone));
   if (plan?.tone2 && !isValidTone(plan.tone2)) errors.push(toneError(plan.tone2));
-  if (plan?.accent && !isValidAccent(plan.accent)) errors.push(accentError(plan.accent));
-  if (plan?.accent2 && !isValidAccent(plan.accent2)) errors.push(accentError(plan.accent2));
+  if (plan?.accent && !isValidAccent(plan.accent) && !isValidAccentFlavour(plan.accent)) errors.push(accentError(plan.accent));
+  if (plan?.accent2 && !isValidAccent(plan.accent2) && !isValidAccentFlavour(plan.accent2)) errors.push(accentError(plan.accent2));
+  for (const f of ["voiceExpression", "voiceExpression2", "expression"])
+    if (plan?.[f] && !isValidVoiceExpression(plan[f])) errors.push(voiceExpressionError(plan[f]));
+  for (const f of ["accentFlavour", "accentFlavour2"])
+    if (plan?.[f] && !isValidAccentFlavour(plan[f])) errors.push(accentFlavourError(plan[f]));
+  for (const f of ["voiceVariation", "voiceVariation2", "variation"])
+    if (plan?.[f] && !isValidVoiceVariation(plan[f])) errors.push(voiceVariationError(plan[f]));
   if (plan?.language && !isValidLanguage(plan.language)) errors.push(languageError(plan.language));
   if (plan?.language2 && !isValidLanguage(plan.language2)) errors.push(languageError(plan.language2));
   if (plan?.voiceGender && !["male", "female"].includes(plan.voiceGender))
@@ -207,8 +214,14 @@ export function validatePlan(rawPlan, opts = {}) {
       errors.push(`scene ${i + 1}: ${voiceCharacterError(s.voiceCharacter2)}`);
     if (s.tone && !isValidTone(s.tone)) errors.push(`scene ${i + 1}: ${toneError(s.tone)}`);
     if (s.tone2 && !isValidTone(s.tone2)) errors.push(`scene ${i + 1}: ${toneError(s.tone2)}`);
-    if (s.accent && !isValidAccent(s.accent)) errors.push(`scene ${i + 1}: ${accentError(s.accent)}`);
-    if (s.accent2 && !isValidAccent(s.accent2)) errors.push(`scene ${i + 1}: ${accentError(s.accent2)}`);
+    if (s.accent && !isValidAccent(s.accent) && !isValidAccentFlavour(s.accent)) errors.push(`scene ${i + 1}: ${accentError(s.accent)}`);
+    if (s.accent2 && !isValidAccent(s.accent2) && !isValidAccentFlavour(s.accent2)) errors.push(`scene ${i + 1}: ${accentError(s.accent2)}`);
+    for (const f of ["voiceExpression", "voiceExpression2"])
+      if (s[f] && !isValidVoiceExpression(s[f])) errors.push(`scene ${i + 1}: ${voiceExpressionError(s[f])}`);
+    for (const f of ["accentFlavour", "accentFlavour2"])
+      if (s[f] && !isValidAccentFlavour(s[f])) errors.push(`scene ${i + 1}: ${accentFlavourError(s[f])}`);
+    for (const f of ["voiceVariation", "voiceVariation2"])
+      if (s[f] && !isValidVoiceVariation(s[f])) errors.push(`scene ${i + 1}: ${voiceVariationError(s[f])}`);
     if (s.language && !isValidLanguage(s.language)) errors.push(`scene ${i + 1}: ${languageError(s.language)}`);
     if (s.language2 && !isValidLanguage(s.language2)) errors.push(`scene ${i + 1}: ${languageError(s.language2)}`);
     if (s.voiceGender && !["male", "female"].includes(s.voiceGender))

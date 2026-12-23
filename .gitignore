@@ -119,3 +119,23 @@ demo/human-world/step1-catalog.json
 demo/mcp/mcp-test.mp4
 guide-src/img/
 OpenAnimate-Guide-v5.pdf
+
+# v7: superseded guide + draft stay local, heavy demo media stays local
+OpenAnimate-Guide-v6.pdf
+OpenAnimate-Guide-v7-DRAFT.pdf
+guide-src/guide-v7-draft.md
+demo/openanimate-world-3d/before-after-v2-v3.png
+demo/bansi-bhai-chai-v4/sheet.png
+demo/assets/assets-sheet.png
+demo/data-scenes/data-scenes-sheet.png
+demo/*/*.mp3
+demo/*/render.log
+demo/openanimate-world-3d/qa-sheet*.png
+demo/openanimate-world-3d/world-3d-sheet.png
+demo/openanimate-world/world-sheet.png
+demo/bansi-bhai-chai-v2/qa-sheet.png
+demo/bansi-bhai-chai/sheet.png
+demo/bansi-bhai-chai-v2/sheet.png
+demo/bansi-bhai-chai-v3/sheet.png
+demo/bansi-bhai-chai-v3/before-after.png
+demo/graphics-keywords-100/graphics-110-sheet.png
