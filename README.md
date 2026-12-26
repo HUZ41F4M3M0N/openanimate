@@ -1144,7 +1144,7 @@ scaffold text about your topic — edit any scene in the plan
 transcribed or faked (no bundled local speech-to-text). Demo +
 verify: `demo/generate/`.
 
-## Ten new steps (local, unpublished)
+## Ten new steps (v5)
 
 1. **Real sounds** — Wikimedia Commons recordings, CC0/public-domain
    ONLY, licence checked per file, download-once cache
@@ -1306,11 +1306,11 @@ All licences: `THIRD_PARTY_LICENSES.md`. Showcase + verify:
 `demo/ten-steps/`.
 
 
-## Visual Premium (9.5 plan Step 1, local)
+## Visual Premium (9.5 plan Step 1, v7)
 Bright saturated colour-script presets (6), text safe-zone + auto-fit (no edge cut), pose/expression/camera variety per scene (no adjacent repeat), compact Urdu+Hindi captions, huge bold hook complete within 1s, catchlight + negative-space rules. Default ON in renderer; opt out with `"visualPremium": false`. Verify: `node demo/visual-premium/verify.mjs`.
 
 
-## Eyes/Ears/Mouth QA + test health (9.5 plan Step 2, local)
+## Eyes/Ears/Mouth QA + test health (9.5 plan Step 2, v7)
 Self-QA rules from the Bansi Bhai v3 audit, now in core
 (`scripts/lib/visual-premium.mjs`): tight pacing (voice lead-in
 <=0.35s, tail <=0.6s — no dead air), pop-in scale floor 0.72 (never

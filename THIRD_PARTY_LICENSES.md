@@ -28,6 +28,9 @@ dependency, or an external companion downloaded to the user's cache
 - espeak-ng robotic fallback — GPL-3.0-or-later, optional, separate component
 
 ## External companions (cache only, never bundled)
+- Puppeteer / Chromium — Apache-2.0 / BSD-style licences
+- FFmpeg — LGPL/GPL depending on build; install from your OS package
+  manager
 - Eyes: llama.cpp (MIT) + MiniCPM-V 4.6 (Apache-2.0 code + weights)
 - Ears: whisper.cpp (MIT code + weights) + Silero VAD (MIT)
 - Brain: node-llama-cpp (MIT) + Qwen3-4B GGUF (Apache-2.0 weights)
